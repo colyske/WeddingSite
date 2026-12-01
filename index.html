@@ -276,7 +276,7 @@
         currentPage = page;
         const upcoming = weddings.filter(w => !w.is_past);
         const past = weddings.filter(w => w.is_past);
-        $("weddings-grid").innerHTML = upcoming.length ? upcoming.map(card).join("") : empty('All the upcoming weddings near you are listed as private events. <a href="/signin.html">Create yours</a>.');
+        $("weddings-grid").innerHTML = upcoming.length ? upcoming.map(card).join("") : empty('All the upcoming weddings near you are listed as private events, only invited guests can see them. <a href="/signin.html">Create yours</a>.');
         $("past-section").hidden = !past.length;
         $("past-grid").innerHTML = past.map(card).join("");
         $("pagination").hidden = page === 0 && weddings.length < PER_PAGE;
