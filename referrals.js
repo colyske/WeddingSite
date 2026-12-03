@@ -2,53 +2,155 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const notice = text => { $("referral-notice").textContent = text; };
+
   if (!WS.token()) {
     location.replace("/signin.html?next=" + encodeURIComponent("/referrals.html"));
     return;
   }
+
+  const formatDate = iso => {
+    if (!iso) return "";
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  };
+
+  const makeEmptyState = msg => {
+    const div = document.createElement("div");
+    div.style.cssText = "padding:1rem 1.15rem;border:1px dashed #d2c4a4;border-radius:10px;background:#fffdf8;color:#545d57;font-size:0.95rem;";
+    div.textContent = msg;
+    return div;
+  };
+
+  const makeMetricCard = ({ reference, badgeText, badgeTone, stats }) => {
+    const card = document.createElement("div");
+    card.style.cssText = "padding:1rem 1.15rem;border:1px solid #e6dcc3;border-radius:12px;background:#fffdf8;margin-bottom:0.75rem;";
+
+    const top = document.createElement("div");
+    top.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.65rem;";
+
+    const refEl = document.createElement("strong");
+    refEl.style.cssText = "font-size:0.95rem;color:#203a31;";
+    refEl.textContent = `Wedding #${reference}`;
+
+    const badge = document.createElement("span");
+    const tones = {
+      active: "background:#e7eddf;color:#203a31;border:1px solid #b9c9ad;",
+      pending: "background:#f6f1e4;color:#7a5c1e;border:1px solid #d8c39a;",
+      ineligible: "background:#f5ecea;color:#8f3b2e;border:1px solid #dfb8b0;"
+    };
+    badge.style.cssText = `font-size:0.78rem;font-weight:700;padding:0.2rem 0.65rem;border-radius:999px;${tones[badgeTone] || tones.pending}`;
+    badge.textContent = badgeText;
+
+    top.append(refEl, badge);
+    card.appendChild(top);
+
+    const grid = document.createElement("div");
+    grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.75rem;";
+
+    for (const item of stats) {
+      const box = document.createElement("div");
+      box.style.cssText = "background:#fbf8f2;padding:0.65rem 0.85rem;border-radius:8px;border:1px solid #ece4d2;";
+      const label = document.createElement("div");
+      label.style.cssText = "font-size:0.78rem;color:#545d57;margin-bottom:0.2rem;";
+      label.textContent = item.label;
+      const val = document.createElement("div");
+      val.style.cssText = `font-size:1.05rem;font-weight:700;color:${item.highlight ? "#203a31" : "#1f231f"};`;
+      val.textContent = item.value;
+      box.append(label, val);
+      grid.appendChild(box);
+    }
+
+    card.appendChild(grid);
+    return card;
+  };
+
   async function load() {
     const summary = await WSReferrals.request("summary");
     const account = summary.account;
+
     $("referral-account").hidden = !account;
     $("referral-consent-form").hidden = account?.opted_in === true;
+
     if (account) {
-      $("referral-consent-status").textContent = `${account.opted_in ? "Opted in" : "Withdrawn"}; consent recorded ${account.consent_at}, terms ${account.terms_version}.`;
+      $("referral-consent-status").textContent = account.opted_in
+        ? `Active since ${formatDate(account.consent_at)}`
+        : "Paused";
+
       const referralLink = account.opted_in ? `${location.origin}/dashboard.html?client_ref=${account.code}` : "";
       $("referral-link").value = referralLink;
-      $("referral-share-message").value = referralLink ? `Here's the link to set up your wedding site: ${referralLink}. Click it, sign in, and I'll help you fill everything in.` : "";
+      $("referral-share-message").value = referralLink
+        ? `Hi! Here is the link to set up your free wedding page on Join Our Wedding: ${referralLink}. Tap it, sign in, and I'll help you fill everything in.`
+        : "";
       $("referral-share-message-wrap").hidden = !account.opted_in;
+
       const showcaseLink = account.opted_in
-        ? `https://showcase-wedding.joinourwedding.site/?client_ref=${account.code}` : "";
+        ? `https://showcase-wedding.joinourwedding.site/?client_ref=${account.code}`
+        : "";
       $("showcase-referral-link").value = showcaseLink;
       $("showcase-share-wrap").hidden = !account.opted_in;
+
       $("showcase-referral-copy").disabled = !account.opted_in;
       $("referral-share-copy").disabled = !account.opted_in;
       $("referral-copy").disabled = !account.opted_in;
       $("referral-withdraw").disabled = !account.opted_in;
     }
-    $("referral-count").textContent = `${summary.referral_count} wedding referral(s). Estimates are held; platform payouts are not supported.`;
-    $("referral-results").replaceChildren(...summary.weddings.map(row => {
-      const p = document.createElement("p");
-      const eligibility = row.excluded_by_account_link ? "not eligible (account is connected to this wedding)" :
-        row.eligible ? "eligible for commission tracking" : "not eligible (wedding created before program activation)";
-      p.textContent = `Reference ${row.reference}: ${eligibility}. ` +
-        (row.currency ? `Historical adjusted gross basis ${WSReferrals.money(row.verified_basis_minor, row.currency)}; held gross-based estimate ${WSReferrals.money(row.held_estimate_minor, row.currency)}.` : "No contributions recorded yet.");
-      return p;
-    }));
+
+    const count = summary.referral_count || 0;
+    $("referral-count").textContent = `${count} Referred ${count === 1 ? "Wedding" : "Weddings"}`;
+
+    if (!Array.isArray(summary.weddings) || summary.weddings.length === 0) {
+      $("referral-results").replaceChildren(
+        makeEmptyState("No referred weddings yet. Share your Sample Wedding link with a couple or wedding committee to get your first one on the board!")
+      );
+    } else {
+      $("referral-results").replaceChildren(...summary.weddings.map(row => {
+        const badgeText = row.excluded_by_account_link
+          ? "Not eligible (own/linked account)"
+          : row.eligible
+            ? "Active"
+            : "Created before opt-in";
+        const badgeTone = row.excluded_by_account_link ? "ineligible" : row.eligible ? "active" : "pending";
+
+        const stats = row.currency
+          ? [
+              { label: "Total Funds Raised", value: WSReferrals.money(row.verified_basis_minor, row.currency) },
+              { label: "Estimated Commission", value: WSReferrals.money(row.held_estimate_minor, row.currency), highlight: true }
+            ]
+          : [
+              { label: "Contributions", value: "Waiting for first contribution" }
+            ];
+
+        return makeMetricCard({ reference: row.reference, badgeText, badgeTone, stats });
+      }));
+    }
+
     if (!Array.isArray(summary.couple_basis_estimates)) {
-      $("couple-basis-results").textContent = "Calculation preview is unavailable. Please contact support.";
+      $("couple-basis-results").replaceChildren(
+        makeEmptyState("Net commission preview is currently unavailable.")
+      );
+    } else if (summary.couple_basis_estimates.length === 0) {
+      $("couple-basis-results").replaceChildren(
+        makeEmptyState("Your net commission breakdown will appear here once your first referred wedding starts receiving contributions.")
+      );
     } else {
       $("couple-basis-results").replaceChildren(...summary.couple_basis_estimates.map(row => {
-        const p = document.createElement("p");
-        const eligibility = row.excluded_by_account_link ? "not eligible (account is connected to this wedding)" :
-          row.eligible ? "attribution recorded; eligibility requires review" : "not eligible (wedding created before program activation)";
-        p.textContent = `Reference ${row.reference}: ${eligibility}. ` +
-          `Eligible net contribution basis ${WSReferrals.money(row.basis_minor, row.currency)}; ` +
-          `saved-rate calculation ${WSReferrals.money(row.estimate_minor, row.currency)}.`;
-        return p;
+        const badgeText = row.excluded_by_account_link
+          ? "Not eligible"
+          : row.eligible
+            ? "Verified"
+            : "Created before opt-in";
+        const badgeTone = row.excluded_by_account_link ? "ineligible" : row.eligible ? "active" : "pending";
+
+        const stats = [
+          { label: "Net Eligible Contributions", value: WSReferrals.money(row.basis_minor, row.currency) },
+          { label: "Your Commission", value: WSReferrals.money(row.estimate_minor, row.currency), highlight: true }
+        ];
+
+        return makeMetricCard({ reference: row.reference, badgeText, badgeTone, stats });
       }));
     }
   }
+
   $("referral-consent-form").addEventListener("submit", async event => {
     event.preventDefault();
     if (!$("referral-consent").checked) return;
@@ -57,31 +159,36 @@
     try {
       await WSReferrals.request("consent", { optedIn: true, termsVersion: "client-referrals-v1" });
       await load();
-      notice("You’re opted in. Your referral link and eligible commission activity are ready to track.");
+      notice("You're active! Copy your Sample Wedding link below and share it with your first couple.");
     } catch (error) { notice(error.message); }
     finally { button.disabled = false; }
   });
+
   $("referral-withdraw").addEventListener("click", async () => {
     $("referral-withdraw").disabled = true;
     try {
       await WSReferrals.request("consent", { optedIn: false, termsVersion: "client-referrals-v1" });
       await load();
-      notice("Opt-in withdrawn. New captures and new estimates are disabled; historical attribution and consent records remain.");
+      notice("Your facilitator links are now paused. Past referrals remain saved.");
     } catch (error) { notice(error.message); $("referral-withdraw").disabled = false; }
   });
+
   $("referral-copy").addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText($("referral-link").value); notice("Referral link copied."); }
-    catch { notice("The clipboard is unavailable. Select and copy the link above."); }
+    try { await navigator.clipboard.writeText($("referral-link").value); notice("Direct sign-up link copied!"); }
+    catch { notice("Clipboard unavailable. Select and copy the link above."); }
   });
+
   $("referral-share-copy").addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText($("referral-share-message").value);
-      notice("Setup message copied. Send it after the couple has agreed.");
-    } catch { notice("Clipboard unavailable. Select and copy the setup message above."); }
+      notice("WhatsApp message copied! Paste and send it to the couple.");
+    } catch { notice("Clipboard unavailable. Select and copy the message above."); }
   });
+
   $("showcase-referral-copy").addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText($("showcase-referral-link").value); notice("Showcase link copied."); }
-    catch { notice("The clipboard is unavailable. Select and copy the showcase link above."); }
+    try { await navigator.clipboard.writeText($("showcase-referral-link").value); notice("Sample wedding link copied!"); }
+    catch { notice("Clipboard unavailable. Select and copy the sample wedding link above."); }
   });
+
   try { await load(); } catch (error) { notice(error.message); }
 })();
