@@ -3,59 +3,228 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Client referrals - Join Our Wedding</title>
+  <meta name="theme-color" content="#203a31">
+  <title>Facilitator Dashboard — Join Our Wedding</title>
+  <link rel="icon" type="image/png" sizes="120x120" href="/assets/brand/icon-120.png">
   <link rel="stylesheet" href="app-shell.css">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="editorial.css">
   <script src="ornaments.js" defer></script>
+  <style>
+    .ref-header {
+      margin-bottom: 1.5rem;
+    }
+    .ref-eyebrow {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #8f7032;
+      margin: 0 0 0.35rem;
+    }
+    .ref-header h1 {
+      margin: 0 0 0.5rem;
+    }
+    .ref-lead {
+      margin: 0;
+      opacity: 0.9;
+      max-width: 62ch;
+    }
+    .ref-status-pill {
+      display: inline-block;
+      background: #f3eee1;
+      color: #203a31;
+      border: 1px solid #d8c39a;
+      border-radius: 999px;
+      padding: 0.3rem 0.85rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+    }
+    .ref-status-pill:empty {
+      display: none;
+    }
+    .ref-block {
+      padding: 1.15rem;
+      border: 1px solid #e6dcc3;
+      border-radius: 12px;
+      background: #fffdf8;
+      margin-bottom: 1.15rem;
+    }
+    .ref-block.featured {
+      background: #f6f1e4;
+      border-color: #c9ab6b;
+    }
+    .ref-block h3 {
+      margin: 0 0 0.35rem;
+      font-size: 1.05rem;
+    }
+    .ref-hint {
+      font-size: 0.9rem;
+      margin: 0 0 0.85rem;
+      opacity: 0.85;
+    }
+    .ref-input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+    .ref-input-row input {
+      flex: 1 1 240px;
+      margin: 0;
+    }
+    .ref-input-row button {
+      margin: 0;
+      white-space: nowrap;
+    }
+    .ref-dash-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      border-bottom: 1px solid #e6dcc3;
+      padding-bottom: 0.75rem;
+      margin-bottom: 1.15rem;
+    }
+    .ref-dash-head h2 {
+      margin: 0;
+    }
+    .ref-count-badge {
+      font-weight: 700;
+      font-size: 0.95rem;
+      background: #203a31;
+      color: #fbf8f2;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      margin: 0;
+    }
+    .ref-count-badge:empty {
+      display: none;
+    }
+    .ref-metrics-section {
+      margin-bottom: 1.25rem;
+    }
+    .ref-metrics-section h3 {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #536658;
+      margin: 0 0 0.65rem;
+    }
+    .ref-footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid #e6dcc3;
+    }
+    .ref-footer-actions small {
+      opacity: 0.75;
+    }
+    .btn-subtle {
+      background: transparent;
+      border: 1px solid #d2c4a4;
+      color: #545d57;
+      font-size: 0.85rem;
+      padding: 0.45rem 0.85rem;
+    }
+    .btn-subtle:hover {
+      border-color: #8f3b2e;
+      color: #8f3b2e;
+      background: transparent;
+    }
+  </style>
 </head>
 <body>
   <main class="wrap">
     <nav><a href="/">Join Our Wedding</a> &middot; <a href="/dashboard.html">My weddings</a> &middot; <a href="/account.html">Account</a> &middot; <a href="/facilitator.html">Facilitator guide</a></nav>
-    <h1>Client wedding referrals</h1>
-    <p>Helpers and committee contacts can opt in without receiving any platform role or access to a wedding.</p>
-    <p><strong>Track facilitator commission estimates</strong> on eligible, verified live contributions attributed through your referral link. Estimates are held and platform payouts are not supported. You never collect or handle the couple’s contributions.</p>
-    <p>Estimates do not reduce the couple’s net or provider amount. Rate changes apply only to new contributions; previously admitted payments are not repriced. Referral links apply only to new account registrations. Couples can decline attribution when setting up a wedding; if accepted, it applies only to the account’s first published wedding, even when they create several drafts.</p>
+
+    <header class="ref-header">
+      <p class="ref-eyebrow">Facilitator Portal</p>
+      <h1>Your Links &amp; Earnings</h1>
+      <p class="ref-lead">Share your link with couples or wedding committees, help them launch in 30 minutes, and track your referred weddings and earnings below.</p>
+    </header>
+
     <p id="referral-notice" role="status" aria-live="polite"></p>
+
     <form id="referral-consent-form" class="card">
-      <h2>Opt-in consent</h2>
-      <label><input type="checkbox" id="referral-consent" required> I have read and accept the <a href="/terms.html#client-referrals">client referral terms</a> and <a href="/privacy.html">privacy policy</a> (client-referrals-v1).</label>
-      <button type="submit">Opt in and get my link</button>
+      <h2>Activate your facilitator links</h2>
+      <p>Turn on your personal tracking links so every new couple you onboard is credited to your account.</p>
+      <label><input type="checkbox" id="referral-consent" required> I agree to the <a href="/terms.html#client-referrals">Facilitator &amp; Referral Terms</a> and <a href="/privacy.html">Privacy Policy</a> (client-referrals-v1).</label>
+      <button type="submit">Activate &amp; get my links</button>
     </form>
+
     <section id="referral-account" class="card" hidden>
-      <h2>My referral link</h2>
-      <p id="referral-consent-status"></p>
-      <label for="referral-link">Your referral link</label>
-      <input id="referral-link" type="text" readonly>
-      <button id="referral-copy" type="button">Copy link</button>
-      <div id="referral-share-message-wrap" class="referral-share-message" hidden>
-        <h3>Message to send after they agree</h3>
-        <label for="referral-share-message">WhatsApp or SMS message</label>
+      <div class="ref-dash-head">
+        <h2>Step 1: Share Your Links</h2>
+        <p id="referral-consent-status" class="ref-status-pill"></p>
+      </div>
+
+      <!-- Sample Wedding Link First -->
+      <div id="showcase-share-wrap" class="ref-block featured" hidden>
+        <h3>1. Sample Wedding Link (Best to share first!)</h3>
+        <p class="ref-hint">Send this at evening meetings or on WhatsApp. Couples get to explore a live wedding page with song bidding and sponsor slots—and when they tap to create theirs, your referral is automatically attached.</p>
+        <label for="showcase-referral-link" class="sr-only">Sample wedding link with your referral</label>
+        <div class="ref-input-row">
+          <input id="showcase-referral-link" type="text" readonly>
+          <button id="showcase-referral-copy" type="button">Copy sample link</button>
+        </div>
+      </div>
+
+      <!-- Direct Sign-up Link Second -->
+      <div class="ref-block">
+        <h3>2. Direct Sign-Up Link</h3>
+        <p class="ref-hint">Already sitting with the couple and ready to set up their page right away? Have them tap this link on their phone to register directly.</p>
+        <label for="referral-link" class="sr-only">Your direct referral link</label>
+        <div class="ref-input-row">
+          <input id="referral-link" type="text" readonly>
+          <button id="referral-copy" type="button">Copy direct link</button>
+        </div>
+      </div>
+
+      <!-- Ready-to-send WhatsApp Message -->
+      <div id="referral-share-message-wrap" class="referral-share-message ref-block" hidden>
+        <h3>3. Quick WhatsApp Invite Message</h3>
+        <p class="ref-hint">Once the couple says yes, copy and send them this message with your link so you can help them fill in their details.</p>
+        <label for="referral-share-message" class="sr-only">WhatsApp or SMS message</label>
         <textarea id="referral-share-message" rows="4" readonly></textarea>
-        <button id="referral-share-copy" type="button">Copy setup message</button>
+        <button id="referral-share-copy" type="button" style="margin-top:0.6rem;">Copy WhatsApp message</button>
       </div>
-      <div id="showcase-share-wrap" hidden>
-        <h3>Share the showcase wedding</h3>
-        <p>Your showcase link carries your referral into new registrations. After the couple accepts, it applies only to their first published wedding—not every draft or later wedding on the account.</p>
-        <label for="showcase-referral-link">Showcase link with your referral</label>
-        <input id="showcase-referral-link" type="text" readonly>
-        <button id="showcase-referral-copy" type="button">Copy showcase link</button>
+
+      <div class="ref-footer-actions">
+        <small>Applies to each new account's first published wedding. <a href="/terms.html#client-referrals">Program rules</a></small>
+        <button id="referral-withdraw" type="button" class="btn-subtle">Pause / withdraw opt-in</button>
       </div>
-      <button id="referral-withdraw" type="button">Withdraw opt-in</button>
     </section>
+
     <section class="card">
-      <h2>My referred weddings</h2>
-      <p id="referral-count"></p>
-      <p>Only private aggregate amounts and opaque references are shown, not guest names, RSVP details or contact information. Amounts are kept separate by currency.</p>
-      <div id="referral-results"></div>
-      <p>Referral activity is shown as private aggregate amounts by currency. Held estimates are not payable through the platform.</p>
-      <h3>Couple-basis calculation preview</h3>
-      <p>This preview applies each contribution's saved referral rate to its eligible net amount after contribution-specific refund and dispute deductions or holds. It does not deduct the couple's withdrawals or expenses.</p>
-      <div id="couple-basis-results"></div>
-      <p>This is a calculation only, not a verified payable or unpaid balance or a promise of payment. Payments made outside the site may be missing. Historical gross-based estimates and terms are unchanged; differences need review.</p>
+      <div class="ref-dash-head">
+        <h2>My Referred Weddings</h2>
+        <p id="referral-count" class="ref-count-badge"></p>
+      </div>
+
+      <div class="ref-metrics-section">
+        <h3>Weddings &amp; Gross Contributions</h3>
+        <div id="referral-results"></div>
+      </div>
+
+      <div class="ref-metrics-section" style="margin-bottom:0;">
+        <h3>Estimated Commission Breakdown</h3>
+        <div id="couple-basis-results"></div>
+      </div>
+
+      <div class="ref-footer-actions">
+        <small>Figures update automatically as guest contributions are confirmed. Full payout details are in <a href="/terms.html#client-referrals">Terms</a>.</small>
+      </div>
     </section>
   </main>
+
   <script src="auth-client.js"></script>
   <script src="referral-client.js"></script>
   <script src="referrals.js"></script>
