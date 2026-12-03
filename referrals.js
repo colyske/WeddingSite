@@ -14,6 +14,14 @@
     return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
   };
 
+  const buildWhatsappPitch = (link, isSample) => {
+    const actionLine = isSample
+      ? `Tap this link to explore a live sample wedding and create your page, and I'll help you fill in your wedding details:\n${link}`
+      : `Tap this link to sign in and create your page, and I'll help you fill in your wedding details:\n${link}`;
+
+    return `Hi! I'd love to help set up your free wedding fundraising website on Join Our Wedding.\n\nSetting it up costs nothing—the platform only deducts a small maintenance fee (around 4–8%), and you receive 92–96% of all contributions straight to your M-Pesa.\n\n${actionLine}`;
+  };
+
   const makeEmptyState = msg => {
     const div = document.createElement("div");
     div.style.cssText = "padding:1rem 1.15rem;border:1px dashed #d2c4a4;border-radius:10px;background:#fffdf8;color:#545d57;font-size:0.95rem;";
@@ -64,6 +72,9 @@
     return card;
   };
 
+  let currentDirectLink = "";
+  let currentSampleLink = "";
+
   async function load() {
     const summary = await WSReferrals.request("summary");
     const account = summary.account;
@@ -76,22 +87,23 @@
         ? `Active since ${formatDate(account.consent_at)}`
         : "Paused";
 
-      const referralLink = account.opted_in ? `${location.origin}/dashboard.html?client_ref=${account.code}` : "";
-      $("referral-link").value = referralLink;
-      $("referral-share-message").value = referralLink
-        ? `Hi! Here is the link to set up your free wedding page on Join Our Wedding: ${referralLink}. Tap it, sign in, and I'll help you fill everything in.`
+      currentDirectLink = account.opted_in ? `${location.origin}/dashboard.html?client_ref=${account.code}` : "";
+      currentSampleLink = account.opted_in ? `https://showcase-wedding.joinourwedding.site/?client_ref=${account.code}` : "";
+
+      $("showcase-referral-link").value = currentSampleLink;
+      $("showcase-share-wrap").hidden = !account.opted_in;
+
+      $("referral-link").value = currentDirectLink;
+
+      $("referral-share-message").value = account.opted_in
+        ? buildWhatsappPitch(currentSampleLink, true)
         : "";
       $("referral-share-message-wrap").hidden = !account.opted_in;
 
-      const showcaseLink = account.opted_in
-        ? `https://showcase-wedding.joinourwedding.site/?client_ref=${account.code}`
-        : "";
-      $("showcase-referral-link").value = showcaseLink;
-      $("showcase-share-wrap").hidden = !account.opted_in;
-
       $("showcase-referral-copy").disabled = !account.opted_in;
-      $("referral-share-copy").disabled = !account.opted_in;
       $("referral-copy").disabled = !account.opted_in;
+      $("referral-share-copy").disabled = !account.opted_in;
+      $("referral-share-direct-copy").disabled = !account.opted_in;
       $("referral-withdraw").disabled = !account.opted_in;
     }
 
@@ -159,7 +171,7 @@
     try {
       await WSReferrals.request("consent", { optedIn: true, termsVersion: "client-referrals-v1" });
       await load();
-      notice("You're active! Copy your Sample Wedding link below and share it with your first couple.");
+      notice("You're active! Copy your Sample Wedding link or WhatsApp pitch below and share it with your first couple.");
     } catch (error) { notice(error.message); }
     finally { button.disabled = false; }
   });
@@ -173,21 +185,32 @@
     } catch (error) { notice(error.message); $("referral-withdraw").disabled = false; }
   });
 
+  $("showcase-referral-copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("showcase-referral-link").value); notice("Sample wedding link copied!"); }
+    catch { notice("Clipboard unavailable. Select and copy the sample wedding link above."); }
+  });
+
   $("referral-copy").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText($("referral-link").value); notice("Direct sign-up link copied!"); }
-    catch { notice("Clipboard unavailable. Select and copy the link above."); }
+    catch { notice("Clipboard unavailable. Select and copy the direct link above."); }
   });
 
   $("referral-share-copy").addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText($("referral-share-message").value);
-      notice("WhatsApp message copied! Paste and send it to the couple.");
+      const msg = buildWhatsappPitch(currentSampleLink, true);
+      $("referral-share-message").value = msg;
+      await navigator.clipboard.writeText(msg);
+      notice("WhatsApp message (with Sample Wedding link) copied! Paste and send after the couple agrees.");
     } catch { notice("Clipboard unavailable. Select and copy the message above."); }
   });
 
-  $("showcase-referral-copy").addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText($("showcase-referral-link").value); notice("Sample wedding link copied!"); }
-    catch { notice("Clipboard unavailable. Select and copy the sample wedding link above."); }
+  $("referral-share-direct-copy").addEventListener("click", async () => {
+    try {
+      const msg = buildWhatsappPitch(currentDirectLink, false);
+      $("referral-share-message").value = msg;
+      await navigator.clipboard.writeText(msg);
+      notice("WhatsApp message (with Direct Sign-Up link) copied! Paste and send after the couple agrees.");
+    } catch { notice("Clipboard unavailable. Select and copy the message above."); }
   });
 
   try { await load(); } catch (error) { notice(error.message); }
