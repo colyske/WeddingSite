@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#203a31">
-  <title>Facilitator Dashboard — Join Our Wedding</title>
+  <title>Facilitator Portal — Join Our Wedding</title>
   <link rel="icon" type="image/png" sizes="120x120" href="/assets/brand/icon-120.png">
   <link rel="stylesheet" href="app-shell.css">
   <link rel="stylesheet" href="styles.css">
@@ -31,6 +31,19 @@
       opacity: 0.9;
       max-width: 62ch;
     }
+    .ref-notice {
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      background: #e7eddf;
+      border: 1px solid #b9c9ad;
+      color: #203a31;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 1.25rem;
+    }
+    .ref-notice:empty {
+      display: none;
+    }
     .ref-status-pill {
       display: inline-block;
       background: #f3eee1;
@@ -40,7 +53,7 @@
       padding: 0.3rem 0.85rem;
       font-size: 0.85rem;
       font-weight: 600;
-      margin-bottom: 1.25rem;
+      margin: 0;
     }
     .ref-status-pill:empty {
       display: none;
@@ -56,14 +69,34 @@
       background: #f6f1e4;
       border-color: #c9ab6b;
     }
+    .ref-block-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
     .ref-block h3 {
-      margin: 0 0 0.35rem;
+      margin: 0;
       font-size: 1.05rem;
+      color: #203a31;
+    }
+    .ref-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: #203a31;
+      color: #fbf8f2;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
     }
     .ref-hint {
       font-size: 0.9rem;
       margin: 0 0 0.85rem;
       opacity: 0.85;
+      line-height: 1.45;
     }
     .ref-input-row {
       display: flex;
@@ -74,15 +107,36 @@
     .ref-input-row input {
       flex: 1 1 240px;
       margin: 0;
+      background: #fff;
+      font-size: 0.9rem;
     }
     .ref-input-row button {
       margin: 0;
       white-space: nowrap;
     }
+    .ref-msg-box {
+      width: 100%;
+      margin: 0;
+      background: #fff;
+      border: 1px solid #d8c39a;
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+      font-family: inherit;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #1f231f;
+      resize: vertical;
+    }
+    .ref-msg-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.75rem;
+    }
     .ref-dash-head {
       display: flex;
       flex-wrap: wrap;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       gap: 0.5rem;
       border-bottom: 1px solid #e6dcc3;
@@ -108,7 +162,7 @@
       margin-bottom: 1.25rem;
     }
     .ref-metrics-section h3 {
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: #536658;
@@ -125,7 +179,7 @@
       border-top: 1px solid #e6dcc3;
     }
     .ref-footer-actions small {
-      opacity: 0.75;
+      opacity: 0.78;
     }
     .btn-subtle {
       background: transparent;
@@ -139,6 +193,15 @@
       color: #8f3b2e;
       background: transparent;
     }
+    .btn-outline-sm {
+      background: transparent;
+      border: 1px solid #203a31;
+      color: #203a31;
+    }
+    .btn-outline-sm:hover {
+      background: #203a31;
+      color: #fbf8f2;
+    }
   </style>
 </head>
 <body>
@@ -148,10 +211,10 @@
     <header class="ref-header">
       <p class="ref-eyebrow">Facilitator Portal</p>
       <h1>Your Links &amp; Earnings</h1>
-      <p class="ref-lead">Share your link with couples or wedding committees, help them launch in 30 minutes, and track your referred weddings and earnings below.</p>
+      <p class="ref-lead">Share your Sample Wedding link with couples or wedding committees, help them set up their free page in 30 minutes, and track your referred weddings and earnings below.</p>
     </header>
 
-    <p id="referral-notice" role="status" aria-live="polite"></p>
+    <p id="referral-notice" class="ref-notice" role="status" aria-live="polite"></p>
 
     <form id="referral-consent-form" class="card">
       <h2>Activate your facilitator links</h2>
@@ -162,14 +225,17 @@
 
     <section id="referral-account" class="card" hidden>
       <div class="ref-dash-head">
-        <h2>Step 1: Share Your Links</h2>
+        <h2>Step 1: Share Your Links &amp; Pitch</h2>
         <p id="referral-consent-status" class="ref-status-pill"></p>
       </div>
 
-      <!-- Sample Wedding Link First -->
+      <!-- 1. Sample Wedding Link First -->
       <div id="showcase-share-wrap" class="ref-block featured" hidden>
-        <h3>1. Sample Wedding Link (Best to share first!)</h3>
-        <p class="ref-hint">Send this at evening meetings or on WhatsApp. Couples get to explore a live wedding page with song bidding and sponsor slots—and when they tap to create theirs, your referral is automatically attached.</p>
+        <div class="ref-block-head">
+          <h3>1. Sample Wedding Link</h3>
+          <span class="ref-tag">Best to share first</span>
+        </div>
+        <p class="ref-hint">Show or send this at evening wedding meetings. Couples see a live wedding page with song bidding, sponsor slots, and a progress bar—and when they tap to create theirs, your referral is automatically attached.</p>
         <label for="showcase-referral-link" class="sr-only">Sample wedding link with your referral</label>
         <div class="ref-input-row">
           <input id="showcase-referral-link" type="text" readonly>
@@ -177,28 +243,36 @@
         </div>
       </div>
 
-      <!-- Direct Sign-up Link Second -->
+      <!-- 2. Direct Sign-Up Link Second -->
       <div class="ref-block">
-        <h3>2. Direct Sign-Up Link</h3>
-        <p class="ref-hint">Already sitting with the couple and ready to set up their page right away? Have them tap this link on their phone to register directly.</p>
+        <div class="ref-block-head">
+          <h3>2. Direct Sign-Up Link</h3>
+        </div>
+        <p class="ref-hint">Already sitting with the couple and ready to build their page right away? Have them open this link on their phone to sign in directly.</p>
         <label for="referral-link" class="sr-only">Your direct referral link</label>
         <div class="ref-input-row">
           <input id="referral-link" type="text" readonly>
-          <button id="referral-copy" type="button">Copy direct link</button>
+          <button id="referral-copy" type="button" class="btn-outline-sm">Copy direct link</button>
         </div>
       </div>
 
-      <!-- Ready-to-send WhatsApp Message -->
+      <!-- 3. Pre-filled WhatsApp Pitch Message -->
       <div id="referral-share-message-wrap" class="referral-share-message ref-block" hidden>
-        <h3>3. Quick WhatsApp Invite Message</h3>
-        <p class="ref-hint">Once the couple says yes, copy and send them this message with your link so you can help them fill in their details.</p>
-        <label for="referral-share-message" class="sr-only">WhatsApp or SMS message</label>
-        <textarea id="referral-share-message" rows="4" readonly></textarea>
-        <button id="referral-share-copy" type="button" style="margin-top:0.6rem;">Copy WhatsApp message</button>
+        <div class="ref-block-head">
+          <h3>3. Ready-to-Send WhatsApp Message</h3>
+          <span class="ref-tag">Link auto-filled</span>
+        </div>
+        <p class="ref-hint">Once the couple or committee agrees, copy this message (already filled with your Sample Wedding link and transparent fee info) and send it on WhatsApp.</p>
+        <label for="referral-share-message" class="sr-only">WhatsApp pitch message</label>
+        <textarea id="referral-share-message" class="ref-msg-box" rows="6" readonly></textarea>
+        <div class="ref-msg-actions">
+          <button id="referral-share-copy" type="button">Copy WhatsApp message</button>
+          <button id="referral-share-direct-copy" type="button" class="btn-outline-sm">Copy with Direct Sign-Up link</button>
+        </div>
       </div>
 
       <div class="ref-footer-actions">
-        <small>Applies to each new account's first published wedding. <a href="/terms.html#client-referrals">Program rules</a></small>
+        <small>Applies to each new account's first published wedding. <a href="/facilitator.html">Setup guide</a> &middot; <a href="/terms.html#client-referrals">Program rules</a></small>
         <button id="referral-withdraw" type="button" class="btn-subtle">Pause / withdraw opt-in</button>
       </div>
     </section>
