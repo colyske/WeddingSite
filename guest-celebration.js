@@ -35,15 +35,18 @@
   }
   function orderSections() {
     const main = document.getElementById("wedding-content");
-    const active = document.activeElement;
-    for (const id of [
-      "welcome", "countdown-band", "past-banner", "campaigns", "registry", "bids", "ledger",
-      "story", "details", "venues", "prewedding", "sponsors", "sponsor-tiers",
+    if (!main) return;
+    const order = [
+      "welcome", "countdown-band", "past-banner", "story", "campaigns", "registry", "bids",
+      "details", "venues", "prewedding", "sponsors", "sponsor-tiers", "ledger",
       "rsvp", "vip-section", "ecard", "seating", "guestbook", "info-section", "share-section"
-    ]) {
-      const section = document.getElementById(id);
-      if (section?.parentElement === main) main.append(section);
-    }
+    ];
+    const sections = order.map(id => document.getElementById(id))
+      .filter(section => section?.parentElement === main);
+    const current = [...main.children].filter(section => order.includes(section.id));
+    if (sections.length === current.length && sections.every((section, index) => section === current[index])) return;
+    const active = document.activeElement;
+    sections.forEach(section => main.append(section));
     if (active && active !== document.activeElement && main.contains(active)) active.focus({ preventScroll: true });
     document.dispatchEvent(new CustomEvent("ws:sections-ordered"));
   }
@@ -51,7 +54,8 @@
   document.addEventListener("ws:extras-ready", orderSections);
   orderSections();
   decorate();
-  new MutationObserver(decorate).observe(document.getElementById("wedding-content"), { childList: true });
+  new MutationObserver(() => { orderSections(); decorate(); })
+    .observe(document.getElementById("wedding-content"), { childList: true });
 
   const nav = document.querySelector(".sticky-nav");
   const toggle = document.getElementById("wedding-nav-toggle");
