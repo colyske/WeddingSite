@@ -38,8 +38,8 @@
     const active = document.activeElement;
     for (const id of [
       "welcome", "countdown-band", "past-banner", "campaigns", "registry", "bids", "ledger",
-      "story", "details", "venues", "info-section", "prewedding", "sponsors", "sponsor-tiers",
-      "rsvp", "vip-section", "ecard", "seating", "guestbook", "share-section"
+      "story", "details", "venues", "prewedding", "sponsors", "sponsor-tiers",
+      "rsvp", "vip-section", "ecard", "seating", "guestbook", "info-section", "share-section"
     ]) {
       const section = document.getElementById(id);
       if (section?.parentElement === main) main.append(section);
