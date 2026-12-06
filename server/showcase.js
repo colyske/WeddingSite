@@ -4,10 +4,10 @@ export const SHOWCASE_ID = "00000000-0000-4000-8000-000000000001";
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 export const isShowcase = value => [SHOWCASE_SLUG, SHOWCASE_ID].includes(String(value || "").toLowerCase());
 export const showcase = {
-  id: SHOWCASE_ID, slug: SHOWCASE_SLUG, is_showcase: true, couple_names: "Amara & Kito",
+  id: SHOWCASE_ID, slug: SHOWCASE_SLUG, is_showcase: true, couple_names: "Alice & Martin",
   wedding_date: "2027-03-06", time_zone: "Africa/Nairobi", currency: "KES",
   published_at: "2026-10-29T00:00:00Z", public_location: "Azure Gardens, Diani",
-  welcome_story: "It started with a borrowed watering can. Amara had a row of sunflowers to rescue; Kito had absolutely no idea how to help. He stayed anyway.\n\nOne garden afternoon became a thousand little adventures: Sunday markets, long walks by the ocean, burnt pancakes, and a playlist that somehow always ended with one more dance. Somewhere between the laughter and the everyday, friendship became home.\n\nNow comes our favourite adventure yet. Under the garden trees, with the people who have loved us along the way, we are choosing forever. Come for the vows. Stay for the cake. Bring your whole heart.",
+  welcome_story: "It started with a borrowed watering can. Alice had a row of sunflowers to rescue; Martin had absolutely no idea how to help. He stayed anyway.\n\nOne garden afternoon became a thousand little adventures. Somewhere between the laughter and the everyday, friendship became home.\n\nNow comes our favourite adventure yet. Under the garden trees, with the people who have loved us along the way, we are choosing forever.",
   palette: ["#244b3a", "#a9b5a2", "#be9b52", "#eee8d9"],
   palette_names: ["Forest Green", "Eucalyptus Sage", "Royal Gold", "Ivory"],
   attire_notes: "Formal African elegance or traditional attire. Choose a colour from our shared wedding palette and comfortable shoes for the garden.",
@@ -112,10 +112,10 @@ export const showcaseFundraising = {
       { key: "vip", amount_minor: 3300000 }
     ]
   },
-  campaigns: [{ id: id(7), name: "Celebration fund", purpose: "A garden full of love, a table full of laughter. Help us bring our favourite people together for a day to remember.", goal_minor: 140000000, raised_minor: 114800000,
+  campaigns: [{ id: id(7), name: "Wedding fund", purpose: "A garden full of love, a table full of laughter. Help us bring our favourite people together for a day to remember.", goal_minor: 140000000, raised_minor: 114800000,
     milestones: [{ id: id(8), name: "Garden venue", target_minor: 30000000, reached: true, description: "Space for all our favourite people." },
       { id: id(9), name: "Music & memories", target_minor: 80000000, reached: false, description: "The soundtrack to our first dance and every dance after." }] }],
-  tiers: [{ id: id(10), name: "Golden celebration partner", min_amount_minor: 1000000, perks: "A clearly labelled sponsor card and a warm thank-you." }],
+  tiers: [{ id: id(10), name: "Golden Sponsor", min_amount_minor: 1000000, perks: "A clearly labelled sponsor card and a warm thank-you." }],
   vip: { id: id(11), title: "Garden lounge", description: "A little shade, a lovely garden view, and a special place to soak up every moment.", seats_total: 20, seats_sold: 12, price_minor: 275000 },
   sponsors: [
     { company_name: "Azure Bloom Studio", offer: "Thoughtfully styled celebrations, garden florals and moments worth remembering.",
@@ -129,9 +129,9 @@ export const showcaseFundraising = {
   sponsorAuction: { enabled: false }
 };
 export const showcaseExtras = {
-  travel: "Make a little weekend of it. Arrive the day before, settle into a stay near the gardens, and leave time for a slow walk by the ocean. Allow extra time for local travel so you arrive ready to celebrate, not in a hurry.",
+  travel: "Make a little weekend of it. You can arrive the day before, settle into a stay near the gardens, and avoid any rush on the wedding day.",
   faq: [{ q: "May I bring children?", a: "Little ones are part of our big family. Please include them in your party so we can make everyone comfortable." },
     { q: "What should I wear?", a: "Formal or traditional clothing in the shared palette. Comfortable shoes are welcome." },
-    { q: "Will the celebration be outdoors?", a: "Yes, we are gathering in the garden. Bring a light layer for the evening and comfortable shoes for the paths." }],
+    { q: "Will the reception be outdoors?", a: "Yes, we are gathering in the garden. Bring a light layer for the evening and comfortable shoes for the paths." }],
   wishes: [{ author_name: "Your garden friends", message: "From that very first sunflower to this beautiful new beginning. Wishing you a lifetime of laughter and little adventures." }]
 };
