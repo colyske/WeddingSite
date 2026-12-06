@@ -57,16 +57,16 @@
     const description = `${m.completion}% of goal. Raised ${totalText} toward ${goalText}. Remaining ${remainingText}.${sample ? " Illustrative sample." : ""}`;
     return `<div class="celebration-fund giving-progress">
       <div class="fund-heading">
-        <div class="giving-total"><span><small>Raised together</small><strong>${totalText}</strong></span><span class="giving-percent">${m.completion}% <small>of goal</small></span></div>
+        <div class="giving-total"><span><small>Total raised</small><strong>${totalText}</strong></span><span class="giving-percent">${m.completion}% <small>of target</small></span></div>
       </div>
       <div class="camp-bar fund-bar" role="progressbar" aria-label="Celebration Fund progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100, m.completion)}" aria-valuetext="${description}">
         ${m.rows.filter(row => row.amount > 0).map(row => `<span data-source="${row.key}" style="width:${row.share * 100}%;background:${row.color}" aria-hidden="true"></span>`).join("")}
       </div>
-      <dl class="fund-goal"><div><dt>Our goal</dt><dd>${goalText}</dd></div><div><dt>Remaining</dt><dd>${remainingText}</dd></div></dl>
+      <dl class="fund-goal"><div><dt>Our target</dt><dd>${goalText}</dd></div><div><dt>Remaining</dt><dd>${remainingText}</dd></div></dl>
       <p class="fund-legend-heading">Contributions by source <span>(% of ${m.basis})</span></p>
       <ul class="fund-legend">${m.rows.map(row => `<li><span class="fund-key ${row.key === "remaining" ? "fund-key-empty" : ""}" style="--slice:${row.color}" aria-hidden="true"></span><span>${row.label}</span><strong>${esc(money(row.amount, currency, false))}</strong><span class="fund-share">${row.percent.toFixed(1)}%</span></li>`).join("")}</ul>
       ${m.over ? `<p class="fund-over">Together, ${esc(money(m.total - m.goal, currency, false))} beyond our goal. The full bar shows each source's share of the actual total.</p>` : ""}
-      <p class="fund-note">Verified contributions, counted once. Refunded, disputed or held portions are excluded; withdrawals do not reduce raised.</p>
+      <p class="fund-note">Verified contributions.</p>
     </div>`;
   }
   root.WSCelebrationFund = { model, render };
