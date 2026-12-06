@@ -202,7 +202,7 @@
       <div class="hero-shade" aria-hidden="true"></div>
       <div class="hero-content">
         <div data-orn="rings"></div>
-        <p class="eyebrow">With full hearts, we invite you</p>
+        <p class="eyebrow">With full hearts, you are invited</p>
         <h1 id="couple-names">Wedding</h1>
         <p class="hero-tag">Two stories. One beautiful beginning.</p>
         <p class="subtitle" id="wedding-date-display">Coming soon&hellip;</p>
@@ -235,7 +235,7 @@
 
     <!-- Wedding details -->
     <section id="details" class="card" hidden>
-      <h2>Wedding Theme &mdash; Dress like the joy of the day</h2>
+      <h2>Wedding Theme &mdash; Dress in the colours of the day</h2>
       <p id="wedding-location" class="fine"></p>
       <p class="fine palette-label">Wedding theme &middot; colour palette &amp; lookbook</p>
       <div class="swatches" id="palette-preview"></div>
@@ -404,7 +404,7 @@
     <!-- Sponsorship tiers -->
     <section id="sponsor-tiers" class="card" hidden>
       <h2>Sponsorship Levels</h2>
-      <p class="fine">Packages include the benefits listed. Sponsors are ordered by verified paid amount, so larger contributions appear higher; package level does not set list order.</p>
+      <p class="fine">Packages include the benefits listed. Sponsors are ordered by verified paid amount, so larger contributions appear higher.</p>
       <div id="tiers-display" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;"></div>
       <div id="tiers-display-pagination"></div>
     </section>
@@ -474,7 +474,7 @@
       <div id="pay-daraja-fields" hidden>
         <label for="pay-mpesa-phone">Safaricom M-Pesa phone number *</label>
         <input id="pay-mpesa-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="18">
-        <p class="fine" id="pay-daraja-note">Sandbox test: use only a Safaricom test number; a real phone can still be charged. The action stays pending until payment is confirmed.</p>
+        <p class="fine" id="pay-daraja-note">Use only a Safaricom number.</p>
       </div>
       <div id="pay-sponsor-fields" hidden>
         <label for="pay-phone">Public contact phone (optional)</label><input id="pay-phone" type="tel" maxlength="30">
@@ -485,7 +485,7 @@
       </div>
       <div id="pay-captcha"></div>
       <p id="pay-error" class="notice bad" hidden></p>
-      <div style="display:flex;gap:.5rem;margin-top:1rem"><button type="submit" id="pay-submit">Pay (test mode)</button><button type="button" id="pay-recheck" hidden>Check payment status again</button><button type="button" id="pay-cancel" class="link">Cancel</button></div>
+      <div style="display:flex;gap:.5rem;margin-top:1rem"><button type="submit" id="pay-submit">Pay</button><button type="button" id="pay-recheck" hidden>Check payment status again</button><button type="button" id="pay-cancel" class="link">Cancel</button></div>
     </form>
   </dialog>
   <audio id="background-music" loop style="display: none;"></audio>
@@ -836,7 +836,7 @@
             <h3>${esc(c.name)}</h3>
             ${c.purpose && c.purpose !== c.name ? `<p>${esc(c.purpose)}</p>` : ""}
             ${sourceProgress || givingProgress(c.name, c.raised_minor, c.goal_minor, campaignCurrency)}
-            ${wedding.is_past ? "" : `<div class="camp-give"><button type="button" class="buy-btn" data-buy="fund" data-ref="${esc(c.id)}" data-label="${esc(c.name)}">Choose an amount to contribute</button>${sourceProgress ? '<p class="fine">Only if you wish. Every contribution is appreciated.</p>' : ""}</div>`}
+            ${wedding.is_past ? "" : `<div class="camp-give"><button type="button" class="buy-btn" data-buy="fund" data-ref="${esc(c.id)}" data-label="${esc(c.name)}">Choose an amount to contribute</button>${sourceProgress ? '<p class="fine">Every contribution is appreciated.</p>' : ""}</div>`}
             ${milestones.length ? `<h4 class="camp-ms-heading">Milestones within ${esc(c.name)}</h4><ul class="camp-ms" id="campaign-milestones-${esc(c.id)}"></ul><div id="campaign-milestones-${esc(c.id)}-pagination"></div>` : ""}
           </article>`;
         }, 3, "Fundraising campaigns", visibleCampaigns => visibleCampaigns.forEach(c => {
@@ -1670,15 +1670,15 @@ const payIntent = WSPaymentIntent.create({ name: slug });
 (function () {
   const MAP = {
     story: ["A little about us", "Our <em>story.</em>"],
-    details: ["Wedding theme", "Dress like the <em>joy of the day.</em>"],
-    venues: ["The celebration", "A day made <em>of moments.</em>"],
+    details: ["Wedding theme", "Dress like the <em>colours of the day.</em>"],
+    venues: ["The Wedding", "A day made <em>of grand moments.</em>"],
     prewedding: ["Before the wedding", "Pre-wedding activities"],
-    campaigns: ["A gift for our next chapter", "Celebrate us, <em>if you wish.</em>"],
+    campaigns: ["A gift for our next chapter", "Celebrate us, <em>from your heart.</em>"],
     registry: ["The registry", "Gifts <em>with meaning.</em>"],
     rsvp: ["We hope you\u2019ll be there", "Will you <em>attend?</em>"],
     seating: ["Seating", "Find <em>your seat.</em>"],
-    ecard: ["Your digital invitation", "A little card <em>with a big welcome.</em>"],
-    bids: ["The soundtrack", "Help choose <em>the playlist.</em>"],
+    ecard: ["Your digital invitation", "A little card <em>for a big welcome.</em>"],
+    bids: ["The playlist", "Help choose <em>the songs for wedding day.</em>"],
     "sponsor-tiers": ["Sponsorship", "Stand with <em>us.</em>"],
     "vip-section": ["VIP seating", "Sit a little <em>closer.</em>"],
     sponsors: ["With gratitude", "Our <em>sponsors.</em>"],
