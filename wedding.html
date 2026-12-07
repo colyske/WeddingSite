@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 42126)
-Total output lines: 2693
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1233,7 +1230,131 @@ Total output lines: 2693
           if (currency.code === currentCurrency) return;
           select.add(new Option(`${currency.code} · ${currency.name}`, currency.code));
         });
-        if (currencies.some(currency => currency.code === currentCurrenc…2126 tokens truncated…st savedCurrency = window.__wedding?.currency;
+        if (currencies.some(currency => currency.code === currentCurrency)) {
+          const current = currencies.find(currency => currency.code === currentCurrency);
+          select.options[0].textContent = `${current.code} · ${current.name}`;
+          select.options[0].disabled = false;
+        } else {
+          select.options[0].disabled = true;
+        }
+        if (window.WSSetupProgress && window.__wedding) {
+          window.WSSetupProgress.render($("setup-progress"), window.__wedding);
+        }
+        list.innerHTML = currencies.map(currency => {
+          const methods = currency.methods.map(method =>
+            `${esc(method.name)} (${method.markets.map(esc).join(", ")})`).join("; ");
+          return `<li><strong>${esc(currency.code)} · ${esc(currency.name)}:</strong> ${methods}</li>`;
+        }).join("");
+        help.textContent = currencies.length
+          ? "These currencies have a guest-payment option enabled and configured for your account and market. We do not change providers or convert existing amounts."
+          : "No live guest-payment option is ready for this account right now. You can keep saving your draft, but choose an available currency before setting fundraising amounts or publishing. Ask support to review payment availability; nothing will be enabled automatically.";
+        if (currencies.some(currency => currency.code === currentCurrency)) {
+          help.textContent += " Guest-payment setup is not proof of provider uptime or payout readiness.";
+        } else {
+          help.textContent += ` Your saved ${currentCurrency} currency and past records are kept; no amount is converted.`;
+        }
+        select.disabled = !currencies.length;
+        capabilitiesReady = true;
+        renderStarterPending();
+      } catch (error) {
+        window.__wedding = { ...window.__wedding, collectionCapabilities: [] };
+        capabilitiesReady = false;
+        select.disabled = false;
+        select.options[0].disabled = true;
+        help.textContent = `${error.message} Your saved currency and answers are safe. You can keep saving this draft and check again later.`;
+        list.replaceChildren();
+        renderStarterPending();
+      }
+    }
+
+    function starterReviewKey(decision, currency) {
+      const name = `ws-starter-review:${weddingId}:${decision}:${currency}`;
+      let key = sessionStorage.getItem(name);
+      if (!key) { key = crypto.randomUUID(); sessionStorage.setItem(name, key); }
+      return key;
+    }
+
+    function renderStarterPending() {
+      const w = window.__wedding || {};
+      const pending = w.starter_pending_setup;
+      const panel = $("starter-pending");
+      panel.hidden = !pending;
+      if (!pending) return;
+      const amount = minor => `${pending.currency} ${(Number(minor || 0) / 100).toFixed(2)}`;
+      const count = (list, one, many) => list.length === 1 ? `1 ${one}` : `${list.length} ${many}`;
+      const rsvp = pending.rsvp || {};
+      const items = [];
+      if ((pending.tiers || []).length) items.push(`${count(pending.tiers, "sponsor package", "sponsor packages")} with minimums from ${amount(Math.min(...pending.tiers.map(t => Number(t.minimumMinor) || 0)))}`);
+      if ((pending.registry || []).length) items.push(`${count(pending.registry, "gift", "gifts")} with target amounts`);
+      if ((pending.campaigns || []).length) items.push(`${count(pending.campaigns, "fundraising goal", "fundraising goals")}`);
+      if (Number(rsvp.feeMinor) || Number(rsvp.extraGuestFeeMinor) || Number(rsvp.premiumDietFeeMinor)) items.push(`RSVP fees: base ${amount(rsvp.feeMinor)}, extra guest ${amount(rsvp.extraGuestFeeMinor)}, premium meal ${amount(rsvp.premiumDietFeeMinor)}`);
+      if (pending.vip) items.push(`VIP seating at ${amount(pending.vip.priceMinor)} per seat`);
+      if (pending.featured) items.push(`Featured sponsor bidding from ${amount(pending.featured.minimumMinor)}`);
+      $("starter-pending-intro").textContent = `Your colours, event/activity sequence, venue groups, RSVP choices and unpriced offering/goal structures are already editable in your draft. Generic prompts replaced personal content. The style also came with amounts in ${pending.currency}; none are applied. Choose that currently supported currency and explicitly review them to use them. A different currency clears all source amounts, never converts them.`;
+      $("starter-pending-items").replaceChildren(...(items.length ? items : ["No amounts to review"]).map(text => {
+        const li = document.createElement("li");
+        li.innerHTML = `<span aria-hidden="true">&#9675;</span> To review: `;
+        li.append(text);
+        return li;
+      }));
+      const saved = w.currency;
+      const selected = $("currency").value;
+      const supported = (w.collectionCapabilities || []).some(item => item.code === pending.currency);
+      const apply = $("starter-pending-apply");
+      apply.textContent = `Add these ${pending.currency} amounts to my wedding`;
+      apply.hidden = !(saved === pending.currency && supported);
+      let hint;
+      if (selected && selected !== saved) hint = "Saving a different currency permanently clears every source amount, including nested goals and prices. Unpriced structures and your other answers remain editable.";
+      else if (saved !== pending.currency) hint = `Your wedding uses ${saved}. These ${pending.currency} amounts can't be converted or relabelled, so you can leave them out and set your own amounts in ${saved}.`;
+      else if (!supported) hint = `Guest payments in ${pending.currency} aren't confirmed for your account right now. Keep personalizing; you can add these amounts later or leave them out.`;
+      else hint = "You can still edit or remove any amount afterwards.";
+      $("starter-pending-hint").textContent = hint;
+      const unsavedCurrency = Boolean(selected && selected !== saved);
+      $("starter-pending-omit").disabled = unsavedCurrency;
+      apply.disabled = unsavedCurrency;
+    }
+
+    async function reviewStarter(decision) {
+      const w = window.__wedding || {};
+      const status = $("starter-pending-status");
+      const buttons = [$("starter-pending-apply"), $("starter-pending-omit")];
+      if (weddingGuide?.dirty() || weddingGuide?.isSaving()) {
+        status.textContent = "Save your changes first, then decide about these amounts. Your answers are still on this page.";
+        return;
+      }
+      buttons.forEach(button => { button.disabled = true; });
+      // Applying replaces amounts the form would otherwise re-save, so hold edits like a normal save does.
+      const locked = decision === "apply" && weddingGuide;
+      if (locked) weddingGuide.saving();
+      status.textContent = decision === "apply" ? "Adding the amounts…" : "Leaving the amounts out…";
+      try {
+        const res = await WS.api("/api/weddings?action=starter-review", { method: "POST", body: JSON.stringify({
+          weddingId, requestKey: starterReviewKey(decision, w.currency), currency: w.currency, decision, reviewed: true }) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "We couldn't save that choice. Please try again.");
+        if (decision === "omit" && weddingGuide?.dirty()) {
+          window.__wedding = { ...window.__wedding, starter_pending_setup: null, starter_review_note: null };
+          renderStarterPending();
+          weddingGuide.refresh();
+          notice("Done. The style's amounts were left out. Your other answers are still on this page; save them when you're ready.");
+          return;
+        }
+        status.textContent = decision === "apply" ? "Done. The amounts were added; reloading this step…" : "Done. The amounts were left out; reloading this step…";
+        location.reload();
+      } catch (error) {
+        if (locked) weddingGuide.failed();
+        status.textContent = `${error.message} Your draft and answers are safe.`;
+        buttons.forEach(button => { button.disabled = false; });
+        renderStarterPending();
+      }
+    }
+    $("starter-pending-apply").addEventListener("click", () => reviewStarter("apply"));
+    $("starter-pending-omit").addEventListener("click", () => reviewStarter("omit"));
+    function updateCurrencyLabels(currency = $("currency").value) {
+      document.querySelectorAll("[data-currency-code]").forEach(label => {
+        label.textContent = currency || "your wedding currency";
+      });
+      const savedCurrency = window.__wedding?.currency;
       const changed = Boolean(savedCurrency && currency && savedCurrency !== currency);
       $("currency-change-help").hidden = !changed;
       $("currency-change-help").textContent = changed
