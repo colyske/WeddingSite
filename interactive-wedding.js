@@ -108,6 +108,11 @@
       });
       guide.saved(true);
       let dataPromise, activeEditor;
+      const detailsOpenedForEditor = new Map();
+      function restoreCollapsedPanels() {
+        for (const [details, wasOpen] of detailsOpenedForEditor) details.open = wasOpen;
+        detailsOpenedForEditor.clear();
+      }
       const previewFrame = surface.querySelector("iframe");
       const previewPositionKey = `ws-editor-preview-position:${weddingId}`;
       let pendingPreviewPosition = null;
@@ -177,6 +182,7 @@
         }
       }
       function open(step, section, kind) {
+        restoreCollapsedPanels();
         if (!section && !kind && dialog.open && activeEditor?.step === step) {
           ({ section, kind } = activeEditor);
         }
@@ -202,12 +208,12 @@
           packages: ["Sponsor packages", "#tiers-block"],
           vip: ["VIP offering", "#vip-block"],
           featured: ["Featured sponsor placement", "#featured-sponsor-block"],
-          songs: ["Song bidding is always included", "#song-requests-block"],
+          songs: ["Song bidding settings", "#song-requests-block"],
           rsvp: ["Guest capacity & welcome", '[data-edit-part="rsvp"]'],
           fees: ["RSVP fees & meal options", "#rsvp-fees-fieldset"],
           travel: ["Travel & accommodation", '#travel-info, label[for="travel-info"]'],
           faq: ["Guest questions", "#faq-rows, #faq-add, #faq-label"],
-          campaigns: ["Celebration funds & milestones", "#campaign-list, #add-campaign, #campaign-status"],
+          campaigns: ["Wedding fund targets & milestones", "#campaign-list, #add-campaign, #campaign-status"],
           prewedding: ["Pre-wedding activities", "#pre-events-list, #add-pre-event, #pre-events-title"],
           venues: ["Wedding-day programme", "#wedding-day-events-list, #add-venue-btn, #wedding-day-events-title"]
         };
@@ -224,6 +230,14 @@
           const selected = task === "wording"
             ? [...target.querySelectorAll("[data-page-section]")].filter(group => group.dataset.pageSection === section)
             : [...target.querySelectorAll(scopes[task][1])];
+          for (const element of selected) {
+            for (let parent = element.parentElement; parent && parent !== target; parent = parent.parentElement) {
+              if (parent.tagName === "DETAILS" && !parent.open) {
+                detailsOpenedForEditor.set(parent, false);
+                parent.open = true;
+              }
+            }
+          }
           function filter(element) {
             for (const child of element.children) {
               const direct = selected.includes(child);
@@ -337,6 +351,7 @@
         }
       };
       dialog.querySelector("[data-close-editor]").addEventListener("click", close);
+      dialog.addEventListener("close", restoreCollapsedPanels);
       dialog.querySelector("[data-cancel-editor]").addEventListener("click", cancelChanges);
       dialog.addEventListener("cancel", event => { event.preventDefault(); close(); });
       dialog.addEventListener("keydown", event => {
