@@ -131,7 +131,7 @@
         </section>
         <section data-guide-step="guests" data-guide-title="Guest RSVP & attendance">
         <p class="fine">Set how many people you can host and how guests can respond. You can keep RSVPs free; any charges are always shown before a guest confirms.</p>
-        <div data-edit-part="rsvp">
+        <div data-edit-part="rsvp" id="rsvp-general-settings">
         <label for="max-capacity">Maximum guests <span style="color: #d9534f; font-weight: bold;" title="Required">*</span></label>
         <input id="max-capacity" type="number" min="1" required aria-required="true">
 
@@ -308,12 +308,12 @@
             <div class="row"><button type="button" id="faq-add" class="ghost">+ Add a question</button></div>
           </div>
         </section>
-        <section data-guide-step="campaigns" data-guide-title="Fundraising campaigns" data-guide-optional>
-          <p class="fine">The showcase celebration fund is ready with an editable goal and milestones. Change it whenever you like.</p>
+        <section data-guide-step="campaigns" data-guide-title="Wedding fund" data-guide-optional>
+          <p class="fine">Create a campaign for a goal that matters to you, such as a home or honeymoon. Add a goal and milestones in your wedding currency. Guests choose the amount they wish to give; existing offers and minimums stay as set.</p>
           <p class="notice feature-off-hint" data-feature-hint="feature-giving" hidden>Campaigns are hidden from guests because the gift registry and fundraising feature is off.
             <button type="button" class="ghost" data-feature-enable="feature-giving">Show registry &amp; campaigns to guests</button></p>
           <details class="setup-collapsed-options">
-            <summary>Celebration fund settings</summary>
+            <summary>Wedding fund settings</summary>
             <div id="campaign-list" data-guide-segment="campaigns"></div>
             <div class="row"><button type="button" class="ghost" id="add-campaign">+ Add another campaign</button> <span id="campaign-status" class="fine" role="status"></span></div>
           </details>
@@ -602,11 +602,50 @@
 (async () => {
     const $ = id => document.getElementById(id);
     function collapseOptionalSettings() {
-      for (const id of ["rsvp-fees-fieldset", "registry-block", "tiers-block", "featured-sponsor-block", "song-requests-block", "vip-block"]) {
+      const collapsePanel = (element, title) => {
+        if (!element || element.closest("details")) return;
+        const details = document.createElement("details");
+        details.className = "setup-collapsed-options";
+        const summary = document.createElement("summary");
+        summary.textContent = title;
+        const legend = element.querySelector(":scope > legend");
+        if (legend) {
+          element.setAttribute("aria-label", title);
+          element.removeAttribute("aria-labelledby");
+          legend.remove();
+        }
+        element.before(details);
+        details.append(summary, element);
+      };
+      const rsvp = $("rsvp-general-settings");
+      const rsvpFees = $("rsvp-fees-fieldset");
+      if (rsvp && rsvpFees && !rsvp.closest("details")) {
+        const details = document.createElement("details");
+        details.className = "setup-collapsed-options";
+        const summary = document.createElement("summary");
+        summary.textContent = "RSVP and guest settings";
+        rsvp.before(details);
+        details.append(summary, rsvp, rsvpFees);
+      }
+      collapsePanel(document.querySelector('[data-edit-part="receiving"]'), "Payout preference (optional)");
+      const themeSection = document.querySelector('[data-guide-step="theme"]');
+      const palette = themeSection?.querySelector('[data-edit-part="palette"]');
+      const attire = $("attire-description");
+      if (palette && attire && !palette.closest("details")) {
+        const details = document.createElement("details");
+        details.className = "setup-collapsed-options";
+        const summary = document.createElement("summary");
+        summary.textContent = "Theme and attire (optional)";
+        palette.before(details);
+        details.append(summary, palette, attire);
+      }
+      collapsePanel($("extras-form"), "Travel and guest questions (optional)");
+      collapsePanel($("helper-invite"), "Invite a wedding helper (optional)");
+      for (const id of ["registry-block", "tiers-block", "featured-sponsor-block", "song-requests-block", "vip-block"]) {
         const fieldset = $(id);
         const legend = fieldset?.querySelector("legend");
         if (!fieldset || !legend || fieldset.closest("details")) continue;
-        const title = legend.textContent.trim();
+        const title = id === "song-requests-block" ? "Song bidding" : legend.textContent.trim();
         const details = document.createElement("details");
         details.className = "setup-collapsed-options";
         const summary = document.createElement("summary");

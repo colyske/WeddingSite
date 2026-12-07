@@ -260,7 +260,7 @@
 
     <!-- Fundraising campaigns -->
     <section id="campaigns" class="card" hidden>
-      <h2>A gift for our next chapter</h2>
+      <h2>Wedding fund</h2>
       <p class="fine">Your presence is the greatest gift. If you would like to help with our next chapter, choose a fundraiser below. No gift is ever expected.</p>
       <div id="campaigns-display"></div>
       <div id="campaigns-display-pagination"></div>
@@ -1673,7 +1673,7 @@ const payIntent = WSPaymentIntent.create({ name: slug });
     details: ["Wedding theme", "Dress like the <em>joy of the day.</em>"],
     venues: ["The celebration", "A day made <em>of moments.</em>"],
     prewedding: ["Before the wedding", "Pre-wedding activities"],
-    campaigns: ["A gift for our next chapter", "Celebrate us, <em>if you wish.</em>"],
+    campaigns: ["Our celebration", "Wedding fund"],
     registry: ["The registry", "Gifts <em>with meaning.</em>"],
     rsvp: ["We hope you\u2019ll be there", "Will you <em>attend?</em>"],
     seating: ["Seating", "Find <em>your seat.</em>"],
@@ -1697,7 +1697,7 @@ const payIntent = WSPaymentIntent.create({ name: slug });
         if (h.textContent !== wording[key]) h.textContent = wording[key];
         const hidden = !wording[key].trim();
         if (h.hidden !== hidden) h.hidden = hidden;
-      } else if (h.innerHTML !== m[1]) h.innerHTML = m[1];
+      } else if (window.WSLang && window.WSLang.get() === "sw" && h.innerHTML !== m[1]) {\n        // English headings authored in this shared template are the source of truth.\n        // Only apply the language heading here; otherwise the stale English fallback\n        // in MAP would overwrite the showcase wording for every wedding.\n        h.innerHTML = m[1];\n      }
       s.dataset.label = m[0];
     });
     document.querySelectorAll("section[data-ed]").forEach(s => {
