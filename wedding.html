@@ -87,7 +87,7 @@
         <label for="wedding-slug">Wedding address</label>
         <input id="wedding-slug" type="text" maxlength="80" placeholder="e.g. sarah-and-john" pattern="[a-z0-9\-]+" title="Use only lowercase letters, numbers, and hyphens" aria-describedby="slug-preview address-help">
         <p id="slug-preview" class="fine" hidden></p>
-        <p id="address-help" class="fine">Suggested address, not reserved until saved. Your guest page is available only after publishing.</p>
+        <p id="address-help" class="fine">This is your guest link. It becomes public after you publish; optional details can be added later.</p>
         <p class="fine" id="slug-error" style="color: #d9534f; display: none; margin-top: 0.5rem;"></p>
         </div>
 
@@ -371,9 +371,9 @@
           <div id="share-panel" class="card" hidden></div>
           <div id="setup-progress" class="card" aria-live="polite" aria-atomic="false"></div>
           <p class="fine">Your guest RSVPs, song requests, campaign ledger, guestbook and payout tools stay in <a href="#wedding-workspace">your wedding workspace</a>.</p>
-          <p class="fine">When every detail needed before publishing is saved, a gold <strong>Publish wedding site</strong> button appears under the guide controls. Publishing still shows any publication fee and checks your details again before your site goes live.</p>
+          <p class="fine" id="publish-guidance">When the required checklist is complete, use the gold Publish button in the guide bar. Optional details can be added later. Publishing makes your guest link live and ready to share; any applicable publication fee is shown before confirmation.</p>
         </section>
-          <button type="button" id="publish-btn" class="guide-publish-btn" hidden>Publish wedding site</button>
+          <button type="button" id="publish-btn" class="guide-publish-btn" aria-label="Publish your wedding site and make the guest link live" hidden>Publish now &amp; get your share link</button>
       </form>
     </div>
 
@@ -391,8 +391,10 @@
     <!-- Published section -->
     <div id="published-section" class="card" hidden>
       <h2>Published</h2>
+      <p><strong>Your wedding link is live. Copy it or share it with your guests now.</strong></p>
       <p id="guest-site-url" class="fine"></p>
       <p id="guest-qr-code" class="fine">Guests can scan QR code or click the link to RSVP.</p>
+      <div id="published-share-panel" class="card" hidden></div>
       <div class="row">
         <a id="view-guest-site" class="btn" target="_blank" rel="noopener noreferrer">View guest site</a>
       </div>
@@ -706,6 +708,7 @@
     $("team-setup-link").href = `/team.html?weddingId=${encodeURIComponent(weddingId || "")}`;
     const setGuestSiteLink = (slug, published) => {
       const visible = Boolean($("couple-names").value.trim() && slug);
+      const publishedPanel = $("published-share-panel");
       $("guest-site-url").hidden = !visible;
       $("view-guest-site").hidden = !visible;
       $("share-panel").hidden = !visible;
@@ -713,14 +716,18 @@
         $("guest-site-url").textContent = "";
         $("view-guest-site").removeAttribute("href");
         $("share-panel").replaceChildren();
+        publishedPanel.replaceChildren();
+        publishedPanel.hidden = true;
         return;
       }
       const guestUrl = WSShare.guestUrl(slug || "");
       $("guest-site-url").textContent = `Guest site: ${guestUrl}`;
       $("view-guest-site").href = guestUrl;
-      const panel = $("share-panel");
-      panel.innerHTML = WSShare.panelHTML(guestUrl, { title: $("couple-names").value || "Our wedding", published: published !== false });
-      panel.hidden = false;
+      const shareHtml = WSShare.panelHTML(guestUrl, { title: $("couple-names").value || "Our wedding", published: published !== false });
+      $("share-panel").innerHTML = shareHtml;
+      $("share-panel").hidden = false;
+      publishedPanel.innerHTML = shareHtml;
+      publishedPanel.hidden = published !== true;
     };
 
     if (!WS.token()) return location.replace("/signin.html?next=" + encodeURIComponent(location.pathname + location.search + location.hash));
@@ -1416,6 +1423,8 @@
       const show = !!slot && !weddingGuide.isSaving() && !weddingGuide.dirty() && !blocked && !!readiness?.requiredReady;
       button.hidden = !show;
       if (slot) slot.hidden = !show;
+      const note = slot?.querySelector("[data-guide-publish-note]");
+      if (note && show) note.textContent = "Everything required is saved. Optional details can wait; publish now to make your guest link live.";
     }
 
     async function loadPayoutMethods(savedMethod = "", initial = false) {

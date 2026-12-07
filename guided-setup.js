@@ -48,7 +48,9 @@
         <button type="button" data-guide-next>Next <span aria-hidden="true">&rarr;</span></button>
         ${mode === "create" ? '<button type="button" class="ghost" data-guide-keep>Keep answers in this tab</button>' : ""}
       </div>
-      <div class="guide-publish" data-guide-publish hidden></div>`;
+      <div class="guide-publish" data-guide-publish hidden>
+        <p class="guide-publish-note" data-guide-publish-note>Your required setup is complete. Optional details can be added later.</p>
+      </div>`;
     form.append(actions);
     const meter = actions.querySelector(".guide-meter-track");
     const meterFill = actions.querySelector(".guide-meter-fill");
