@@ -13,7 +13,11 @@
       display: block; width: 100%; margin-bottom: 0.75rem; padding: 0.75rem; border: 1px solid #d0d5cc; border-radius: 6px; font-family: inherit; box-sizing: border-box;
     }
     .venue-item textarea { resize: vertical; min-height: 60px; }
-    .venue-main-label { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; margin: 0 0 1rem; font-weight: 500; }
+    .venue-main-label { display: flex; align-items: flex-start; gap: 0.65rem; cursor: pointer; margin: 0 0 1rem; padding: .75rem; border: 1px solid #d8cfb4; border-radius: 8px; background: #fffaf0; }
+    .venue-main-label input, .campaign-visibility input { flex: none; width: 1.2rem; height: 1.2rem; margin: .1rem 0 0; accent-color: #2f8a55; }
+    .venue-main-label strong, .campaign-visibility strong { display: block; }
+    .venue-main-label small, .campaign-visibility small { display: block; margin-top: .15rem; color: #5a625b; font-weight: 400; }
+    .campaign-visibility { display: flex; align-items: flex-start; gap: .65rem; margin: .75rem 0; padding: .75rem; border: 1px solid #d8cfb4; border-radius: 8px; background: #fffaf0; cursor: pointer; }
     .remove-venue { padding: 0.5rem 1rem; background: #d9534f; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 0.9rem; }
     #add-venue-btn { font-size: 1rem; }
     
@@ -266,7 +270,7 @@
           <p class="fine">Set your campaign dates, number of featured places and starting bid. Paid bids support the wedding fund; placement is confirmed only after verified payment and campaign close. Enter dates in your local time.</p>
           <label class="feature-switch">
             <input id="featured-sponsor-enabled" type="checkbox">
-            <span>Open a featured sponsor bidding campaign with these settings</span>
+            <span>Accept bids for featured sponsor placements during the dates below</span>
           </label>
           <div class="setup-grid">
             <label>Starts<input id="featured-sponsor-starts" type="datetime-local"></label>
@@ -876,9 +880,10 @@
       const id = `venue-${venueCount++}`;
       const html = `
         <div class="venue-item" data-venue-id="${id}">
-          <div class="venue-main-label">
-            <input type="checkbox" class="venue-main-cb" title="Set as main venue"> <span>Main venue</span>
-          </div>
+          <label class="venue-main-label">
+            <input type="checkbox" class="venue-main-cb" title="Use this event as the main wedding venue">
+            <span><strong>Use this event as the main wedding venue</strong><small>Only one event can be primary. Choosing this clears the other selections.</small></span>
+          </label>
           <input type="text" class="venue-name" placeholder="Venue / event name (e.g. Cathedral, Reception)" maxlength="80" required>
           <input type="text" class="venue-time" placeholder="Time (e.g. 10:00 AM)" required>
           ${window.venueExtra(kind, "", $("wedding-date").value)}
@@ -1641,9 +1646,10 @@
             const id = `venue-${idx}`;
             const html = `
               <div class="venue-item" data-venue-id="${id}">
-                <div class="venue-main-label">
-                  <input type="checkbox" class="venue-main-cb" title="Set as main venue" ${venue.is_main ? "checked" : ""}> <span>Main venue</span>
-                </div>
+                <label class="venue-main-label">
+                  <input type="checkbox" class="venue-main-cb" title="Use this event as the main wedding venue" ${venue.is_main ? "checked" : ""}>
+                  <span><strong>Use this event as the main wedding venue</strong><small>Only one event can be primary. Choosing this clears the other selections.</small></span>
+                </label>
                 <input type="text" class="venue-name" value="${esc(venue.name || "")}" placeholder="Venue / event name" maxlength="80" required>
                 <input type="text" class="venue-time" value="${esc(venue.event_time || "")}" placeholder="Time" required>
                 ${window.venueExtra(venue.kind, venue.address, venue.event_date || w.wedding_date)}
@@ -2388,7 +2394,7 @@
       d.style.cssText = "border:1px solid #d0d5cc;padding:1rem;margin-bottom:1rem;background:#fafbf9";
       d.innerHTML = `<div class="row"><input class="cp-name" maxlength="100" placeholder="Campaign name (e.g. Help us build our little home)" aria-label="Campaign name" value="${WS.esc(c.name || "")}"><label class="campaign-goal-label">Fundraising target (<span data-currency-code>${WS.esc(c.currency || campaignCurrency)}</span>)<input class="cp-goal" type="number" min="1" step="0.01" placeholder="Enter target" aria-label="Fundraising target amount" value="${c.goal_minor ? c.goal_minor / 100 : ""}"></label></div>
         <input class="cp-purpose" maxlength="240" placeholder="Short description for guests" aria-label="Campaign description" value="${WS.esc(c.purpose || "")}">
-        <label class="row" style="gap:.5rem"><input class="cp-enabled" type="checkbox" ${c.enabled === false ? "" : "checked"}> Visible to guests</label>
+        <label class="campaign-visibility"><input class="cp-enabled" type="checkbox" ${c.enabled === false ? "" : "checked"}><span><strong>Show this campaign to guests</strong><small>Applies to this fund and its milestones only.</small></span></label>
         <div class="ms-list"></div>
         <div class="row"><button type="button" class="ghost ms-add">+ Add milestone</button> <button type="button" class="ghost cp-del">Remove campaign</button></div>`;
       (c.milestones || []).forEach(m => d.querySelector(".ms-list").appendChild(milestoneRow(m)));
