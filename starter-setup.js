@@ -166,6 +166,27 @@
         ] }]
     };
   }
+  function showcase(value, currency) {
+    const next = clone(value);
+    const presets = prices[currency] || ["100", "500", "5000", "1000", "2000"];
+    if (next.currency !== currency) {
+      next.tiers.forEach((tier, index) => { tier.minAmount = presets[index % 2]; });
+      next.registry.forEach(item => { item.target = presets[2]; });
+      if (next.vip) next.vip.price = presets[0];
+      if (next.featured) {
+        next.featured.minimum = presets[1];
+        next.featured.increment = presets[0];
+      }
+      next.campaigns.forEach(campaign => {
+        campaign.goal = presets[2];
+        campaign.milestones.forEach((milestone, index) => { milestone.target = presets[index + 3] || presets[2]; });
+      });
+    }
+    next.currency = currency;
+    next.reviewed = true;
+    next.reviewNote = "These editable starting amounts are shown in your selected wedding currency.";
+    return next;
+  }
   function clearMoney(value, currency) {
     const next = clone(value);
     next.currency = currency;
@@ -225,6 +246,7 @@
     });
     return clone(value);
   }
-  root.WSStarterSetup = Object.freeze({ featureKeys, defaultFeatures, normalize, restoreEditable, fictional, clearMoney, prompts,
+  root.WSStarterSetup = Object.freeze({ featureKeys, defaultFeatures, normalize, restoreEditable, fictional, showcase, clearMoney, prompts,
     structure, restoreStructure, hasSamples: currency => Object.hasOwn(prices, currency), clone });
 })(globalThis);
+

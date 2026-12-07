@@ -23,11 +23,15 @@
     const registry = Array.isArray(wedding.registry) ? wedding.registry : [];
     const tiers = Array.isArray(wedding.tiers) ? wedding.tiers : [];
     const capabilities = Array.isArray(wedding.collectionCapabilities) ? wedding.collectionCapabilities : [];
-    const hasEvent = venues.some(venue => venue.kind !== "pre") && venues.every(venue =>
-      validText(venue.name) && validText(venue.event_time) && validDate(venue.event_date) && validText(venue.address));
+    const interactive = wedding.interactive_creation === true;
+    const hasEvent = interactive
+      ? venues.some(venue => venue.kind !== "pre" && validText(venue.name) &&
+        validText(venue.event_time) && validDate(venue.event_date))
+      : venues.some(venue => venue.kind !== "pre") && venues.every(venue =>
+        validText(venue.name) && validText(venue.event_time) && validDate(venue.event_date) && validText(venue.address));
     const supportedCurrency = capabilities.some(currency =>
       currency.code === wedding.currency && Array.isArray(currency.methods) && currency.methods.length > 0);
-    const hasFundraisingRoute = supportedCurrency && (wedding.interactive_creation
+    const hasFundraisingRoute = supportedCurrency && (interactive
       ? campaigns.some(campaign => campaign.enabled !== false && campaign.currency === wedding.currency && Number(campaign.goal_minor) > 0)
       : (
       features.song_requests === true ||
@@ -40,10 +44,13 @@
         complete: validText(wedding.couple_names) && validSlug(wedding.slug), anchor: "couple" },
       { id: "wedding-date", label: "Set the wedding date",
         complete: validDate(wedding.wedding_date), anchor: "date" },
-      { id: "venues-section", label: "Add a complete wedding-day event with a name, date, time and street address",
-        complete: hasEvent, anchor: "venues" },
-      { id: "welcome-story", label: "Write a short welcome story",
-        complete: validText(wedding.welcome_story), anchor: "couple" },
+      ...(!interactive ? [
+        { id: "venues-section", label: "Add a complete wedding-day event with a name, date, time and street address",
+          complete: hasEvent, anchor: "venues" },
+        { id: "welcome-story", label: "Write a short welcome story",
+          complete: validText(wedding.welcome_story), anchor: "couple" }
+      ] : [{ id: "venues-section", label: "Keep the prefilled ceremony date and time",
+        complete: hasEvent, anchor: "venues" }]),
       { id: "fundraising-route", label: wedding.interactive_creation
         ? "Keep a visible celebration fund with a positive goal in your wedding currency and a configured guest-payment option"
         : "Set up a fundraising option in a currency with a configured guest-payment option",
@@ -63,12 +70,6 @@
       { id: "faq", label: "Answer common guest questions",
         complete: Array.isArray(wedding.faq) && wedding.faq.length > 0, anchor: "extras" },
     ].map(item => ({ ...item, required: false }));
-    if (wedding.interactive_creation) publishRequired.push({
-      id: "creation-content-reviewed", label: "Replace sample partner and venue details, then confirm your content review",
-      complete: wedding.creation_content_reviewed === true && !/\[Partner /.test(wedding.welcome_story || "") &&
-        !venues.some(venue => (venue.address || "").startsWith("Sample venue:")),
-      anchor: "review", required: true
-    });
     const items = [...publishRequired, ...optional];
     const requiredReady = publishRequired.every(item => item.complete) && !wedding.archived_at;
     return { items, requiredReady, nextStep: items.find(item => !item.complete) || null };
@@ -123,3 +124,4 @@
 
   global.WSSetupProgress = { calculate, render };
 })(window);
+

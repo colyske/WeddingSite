@@ -53,7 +53,7 @@
 
     <div id="create-section" class="card">
       <h2>Start your wedding website</h2>
-      <p>Choose a currency and enter your names. If you use the sample wedding, you can add your names later. Edit your wedding details in the next step.</p>
+      <p>Start with the showcase wedding: enter your names and date, then publish. Your story, events and celebration features are prefilled for you to personalize later.</p>
       <p><a class="btn" href="/dashboard.html?scratch=showcase#step=couple">Start with the sample wedding</a></p>
       <p id="create-currency-note" class="fine">Changing your currency later can clear amounts you entered; they won't be converted.</p>
       <div id="draft-currency-choice">
@@ -65,6 +65,8 @@
       <form id="create-form" novalidate onsubmit="return false">
         <label for="couple-names">Couple names</label>
         <input id="couple-names" type="text" maxlength="120" placeholder="For example, Amina &amp; David" autocomplete="off" required aria-required="true">
+        <label for="create-wedding-date">Wedding date</label>
+        <input id="create-wedding-date" type="date" required aria-required="true">
         <p id="legacy-answer-notice" class="fine" hidden></p>
         <aside id="inspiration-selection" class="notice" hidden>
           <h3>Use this setup as a starting point</h3>
@@ -112,3 +114,4 @@
 <script src="/feedback.js"></script>
 </body>
 </html>
+

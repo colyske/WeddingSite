@@ -315,7 +315,7 @@ export default async function handler(req, res) {
         return sendJson(res, 400, { error: "Choose a listed fictional inspiration style and your own supported accounting currency." });
       }
       const hasStarterSource = body.inspirationId !== undefined || body.styleSlug !== undefined;
-      const deferredStarter = hasStarterSource && body.starterDeferred === true;
+      const deferredStarter = hasStarterSource && body.starterDeferred === true && body.interactiveCreation !== true;
       let starterSetup;
       if (hasStarterSource || body.starterSetup !== undefined) {
         if (!hasStarterSource) return sendJson(res, 400, { error: "Choose an eligible inspiration source for starter configuration." });
@@ -343,9 +343,10 @@ export default async function handler(req, res) {
             !["accept", "decline"].includes(body.referral.decision) || body.referral.termsVersion !== "client-referrals-v1")) {
         return sendJson(res, 400, { error: "Review the current referral disclosure and choose accept or decline." });
       }
-      const editorial = body.interactiveCreation === true && starterSetup ? interactiveStarter(starterSetup) : null;
-      if (editorial) starterSetup = editorial.setup;
       const names = String(body.coupleNames || "").trim();
+      const editorial = body.interactiveCreation === true && starterSetup
+        ? interactiveStarter(starterSetup, { coupleNames: names, weddingDate: body.weddingDate }) : null;
+      if (editorial) starterSetup = editorial.setup;
       const location = String(body.location || "").trim();
       const palette = Array.isArray(body.palette)
         ? body.palette.map(color => typeof color === "string" ? color.trim().toLowerCase() : "")
@@ -401,7 +402,6 @@ export default async function handler(req, res) {
             }
           };
           if (body.interactiveCreation === true) {
-            if (!deferredStarter) return sendJson(res, 400, { error: "Interactive creation requires a reusable starter." });
             createBody.p_input.starterSetup.features = permanentFeatures;
           }
           const path = `/rest/v1/rpc/${body.interactiveCreation === true ? "create_interactive_wedding" : deferredStarter ? "create_deferred_wedding_starter" : starterSetup ? "create_wedding_from_starter" : "create_wedding_draft"}`;
@@ -1198,3 +1198,4 @@ export default async function handler(req, res) {
     return sendJson(res, error.status && error.status < 500 ? error.status : 503, { error: userMessage });
   }
 }
+
