@@ -54,6 +54,7 @@
     legacyAnswers = readLegacyAnswers();
     if (!legacyAnswers) return;
     if (!$("couple-names").value && legacyAnswers.fields.names) $("couple-names").value = legacyAnswers.fields.names;
+    if (!$("create-wedding-date").value && legacyAnswers.fields.date) $("create-wedding-date").value = legacyAnswers.fields.date;
     const notice = $("legacy-answer-notice");
     notice.hidden = false;
     const venueCount = legacyAnswers.venues.filter(venue =>
@@ -127,7 +128,7 @@
   function rememberStarter() {
     try { sessionStorage.setItem(starterKey, JSON.stringify({
       source: selectedStarter?.source, snapshot: selectedStarter,
-      names: $("couple-names").value, requestKey
+      names: $("couple-names").value, weddingDate: $("create-wedding-date").value, requestKey
     })); return true; }
     catch (error) {
       setNotice(`Could not keep your starter choice in this tab: ${error.message}. Enable tab storage before creating a draft so retries stay safe.`, "bad");
@@ -136,10 +137,13 @@
   }
   function starterConfig() {
     if (!selectedStarter) return null;
-    const setup = selectedStarter.inspirationId
+    const showcase = selectedStarter.source?.styleSlug === "showcase-wedding";
+    const setup = showcase
+      ? WSStarterSetup.showcase(selectedStarter.setup, draftCurrency())
+      : selectedStarter.inspirationId
       ? WSStarterSetup.fictional(selectedStarter.inspirationId, "USD")
       : WSStarterSetup.clone(selectedStarter.setup);
-    setup.reviewed = false;
+    if (!showcase) setup.reviewed = false;
     return setup;
   }
   function renderStarterReview() {
@@ -152,7 +156,7 @@
     $("inspiration-selection-copy").textContent = pendingStarter
       ? "Using this starting point won't use your saved setup answers. Your names will stay."
       : selectedStarter.source?.styleSlug === "showcase-wedding"
-        ? "This sample wedding is a starting point. Add your own details before publishing."
+        ? "Your wedding starts with the showcase story, schedule and fundraising features. Enter your names and date; personalize the rest whenever you like."
       : selectedStarter.inspirationId
         ? "This sample is a starting point. Add your own wedding details before publishing."
         : "This wedding's setup is a starting point. Add your own details before publishing.";
@@ -190,6 +194,7 @@
       if (saved?.snapshot?.completed && !entry.has("style") && !entry.has("inspiration") && !entry.has("scratch")) saved = null;
       if (saved?.source) {
         if (!$("couple-names").value && typeof saved.names === "string") $("couple-names").value = saved.names;
+        if (!$("create-wedding-date").value && /^\d{4}-\d{2}-\d{2}$/.test(saved.weddingDate || "")) $("create-wedding-date").value = saved.weddingDate;
         if (/^[0-9a-f-]{36}$/i.test(saved.requestKey || "")) requestKey = saved.requestKey;
         const snapshot = saved.snapshot;
         if (snapshot && Array.isArray(snapshot.palette) && snapshot.palette.length === 4 &&
@@ -236,6 +241,7 @@
   $("keep-current-answers").addEventListener("click", () => { pendingStarter = null; renderStarterReview(); });
   $("draft-currency-retry").addEventListener("click", () => { draftCurrencyCheck = checkDraftCurrency(true); });
   $("couple-names").addEventListener("input", () => { if (selectedStarter) rememberStarter(); });
+  $("create-wedding-date").addEventListener("change", () => { if (selectedStarter) rememberStarter(); });
 
   async function loadReferralDisclosure() {
     referralReady = false;
@@ -249,22 +255,17 @@
         `The current platform referral rate is ${d.enabled ? (d.rate_basis_points / 100).toFixed(2) : "0.00"}% of verified live money raised. ` +
         `The configured platform percentage fee is ${(d.platform_fee_basis_points / 100).toFixed(2)}%` +
         (BigInt(d.platform_fixed_fee_minor) > 0n ? ` plus the applicable quoted fixed fee (${d.platform_fixed_fee_currency}). ` : ". ") +
-        `Referral estimates are held and unpayable through the platform. Commissions are not deducted from your net or provider amounts. ` +
+        `Facilitator commission is paid after funds are cleared. Commissions are not deducted from your net or provider amounts. ` +
         `Referral commission is calculated from eligible verified live contributions. Platform rate changes affect new contributions only. ` +
-        `If accepted, attribution applies only to the first wedding this account publishes; if you create multiple drafts, the first one published is covered. You can decline it now. Terms: ${d.terms_version}.`;
+        `Attribution is fixed when you create this wedding; you can decline it now. Terms: ${d.terms_version}.`;
     }
     referralReady = true;
     $("client-referral-dismiss").hidden = true;
   }
 
   $("client-referral-dismiss").addEventListener("click", async () => {
-    WSReferrals.consume();
-    if (!window.WS.token()) {
-      const next = "/dashboard.html" + location.search + location.hash;
-      const mode = new URLSearchParams(location.search).has("client_ref") ? "mode=register&" : "";
-      return location.replace("/signin.html?" + mode + "next=" + encodeURIComponent(next));
-    }
     WSReferrals.clear();
+    if (!window.WS.token()) return location.replace("/signin.html");
     try {
       await loadReferralDisclosure();
       if (!window.WS.token()) location.replace("/signin.html?next=" + encodeURIComponent("/dashboard.html"));
@@ -283,7 +284,7 @@
     if (!state.created) { element.hidden = true; element.replaceChildren(); return; }
     element.hidden = false;
     element.innerHTML = `<h2>Your draft is ready</h2><p><strong>${esc(state.created.names)}</strong></p>` +
-      `<p>Your answers are saved to your account. Continue in your wedding guide to add the date, venues, guest details and fundraising options.</p>` +
+      `<p>Your showcase wedding content is ready to publish. Refine venues, guest guidance and other details whenever you like.</p>` +
       `<a class="btn" href="/wedding.html?id=${encodeURIComponent(state.created.weddingId)}#step=couple">Open your wedding guide</a>`;
   }
 
@@ -337,7 +338,7 @@
     const payload = {
       requestKey,
       coupleNames: names.trim(),
-      weddingDate: fields.date || null,
+      weddingDate: $("create-wedding-date").value || fields.date || null,
       timeZone: fields.timeZone || window.WSTime.browserZone(),
       location: String(fields.location || "").trim(),
       currency: fields.currency || draftCurrency(),
@@ -345,11 +346,15 @@
       palette: saved ? [...saved.palette] : [...DEFAULT_PALETTE],
       venues
     };
-    if (selectedStarter) Object.assign(payload, selectedStarter.source, {
-      currency: fields.currency || draftCurrency(), palette: [...selectedStarter.palette], starterDeferred: true,
-      weddingDate: null, location: "", venues: WSStarterSetup.clone(selectedStarter.venues),
-      starterSetup: starterConfig(), interactiveCreation: true
-    });
+    if (selectedStarter) {
+      const isShowcase = selectedStarter.source?.styleSlug === "showcase-wedding";
+      Object.assign(payload, selectedStarter.source, {
+        currency: fields.currency || draftCurrency(), palette: [...selectedStarter.palette],
+        weddingDate: $("create-wedding-date").value || fields.date || null,
+        location: "", venues: WSStarterSetup.clone(selectedStarter.venues), starterSetup: starterConfig(),
+        ...(isShowcase ? { interactiveCreation: true } : { starterDeferred: true })
+      });
+    }
     return payload;
   }
 
@@ -359,15 +364,21 @@
     if (starterFailed) return setNotice("That setup could not be loaded. Your answers are kept. Retry the link or choose Start with the sample wedding; no empty replacement draft was created.", "bad");
     const names = $("couple-names").value.trim();
     $("couple-names").removeAttribute("aria-invalid");
-    if (!names && !selectedStarter) {
+    if (!names) {
       $("couple-names").setAttribute("aria-invalid", "true");
       $("couple-names").focus();
-      return setNotice("What names should appear on your wedding site? You can change them later.", "bad", $("couple-names"));
+      return setNotice("Enter the couple names that should appear on the wedding site.", "bad", $("couple-names"));
     }
     if (names.length > 120) {
       $("couple-names").setAttribute("aria-invalid", "true");
       $("couple-names").focus();
       return setNotice("Please keep the names within 120 characters.", "bad", $("couple-names"));
+    }
+    const weddingDate = $("create-wedding-date").value;
+    const parsedDate = weddingDate ? new Date(`${weddingDate}T00:00:00Z`) : null;
+    if (!parsedDate || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== weddingDate) {
+      $("create-wedding-date").focus();
+      return setNotice("Choose the wedding date to start your site.", "bad", $("create-wedding-date"));
     }
     if (!window.WS.token()) return setNotice("Your sign-in has expired. Sign in again; your answers have not been sent.", "bad");
     state.submitting = true;
@@ -418,7 +429,7 @@
         throw new Error(data.error || `We could not create your draft (HTTP ${response.status}). Your answers are still here.`);
       }
       if (!data.weddingId || !data.slug) throw new Error("The server did not return a wedding address. Your answers are still here; please retry.");
-      state.created = { weddingId: data.weddingId, slug: data.slug, names };
+      state.created = { weddingId: data.weddingId, slug: data.slug, names, weddingDate };
       if (selectedStarter) {
         selectedStarter.completed = true;
         rememberStarter();
@@ -508,15 +519,15 @@
 
   if (!WS.token()) {
     const next = "/dashboard.html" + location.search + location.hash;
-    const mode = new URLSearchParams(location.search).has("client_ref") ? "mode=register&" : "";
-    WSReferrals.prepare().then(() => location.replace(next === "/dashboard.html" ? "/signin.html" : "/signin.html?" + mode + "next=" + encodeURIComponent(next)))
+    WSReferrals.prepare().then(() => location.replace(next === "/dashboard.html" ? "/signin.html" : "/signin.html?next=" + encodeURIComponent(next)))
       .catch(error => { $("client-referral-dismiss").hidden = false; setNotice(error.message, "bad"); });
   } else {
     prepareLegacyAnswerChoice();
     loadWeddings();
     Promise.all([initializeStarter(), loadReferralDisclosure()]).then(() => {
       const sourceRequested = new URLSearchParams(location.search).has("style") || new URLSearchParams(location.search).has("inspiration") || new URLSearchParams(location.search).get("scratch") === "showcase";
-      if (sourceRequested && selectedStarter && !pendingStarter && !starterFailed && !referralDisclosure?.intent_id) {
+      if (sourceRequested && selectedStarter && !pendingStarter && !starterFailed && !referralDisclosure?.intent_id &&
+          $("couple-names").value.trim() && $("create-wedding-date").value) {
         submitCreate({ preventDefault() {} });
       }
     }).catch(error => setNotice(`${error.message} Your draft details are kept.`, "bad"));
@@ -531,3 +542,4 @@ function statusLabel(wedding) {
   if (wedding.unpublished_at) return "Unpublished";
   return past ? "Past (draft)" : "Draft";
 }
+

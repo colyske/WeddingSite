@@ -92,10 +92,10 @@
         </div>
 
         <div data-edit-part="story">
-        <label for="welcome-story">A short welcome story <span class="fine">(needed before publishing)</span>
+        <label for="welcome-story">A short welcome story <span id="story-publish-hint" class="fine">(edit whenever you like)</span>
           <button type="button" class="link" id="ai-story-btn" style="margin-left: 0.5rem; font-weight: normal;">Explore story starters</button>
         </label>
-        <textarea id="welcome-story" maxlength="2000" rows="6" placeholder="Tell guests what makes this day special, in a few sentences…" data-publish-required></textarea>
+        <textarea id="welcome-story" maxlength="2000" rows="6" placeholder="Tell guests what makes this day special, in a few sentences…"></textarea>
         </div>
         <div data-edit-part="cover">
         <label for="cover-image-url">Cover photo URL <span class="fine">(optional)</span></label>
@@ -109,7 +109,7 @@
 
         </section>
         <section data-guide-step="date" data-guide-title="Wedding date & location">
-        <p class="fine">Still deciding? Save a draft and return later. Your date and a wedding-day event with its venue details are needed before publishing; a general location summary is optional.</p>
+        <p class="fine" id="date-publish-hint">Your names and wedding date are the only personal details needed to publish. The ceremony and programme are prefilled; venue addresses and other details can be added later.</p>
         <div data-edit-part="date">
         <label for="wedding-date">Date <span style="color: #d9534f; font-weight: bold;" title="Required">*</span></label>
         <input id="wedding-date" type="date" required aria-required="true">
@@ -185,7 +185,7 @@
         </section>
 
         <section data-guide-step="venues" data-guide-title="Pre-wedding & wedding-day plans">
-        <p class="fine">Organize pre-wedding gatherings and the wedding-day schedule in separate groups. You can save partial plans; before publishing, each wedding-day event needs a name, date, start time and street address.</p>
+        <p class="fine" id="venues-publish-hint">Organize pre-wedding gatherings and the wedding-day schedule in separate groups. The showcase starts with a ceremony date and time; add venue addresses and other events whenever you are ready.</p>
         <div id="venues-section">
           <div id="venues-list">
             <fieldset class="event-group" aria-labelledby="pre-events-title">
@@ -233,7 +233,7 @@
 
         </section>
         <section data-guide-step="giving" data-guide-title="Fundraising & celebration features">
-        <p class="fine">Each feature below is ready to set up. Fill in only the ones you want; empty forms are not saved and nothing is priced for you.</p>
+        <p class="fine">Your showcase features and starting amounts are ready. Open a section only if you want to change its defaults.</p>
         <fieldset class="setup-block" id="registry-block">
           <legend>Gift registry &amp; crowdfunding</legend>
           <label class="feature-switch"><input id="feature-giving" type="checkbox" checked> <span>Show the gift registry and fundraising campaigns to guests</span></label>
@@ -309,11 +309,14 @@
           </div>
         </section>
         <section data-guide-step="campaigns" data-guide-title="Fundraising campaigns" data-guide-optional>
-          <p class="fine">Create a campaign for a goal that matters to you, such as a home or honeymoon. Add a goal and milestones in your wedding currency. Guests choose the amount they wish to give; existing offers and minimums stay as set.</p>
+          <p class="fine">The showcase celebration fund is ready with an editable goal and milestones. Change it whenever you like.</p>
           <p class="notice feature-off-hint" data-feature-hint="feature-giving" hidden>Campaigns are hidden from guests because the gift registry and fundraising feature is off.
             <button type="button" class="ghost" data-feature-enable="feature-giving">Show registry &amp; campaigns to guests</button></p>
-          <div id="campaign-list" data-guide-segment="campaigns"></div>
-          <div class="row"><button type="button" class="ghost" id="add-campaign">+ Add another campaign</button> <span id="campaign-status" class="fine" role="status"></span></div>
+          <details class="setup-collapsed-options">
+            <summary>Celebration fund settings</summary>
+            <div id="campaign-list" data-guide-segment="campaigns"></div>
+            <div class="row"><button type="button" class="ghost" id="add-campaign">+ Add another campaign</button> <span id="campaign-status" class="fine" role="status"></span></div>
+          </details>
         </section>
         <section data-guide-step="team" data-guide-title="Wedding helpers" data-guide-optional>
           <p>Invite trusted people to help with guest check-in, seating, RSVP support, coordination or the DJ playlist. Each helper receives access only to the task you assign, and never to payouts or financial totals.</p>
@@ -326,7 +329,7 @@
             <select id="helper-invite-role" data-guide-ignore>
               <option value="checkin">Entrance check-in — scan passes and check guests in</option>
               <option value="usher">Usher — see guest names, assigned tables and check-in status</option>
-              <option value="coordinator">Committee coordinator — guest roster, check-in and private committee records</option>
+              <option value="coordinator">Committee coordinator — see the guest roster and check-in guests</option>
               <option value="rsvp_support">RSVP support — see guest contact details and RSVP status</option>
               <option value="dj">DJ — see the paid song playlist only</option>
             </select>
@@ -482,7 +485,7 @@
     <div id="seating-section" class="card" hidden>
       <h2>Guest List & Seating</h2>
       <p class="fine">Import guest list and manage seating arrangements.</p>
-      <p class="fine">Manage helpers and private committee records: <a id="team-management-link" class="btn ghost" href="#">Wedding team and committee room</a></p>
+      <p class="fine">Need help on the day? <a id="team-management-link" class="btn ghost" href="#">Manage wedding helpers</a></p>
       
       <div style="margin-bottom: 2rem; padding: 1rem; background: #f8f9f7; border: 2px dashed var(--sage); border-radius: 8px; text-align: center;">
         <p class="fine" style="margin: 0 0 1rem;">Import CSV with guest names, emails, dietary preferences, and table assignments</p>
@@ -596,6 +599,23 @@
   <script>
 (async () => {
     const $ = id => document.getElementById(id);
+    function collapseOptionalSettings() {
+      for (const id of ["rsvp-fees-fieldset", "registry-block", "tiers-block", "featured-sponsor-block", "song-requests-block", "vip-block"]) {
+        const fieldset = $(id);
+        const legend = fieldset?.querySelector("legend");
+        if (!fieldset || !legend || fieldset.closest("details")) continue;
+        const title = legend.textContent.trim();
+        const details = document.createElement("details");
+        details.className = "setup-collapsed-options";
+        const summary = document.createElement("summary");
+        summary.textContent = title;
+        fieldset.setAttribute("aria-label", title);
+        legend.remove();
+        fieldset.before(details);
+        details.append(summary, fieldset);
+      }
+    }
+    collapseOptionalSettings();
     let weddingGuide;
     let campaignsLoaded = false;
     let campaignsDirty = false;
@@ -1503,6 +1523,14 @@
         if (!res.ok) return notice(data.error || "Could not load wedding.", true);
 
         const w = data.wedding;
+        const quickPublish = w.interactive_creation === true;
+        $("story-publish-hint").textContent = quickPublish ? "(edit whenever you like)" : "(needed before publishing)";
+        $("date-publish-hint").textContent = quickPublish
+          ? "Your names and wedding date are the only personal details needed to publish. The ceremony and programme are prefilled; venue addresses and other details can be added later."
+          : "Set your wedding date and complete the details for at least one wedding-day event before publishing. A general location summary is optional.";
+        $("venues-publish-hint").textContent = quickPublish
+          ? "Organize pre-wedding gatherings and the wedding-day schedule in separate groups. The showcase starts with a ceremony date and time; add venue addresses and other events whenever you are ready."
+          : "Organize pre-wedding gatherings and the wedding-day schedule in separate groups. Each wedding-day event needs a name, date, start time and street address before publishing.";
         document.title = `${w.couple_names || "Wedding"} — Wedding`;
         $("title").textContent = document.title;
         $("couple-names").value = w.couple_names || "";
@@ -1707,6 +1735,7 @@
         if (!weddingGuide) {
           weddingGuide = WSGuidedSetup.create($("edit-form"), {
             mode: "edit",
+            interactivePublication: w.interactive_creation === true,
             onRefresh: () => syncPublishControl(),
             stepOrder: ["couple", "date", "money", "venues", "guests", "theme", "giving", "campaigns", "extras", "team", "publication", "review"],
             states: {
@@ -2652,3 +2681,4 @@
 <script src="/feedback.js"></script>
 </body>
 </html>
+

@@ -1,7 +1,7 @@
 (function (global) {
   "use strict";
 
-  function create(form, { mode, onKeep, onRefresh, summaries = {}, states = {}, externalSteps = [], externalStepsAfter, stepOrder = [] } = {}) {
+  function create(form, { mode, onKeep, onRefresh, summaries = {}, states = {}, externalSteps = [], externalStepsAfter, stepOrder = [], interactivePublication = false } = {}) {
     const formSteps = [...form.querySelectorAll("[data-guide-step]")];
     const reviewStep = formSteps.find(step => step.dataset.guideStep === "review");
     let steps = [];
@@ -304,7 +304,9 @@
         "wedding-slug": ["Couple names and site address", "couple"],
         "wedding-date": ["Wedding date", "date"],
         location: ["Wedding location", "date"],
-        "venues-section": ["A complete wedding-day event: name, date, start time and street address", "venues"],
+        "venues-section": [interactivePublication
+          ? "Keep the prefilled ceremony date and time"
+          : "A complete wedding-day event: name, date, start time and street address", "venues"],
         "welcome-story": ["A short welcome story", "couple"],
         "fundraising-route": ["A fundraising option and ready guest-payment currency", "giving"]
       };
@@ -326,7 +328,16 @@
           input.before(caption);
         }
       });
-      form.querySelectorAll("#wedding-date, #location, [data-guide-step=venues] input[required], [data-publish-required]").forEach(input => {
+      const publicationInputs = interactivePublication
+        ? form.querySelectorAll("#wedding-date")
+        : form.querySelectorAll("#wedding-date, #location, [data-guide-step=venues] input[required], [data-publish-required]");
+      if (interactivePublication) {
+        form.querySelectorAll("[data-guide-step=venues] [required]").forEach(input => {
+          input.required = false;
+          input.removeAttribute("aria-required");
+        });
+      }
+      publicationInputs.forEach(input => {
         if (input.required || input.dataset.publishRequired) {
           input.dataset.publishRequired = "true";
           input.required = false;
@@ -436,3 +447,4 @@
 
   global.WSGuidedSetup = { create };
 })(window);
+
