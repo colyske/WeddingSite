@@ -87,12 +87,12 @@
         <label for="wedding-slug">Wedding address</label>
         <input id="wedding-slug" type="text" maxlength="80" placeholder="e.g. sarah-and-john" pattern="[a-z0-9\-]+" title="Use only lowercase letters, numbers, and hyphens" aria-describedby="slug-preview address-help">
         <p id="slug-preview" class="fine" hidden></p>
-        <p id="address-help" class="fine">This is your guest link. It becomes public after you publish; optional details can be added later.</p>
+        <p id="address-help" class="fine">Suggested address, not reserved until saved. Your guest page is available only after publishing.</p>
         <p class="fine" id="slug-error" style="color: #d9534f; display: none; margin-top: 0.5rem;"></p>
         </div>
 
         <div data-edit-part="story">
-        <label for="welcome-story">A short welcome story <span id="story-publish-hint" class="fine">(edit whenever you like)</span>
+        <label for="welcome-story">A short welcome story <span id="story-publish-hint" class="fine">(needed before publishing)</span>
           <button type="button" class="link" id="ai-story-btn" style="margin-left: 0.5rem; font-weight: normal;">Explore story starters</button>
         </label>
         <textarea id="welcome-story" maxlength="2000" rows="6" placeholder="Tell guests what makes this day special, in a few sentences…"></textarea>
@@ -109,7 +109,7 @@
 
         </section>
         <section data-guide-step="date" data-guide-title="Wedding date & location">
-        <p class="fine" id="date-publish-hint">Your names and wedding date are the only personal details needed to publish. The ceremony and programme are prefilled; venue addresses and other details can be added later.</p>
+        <p class="fine" id="date-publish-hint">Still deciding? Save a draft and return later. Your date and a wedding-day event with its venue details are needed before publishing; a general location summary is optional.</p>
         <div data-edit-part="date">
         <label for="wedding-date">Date <span style="color: #d9534f; font-weight: bold;" title="Required">*</span></label>
         <input id="wedding-date" type="date" required aria-required="true">
@@ -185,7 +185,7 @@
         </section>
 
         <section data-guide-step="venues" data-guide-title="Pre-wedding & wedding-day plans">
-        <p class="fine" id="venues-publish-hint">Organize pre-wedding gatherings and the wedding-day schedule in separate groups. The showcase starts with a ceremony date and time; add venue addresses and other events whenever you are ready.</p>
+        <p class="fine" id="venues-publish-hint">Organize pre-wedding gatherings and the wedding-day schedule in separate groups. You can save partial plans; before publishing, each wedding-day event needs a name, date, start time and street address.</p>
         <div id="venues-section">
           <div id="venues-list">
             <fieldset class="event-group" aria-labelledby="pre-events-title">
@@ -233,7 +233,7 @@
 
         </section>
         <section data-guide-step="giving" data-guide-title="Fundraising & celebration features">
-        <p class="fine">Your showcase features and starting amounts are ready. Open a section only if you want to change its defaults.</p>
+        <p class="fine">Each feature below is ready to set up. Fill in only the ones you want; empty forms are not saved and nothing is priced for you.</p>
         <fieldset class="setup-block" id="registry-block">
           <legend>Gift registry &amp; crowdfunding</legend>
           <label class="feature-switch"><input id="feature-giving" type="checkbox" checked> <span>Show the gift registry and fundraising campaigns to guests</span></label>
@@ -329,7 +329,7 @@
             <select id="helper-invite-role" data-guide-ignore>
               <option value="checkin">Entrance check-in — scan passes and check guests in</option>
               <option value="usher">Usher — see guest names, assigned tables and check-in status</option>
-              <option value="coordinator">Committee coordinator — see the guest roster and check-in guests</option>
+              <option value="coordinator">Committee coordinator — guest roster, check-in and private committee records</option>
               <option value="rsvp_support">RSVP support — see guest contact details and RSVP status</option>
               <option value="dj">DJ — see the paid song playlist only</option>
             </select>
@@ -371,9 +371,9 @@
           <div id="share-panel" class="card" hidden></div>
           <div id="setup-progress" class="card" aria-live="polite" aria-atomic="false"></div>
           <p class="fine">Your guest RSVPs, song requests, campaign ledger, guestbook and payout tools stay in <a href="#wedding-workspace">your wedding workspace</a>.</p>
-          <p class="fine" id="publish-guidance">When the required checklist is complete, use the gold Publish button in the guide bar. Optional details can be added later. Publishing makes your guest link live and ready to share; any applicable publication fee is shown before confirmation.</p>
+          <p class="fine" id="publish-guidance">When every detail needed before publishing is saved, a gold <strong>Publish wedding site</strong> button appears under the guide controls. Publishing still shows any publication fee and checks your details again before your site goes live.</p>
         </section>
-          <button type="button" id="publish-btn" class="guide-publish-btn" aria-label="Publish your wedding site and make the guest link live" hidden>Publish now &amp; get your share link</button>
+          <button type="button" id="publish-btn" class="guide-publish-btn" hidden>Publish wedding site</button>
       </form>
     </div>
 
@@ -487,7 +487,7 @@
     <div id="seating-section" class="card" hidden>
       <h2>Guest List & Seating</h2>
       <p class="fine">Import guest list and manage seating arrangements.</p>
-      <p class="fine">Need help on the day? <a id="team-management-link" class="btn ghost" href="#">Manage wedding helpers</a></p>
+      <p class="fine">Manage helpers and private committee records: <a id="team-management-link" class="btn ghost" href="#">Wedding team and committee room</a></p>
       
       <div style="margin-bottom: 2rem; padding: 1rem; background: #f8f9f7; border: 2px dashed var(--sage); border-radius: 8px; text-align: center;">
         <p class="fine" style="margin: 0 0 1rem;">Import CSV with guest names, emails, dietary preferences, and table assignments</p>
@@ -2378,7 +2378,7 @@
       const d = document.createElement("div");
       d.className = "ms-row row";
       d.dataset.id = m.id || "";
-      d.innerHTML = `<input class="ms-name" maxlength="100" placeholder="Milestone (e.g. Our first kitchen)" aria-label="Milestone name" value="${WS.esc(m.name || "")}"><input class="ms-target" type="number" min="1" step="0.01" placeholder="Reached at amount" aria-label="Milestone target amount" value="${m.target_minor ? m.target_minor / 100 : ""}"><input class="ms-desc" maxlength="240" placeholder="Description (optional)" aria-label="Milestone description" value="${WS.esc(m.description || "")}"><button type="button" class="ghost ms-del" aria-label="Remove milestone">✕</button>`;
+      d.innerHTML = `<input class="ms-name" maxlength="100" placeholder="Milestone (e.g. Our first kitchen)" aria-label="Milestone name" value="${WS.esc(m.name || "")}"><input class="ms-target" type="number" min="1" step="0.01" placeholder="Milestone amount (${WS.esc(campaignCurrency)})" aria-label="Milestone target amount in ${WS.esc(campaignCurrency)}" value="${m.target_minor ? m.target_minor / 100 : ""}"><input class="ms-desc" maxlength="240" placeholder="Description (optional)" aria-label="Milestone description" value="${WS.esc(m.description || "")}"><button type="button" class="ghost ms-del" aria-label="Remove milestone">✕</button>`;
       return d;
     }
     function campaignCard(c = {}) {
@@ -2386,7 +2386,7 @@
       d.className = "campaign-card";
       d.dataset.id = c.id || "";
       d.style.cssText = "border:1px solid #d0d5cc;padding:1rem;margin-bottom:1rem;background:#fafbf9";
-      d.innerHTML = `<div class="row"><input class="cp-name" maxlength="100" placeholder="Campaign name (e.g. Help us build our little home)" aria-label="Campaign name" value="${WS.esc(c.name || "")}"><input class="cp-goal" type="number" min="1" step="0.01" placeholder="Goal amount" aria-label="Campaign goal" value="${c.goal_minor ? c.goal_minor / 100 : ""}"></div>
+      d.innerHTML = `<div class="row"><input class="cp-name" maxlength="100" placeholder="Campaign name (e.g. Help us build our little home)" aria-label="Campaign name" value="${WS.esc(c.name || "")}"><label class="campaign-goal-label">Fundraising target (<span data-currency-code>${WS.esc(c.currency || campaignCurrency)}</span>)<input class="cp-goal" type="number" min="1" step="0.01" placeholder="Enter target" aria-label="Fundraising target amount" value="${c.goal_minor ? c.goal_minor / 100 : ""}"></label></div>
         <input class="cp-purpose" maxlength="240" placeholder="Short description for guests" aria-label="Campaign description" value="${WS.esc(c.purpose || "")}">
         <label class="row" style="gap:.5rem"><input class="cp-enabled" type="checkbox" ${c.enabled === false ? "" : "checked"}> Visible to guests</label>
         <div class="ms-list"></div>
