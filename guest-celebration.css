@@ -140,7 +140,10 @@ body.guest-page #registry { background: color-mix(in srgb, var(--gold) 9%, var(-
 .guest-page .camp-ms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1rem; margin: 1.5rem 0; }
 .guest-page .camp-ms li { padding: 1rem; border: 1px solid #cbd0c0; border-radius: 10px; background: #f4f4eb; align-items: baseline; font-size: .9rem; }
 .guest-page .camp-ms li.done { background: color-mix(in srgb, var(--sage) 12%, white); }
+.guest-page .milestone-status { display: inline-flex; align-items: center; padding: .2rem .55rem; border: 1px solid #aeb4a6; border-radius: 999px; color: #535a50; background: #fff; font: 600 .68rem/1.4 var(--sans, Arial, sans-serif); white-space: nowrap; }
+.guest-page .milestone-status.is-reached { color: #285f3d; border-color: #8caf91; background: #edf5eb; }
 .guest-page .camp-ms .link { font-size: .65rem; margin-top: .6rem; text-align: left; }
+.guest-page .preview-edit-goal { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin: .4rem 0 0 .35rem; padding: .45rem .85rem; border: 1px solid #8b7440; border-radius: 999px; color: #43361d; background: #fffaf0; font: 600 .8rem/1.2 var(--sans, Arial, sans-serif); cursor: pointer; }
 .guest-page .registry-gift { border-top: 5px solid var(--rose); }
 
 body.guest-page #rsvp { background: color-mix(in srgb, var(--sage) 14%, var(--paper)) !important; }

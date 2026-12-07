@@ -843,7 +843,7 @@
           const milestones = c.milestones || [];
           if (!milestones.length) return;
           const campaignCurrency = c.currency || cur;
-          renderPaginated(`campaign-milestones-${c.id}`, milestones, m => `<li class="${m.reached ? "done" : ""}"><span aria-hidden="true">${m.reached ? "☑" : "☐"}</span> <span><strong>${esc(m.name)}</strong> · ${WS.money(m.target_minor, campaignCurrency, false)}${m.description ? `<br><small>${esc(m.description)}</small>` : ""}<span class="sr-only">${m.reached ? " (reached)" : " (not yet reached)"}</span>${wedding.is_past ? "" : `<br><button type="button" class="link" data-buy="fund" data-ref="${esc(c.id)}" data-milestone="${esc(m.id)}" data-label="${esc(c.name)} · ${esc(m.name)}">Contribute to ${esc(m.name)}</button>`}</span></li>`, 5, `${c.name} milestones`);
+          renderPaginated(`campaign-milestones-${c.id}`, milestones, m => `<li class="${m.reached ? "done" : ""}"><span class="milestone-status${m.reached ? " is-reached" : ""}">${m.reached ? "Reached" : "In progress"}</span> <span><strong>${esc(m.name)}</strong> · ${WS.money(m.target_minor, campaignCurrency, false)}${m.description ? `<br><small>${esc(m.description)}</small>` : ""}${wedding.is_past ? "" : `<br><button type="button" class="link" data-buy="fund" data-ref="${esc(c.id)}" data-milestone="${esc(m.id)}" data-label="${esc(c.name)} · ${esc(m.name)}">Contribute to ${esc(m.name)}</button>`}</span></li>`, 5, `${c.name} milestones`);
         }));
       }
 

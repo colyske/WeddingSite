@@ -34,7 +34,8 @@
     };
     const target = kind === "music" ? document.getElementById("audio-toggle") :
       (kind === "location" ? document.getElementById("wedding-location") :
-        kind === "currency" ? document.getElementById("campaigns-display") : section.querySelector(targets[kind]));
+        kind === "currency" ? document.getElementById("campaigns-display") :
+          kind === "campaigns" ? section.querySelector(".celebration-fund .fund-goal dd, .campaign .camp-total") || section.querySelector(targets[kind]) : section.querySelector(targets[kind]));
     const anchor = target || section.querySelector("h2") || section;
     const button = document.createElement("button");
     button.type = "button";
@@ -50,6 +51,9 @@
       button.classList.add("preview-cover-edit");
       section.append(button);
     } else if (kind === "address") {
+      anchor.append(button);
+    } else if (kind === "campaigns" && anchor.matches(".fund-goal dd, .camp-total")) {
+      button.classList.add("preview-edit-goal");
       anchor.append(button);
     } else if (anchor === section) {
       section.prepend(button);
@@ -74,7 +78,7 @@
       const editors = {
         welcome: ["Edit names", "names"], story: ["Edit story", "story"], details: ["Edit colours", "palette"],
         venues: ["Edit programme", "venues"], prewedding: ["Edit activities", "prewedding"],
-        campaigns: ["Edit funds", "campaigns"], registry: ["Edit registry", "registry"], rsvp: ["Edit RSVP", "rsvp"],
+        campaigns: ["Edit wedding fund goal", "campaigns"], registry: ["Edit registry", "registry"], rsvp: ["Edit RSVP", "rsvp"],
         bids: ["Song settings", "songs"], "sponsor-tiers": ["Edit packages", "packages"], "vip-section": ["Edit VIP", "vip"],
         sponsors: ["Edit sponsor placement", "featured"], "info-section": ["Edit travel", "travel"],
         ledger: ["Edit ledger wording", "wording"]
