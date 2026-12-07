@@ -2,7 +2,13 @@ import { methodOnly, sendJson, supabaseRequest } from "./supabase.js";
 import { requireAuth } from "./auth-middleware.js";
 import { referralError } from "./referral-errors.js";
 
-const CODE = /^[a-f0-9]{32}$/;
+const LEGACY_CODE = /^[a-f0-9]{32}$/i;
+const SHORT_CODE = /^[a-hjkmnp-z2-9]{4,32}$/i;
+const CODE = /^(?:[a-f0-9]{32}|[a-hjkmnp-z2-9]{4,32})$/i;
+const normalizeCode = value => {
+  const code = String(value || "");
+  return (LEGACY_CODE.test(code) || SHORT_CODE.test(code)) ? code.toLowerCase() : "";
+};
 const DEFAULT_REFERRAL_CODE = "3b79b3fbb32894bf82dbaf21d2765deb";
 const rpc = (name, token, body = {}) => supabaseRequest(`/rest/v1/rpc/${name}`, { token, method: "POST", body });
 
@@ -11,8 +17,9 @@ export default async function handler(req, res) {
   try {
     if (action === "validate") {
       if (!methodOnly(req, res, "GET")) return;
-      const code = String(req.query?.code || "");
-      if (!CODE.test(code)) return sendJson(res, 400, { error: "Invalid referral code." });
+      const code = String(req.query?.code || "").toLowerCase();
+      // Keep anonymous validation for high-entropy legacy codes only; short aliases are not enumerable.
+      if (!LEGACY_CODE.test(code)) return sendJson(res, 400, { error: "Invalid referral code." });
       return sendJson(res, 200, await rpc("referral_validate_code", undefined, { p_code: code }));
     }
     if (action === "public-rate") {
@@ -32,15 +39,16 @@ export default async function handler(req, res) {
     catch { return sendJson(res, 400, { error: "Invalid JSON request." }); }
     if (!body || Array.isArray(body) || typeof body !== "object") return sendJson(res, 400, { error: "Invalid referral request." });
     if (action === "capture") {
-      if (!CODE.test(body.code || "")) return sendJson(res, 400, { error: "Invalid referral code." });
+      const code = normalizeCode(body.code);
+      if (!code) return sendJson(res, 400, { error: "Invalid referral code." });
       if (body.isDefault !== undefined && typeof body.isDefault !== "boolean") {
         return sendJson(res, 400, { error: "Invalid referral request." });
       }
-      if (body.isDefault === true && body.code !== DEFAULT_REFERRAL_CODE) {
+      if (body.isDefault === true && code !== DEFAULT_REFERRAL_CODE) {
         return sendJson(res, 400, { error: "Invalid default referral code." });
       }
       const intentId = await rpc(body.isDefault ? "referral_capture_default" : "referral_capture",
-        session.token, { p_code: body.code });
+        session.token, { p_code: code });
       return sendJson(res, 200, { intent_id: intentId });
     }
     if (typeof body.optedIn !== "boolean" || body.termsVersion !== "client-referrals-v1") {
