@@ -64,7 +64,7 @@
       welcome: "couple", story: "couple", details: "theme", venues: "venues", prewedding: "venues",
       campaigns: "campaigns", registry: "giving", rsvp: "guests", bids: "giving",
       "sponsor-tiers": "giving", "vip-section": "giving", sponsors: "giving",
-      "info-section": "extras", guestbook: "extras", ledger: "extras"
+      "info-section": "extras", ledger: "extras"
     };
     for (const [id, step] of Object.entries(mapping)) {
       const section = document.getElementById(id);
@@ -77,7 +77,7 @@
         campaigns: ["Edit funds", "campaigns"], registry: ["Edit registry", "registry"], rsvp: ["Edit RSVP", "rsvp"],
         bids: ["Song settings", "songs"], "sponsor-tiers": ["Edit packages", "packages"], "vip-section": ["Edit VIP", "vip"],
         sponsors: ["Edit sponsor placement", "featured"], "info-section": ["Edit travel", "travel"],
-        guestbook: ["Edit guestbook wording", "wording"], ledger: ["Edit ledger wording", "wording"]
+        ledger: ["Edit ledger wording", "wording"]
       };
       addEditor(section, editors[id][0], step, editors[id][1], true);
       if (WSWeddingContent.fields.some(field => field.section === id) && editors[id][1] !== "wording") {
