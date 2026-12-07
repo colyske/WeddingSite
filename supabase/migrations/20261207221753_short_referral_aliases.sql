@@ -132,22 +132,23 @@ begin
   raise exception 'Referral links are only available during new account registration.';
 end $$;
 
-alter function public.referral_my_summary() rename to referral_my_summary_legacy;
-revoke all on function public.referral_my_summary_legacy()
-  from public, anon, authenticated, service_role;
-
-create function public.referral_my_summary() returns jsonb
-language plpgsql stable security definer set search_path='' set row_security=off as $$
-declare result jsonb; account jsonb;
+create or replace function public.referral_my_summary_legacy() returns jsonb
+language plpgsql stable security definer set search_path='' set row_security=off as $
 begin
   if auth.uid() is null then raise exception 'Referral authentication required.'; end if;
-  result := public.referral_my_summary_legacy();
-  select jsonb_build_object('code',a.code,'short_code',a.short_code,
-    'opted_in',a.opted_in,'consent_at',a.consent_at,'terms_version',a.terms_version)
-    into account
-    from public.referral_accounts a where a.user_id=auth.uid();
-  return result || jsonb_build_object('account',account);
-end $$;
-
-revoke all on function public.referral_my_summary() from public, anon, service_role;
-grant execute on function public.referral_my_summary() to authenticated;
+  return jsonb_build_object(
+    'account',(select jsonb_build_object('code',a.code,'short_code',a.short_code,'opted_in',a.opted_in,
+      'consent_at',a.consent_at,'terms_version',a.terms_version) from public.referral_accounts a where user_id=auth.uid()),
+    'referral_count',(select count(*) from public.referral_attributions where referrer_id=auth.uid()),
+    'weddings',coalesce((select jsonb_agg(x) from (
+      select a.wedding_id as reference,a.eligible,b.currency,
+        exists(select 1 from public.referral_eligibility_events e where e.wedding_id=a.wedding_id) as excluded_by_account_link,
+        coalesce(sum(b.basis_minor),0)::text as verified_basis_minor,
+        coalesce(sum(b.held_estimate_minor),0)::text as held_estimate_minor,
+        '0'::text as payable_minor,'held'::text as status
+      from public.referral_attributions a left join public.referral_balances b on b.wedding_id=a.wedding_id
+      where a.referrer_id=auth.uid() group by a.wedding_id,a.eligible,b.currency order by a.wedding_id,b.currency
+    ) x),'[]'::jsonb),'payable_minor','0','payouts_enabled',false,
+    'hold_reasons',array['platform_settlement_unverified','platform_cost_inventory_incomplete',
+      'platform_commitment_inventory_unverified','payouts_not_supported']);
+end $;
