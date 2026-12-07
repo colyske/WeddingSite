@@ -72,7 +72,7 @@
     ].map(item => ({ ...item, required: false }));
     const items = [...publishRequired, ...optional];
     const requiredReady = publishRequired.every(item => item.complete) && !wedding.archived_at;
-    return { items, requiredReady, nextStep: items.find(item => !item.complete) || null };
+    return { items, requiredReady, nextStep: publishRequired.find(item => !item.complete) || null };
   }
 
   function render(target, wedding, { compact = false, editorUrl = "" } = {}) {
@@ -101,8 +101,8 @@
       <div class="ws-readiness">
         <h2>Before your wedding can go live</h2>
         <p class="${readiness.requiredReady ? "ws-ready" : "ws-needs-attention"}">
-          ${readiness.requiredReady ? "Your required setup is ready for publication review." :
-            "You’re making progress. Complete the items below when you’re ready; you can save your draft at any point."}
+          ${readiness.requiredReady ? "Your wedding is ready to publish now. Anything marked Optional can be completed later." :
+            "Complete the required items below to publish. Optional details can wait, and your draft is saved as you work."}
         </p>
         ${readiness.nextStep ? `<p><a href="${href(readiness.nextStep)}">Next helpful step: ${escapeHtml(readiness.nextStep.label)} →</a></p>` : ""}
         <ul class="ws-readiness-list">${list.map(item => `

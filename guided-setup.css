@@ -40,8 +40,9 @@
   border: 1px solid #d0d5cc; border-top: 3px solid #d0708a; border-radius: 12px 12px 0 0;
   background: #fff; box-shadow: 0 -4px 16px rgba(32, 58, 49, .12);
 }
-.guide-publish { margin-top: .45rem; padding-top: .45rem; border-top: 1px solid #e3e7e1; }
+.guide-publish { margin-top: .45rem; padding-top: .55rem; border-top: 1px solid #d9c68f; }
 .guide-publish[hidden] { display: none; }
+.guide-publish-note { margin: 0 0 .45rem; color: #284438; font-size: .82rem; font-weight: 650; text-align: center; }
 .guide-actions .guide-publish button.guide-publish-btn:not([disabled]) {
   display: flex; align-items: center; justify-content: center; gap: .4rem; width: 100%; min-height: 44px; margin: 0;
   padding: .55rem 1rem !important; border: 1px solid #8a6a1f !important; border-radius: 10px !important;
@@ -138,3 +139,4 @@ body:has(.guide-actions) #ws-fb-toast {
   .guide-actions { position: static; box-shadow: none; }
   body:has(.guide-actions) #ws-fb-toast { bottom: 1.5rem !important; }
 }
+
