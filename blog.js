@@ -47,7 +47,7 @@
   async function loadFreshReads() {
     if (!list) return;
     try {
-      const response = await fetch("/api/blog?action=trending", { headers: { Accept: "application/json" }, cache: "default" });
+      const response = await fetch("/wedding-reads", { headers: { Accept: "application/json" }, cache: "default" });
       if (!response.ok) throw new Error("The reading list is unavailable.");
       const data = await response.json();
       const reads = Array.isArray(data.reads) ? data.reads : [];
