@@ -892,3 +892,223 @@ body.guest-page #ledger-table tbody td:nth-child(2) {
   }
   body.guest-page .sponsor-ad { width: 100%; min-width: 0; }
 }
+
+
+/* Contribution history: fluid table columns, then spacious labeled cards at tablet width. */
+body.guest-page #ledger-table {
+  width: 100%;
+  table-layout: auto;
+}
+body.guest-page #ledger-table th:nth-child(1),
+body.guest-page #ledger-table td:nth-child(1) { width: 30%; }
+body.guest-page #ledger-table th:nth-child(2),
+body.guest-page #ledger-table td:nth-child(2) { width: 18%; }
+body.guest-page #ledger-table th:nth-child(3),
+body.guest-page #ledger-table td:nth-child(3) { width: 28%; }
+body.guest-page #ledger-table th:nth-child(4),
+body.guest-page #ledger-table td:nth-child(4) { width: 24%; }
+body.guest-page #ledger-table :is(th, td) {
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+body.guest-page #ledger-table thead th {
+  padding: clamp(.55rem, 1.3vw, .9rem) clamp(.4rem, 1.2vw, .75rem) !important;
+  font-size: clamp(.58rem, .75vw, .68rem);
+}
+body.guest-page #ledger-table tbody td {
+  padding: clamp(.55rem, 1.3vw, .9rem) clamp(.4rem, 1.2vw, .75rem) !important;
+  font-size: clamp(.7rem, .9vw, .88rem);
+  line-height: 1.4;
+}
+body.guest-page #ledger-table tbody td:nth-child(2) { font-size: clamp(.68rem, .9vw, .84rem); }
+
+@media (max-width: 840px) {
+  body.guest-page #ledger-table {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  body.guest-page #ledger-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  body.guest-page #ledger-table tbody { display: grid; gap: .7rem; }
+  body.guest-page #ledger-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    gap: .6rem .8rem;
+    padding: .85rem .9rem;
+    border: 1px solid #d8cfb4;
+    border-radius: 14px;
+    background: #fffdf7;
+    box-shadow: 0 8px 18px rgba(32,58,49,.08);
+  }
+  body.guest-page #ledger-table tbody td {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: .18rem;
+    padding: 0 !important;
+    border: 0 !important;
+    font-size: clamp(.76rem, 1.8vw, .86rem);
+    line-height: 1.35;
+    text-align: left !important;
+    overflow-wrap: anywhere;
+  }
+  body.guest-page #ledger-table tbody td::before {
+    content: attr(data-label);
+    color: #6d745f;
+    font-size: .57rem;
+    font-weight: 750;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  body.guest-page #ledger-table tbody td:nth-child(1) { grid-column: 1; }
+  body.guest-page #ledger-table tbody td:nth-child(2) {
+    grid-column: 2;
+    align-items: flex-end;
+    text-align: right !important;
+    color: #315b45 !important;
+    font-size: clamp(.72rem, 1.8vw, .86rem);
+    font-variant-numeric: tabular-nums;
+  }
+  body.guest-page #ledger-table tbody td:nth-child(3) { grid-column: 1; }
+  body.guest-page #ledger-table tbody td:nth-child(4) {
+    grid-column: 2;
+    align-items: flex-end;
+    text-align: right !important;
+    white-space: normal;
+  }
+  body.guest-page #ledger-table tbody td:nth-child(4)::before { align-self: flex-end; }
+}
+@media (max-width: 360px) {
+  body.guest-page #ledger-table tbody tr { grid-template-columns: minmax(0, 1fr); gap: .55rem; padding: .8rem; }
+  body.guest-page #ledger-table tbody td:nth-child(n) { grid-column: 1; align-items: flex-start; text-align: left !important; }
+  body.guest-page #ledger-table tbody td:nth-child(4)::before { align-self: flex-start; }
+}
+
+/* Song leaderboard: compact desktop typography and clear track cards on small screens. */
+body.guest-page #bids #leaderboard-table { width: 100%; }
+body.guest-page #bids #leaderboard-table thead th {
+  font-size: clamp(.58rem, .7vw, .66rem);
+  padding: .65rem clamp(.35rem, .9vw, .7rem) !important;
+}
+body.guest-page #bids #leaderboard-table tbody td {
+  font-size: clamp(.72rem, .85vw, .86rem);
+  padding: .65rem clamp(.35rem, .9vw, .7rem) !important;
+  line-height: 1.35;
+}
+body.guest-page #bids #leaderboard-table .lb-song { font-size: clamp(.83rem, 1.05vw, .98rem); }
+body.guest-page #bids #leaderboard-table .lb-artist { font-size: clamp(.68rem, .8vw, .76rem); }
+body.guest-page #bids #leaderboard-table .lb-total { font-size: clamp(.68rem, .8vw, .82rem); }
+
+@media (max-width: 700px) {
+  body.guest-page #bids #leaderboard-table,
+  body.guest-page #bids #leaderboard-table tbody { display: block; width: 100%; }
+  body.guest-page #bids #leaderboard-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  body.guest-page #bids #leaderboard-table tbody tr {
+    display: grid !important;
+    grid-template-columns: 1.65rem minmax(0, 1fr);
+    gap: .25rem .65rem;
+    width: 100%;
+    box-sizing: border-box;
+    padding: .75rem .8rem !important;
+    margin: 0 0 .65rem;
+    border: 1px solid rgba(240,207,121,.28);
+    border-radius: 12px;
+    background: #17251f !important;
+  }
+  body.guest-page #bids #leaderboard-table tbody td {
+    display: block;
+    min-width: 0;
+    width: auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    font-size: clamp(.72rem, 2.6vw, .84rem);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    text-align: left !important;
+  }
+  body.guest-page #bids #leaderboard-table tbody .lb-rank {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    width: auto !important;
+    padding: .05rem 0 0 !important;
+    font-size: .82rem;
+  }
+  body.guest-page #bids #leaderboard-table tbody .lb-song {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: clamp(.82rem, 3.3vw, .95rem);
+    line-height: 1.3;
+  }
+  body.guest-page #bids #leaderboard-table tbody .lb-song::before {
+    width: 1.2rem;
+    height: 1.2rem;
+    margin-right: .35rem;
+    font-size: .7rem;
+  }
+  body.guest-page #bids #leaderboard-table tbody .lb-artist {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: .69rem;
+  }
+  body.guest-page #bids #leaderboard-table tbody .lb-total {
+    grid-column: 2;
+    grid-row: 3;
+    white-space: normal;
+    font-size: .71rem;
+  }
+  body.guest-page #bids #leaderboard-table tbody .lb-total::before {
+    content: "Raised · ";
+    color: #d8c58e;
+    font-size: .6rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  body.guest-page #bids #leaderboard-table tbody td.lb-bid {
+    grid-column: 2 !important;
+    grid-row: 4 !important;
+    justify-self: start;
+    max-width: 100%;
+    margin-top: .1rem;
+    text-align: left !important;
+  }
+  body.guest-page #bids #leaderboard-table .lb-bid .buy-btn {
+    min-height: 38px;
+    max-width: 100%;
+    padding: .4rem .75rem !important;
+    font-size: .69rem;
+    white-space: normal;
+  }
+  body.guest-page #bids #leaderboard-table tr:has(.song-bid-options[open]) td.lb-bid {
+    grid-column: 2 / -1;
+    grid-row: 4 !important;
+    width: 100% !important;
+  }
+  body.guest-page #bids #leaderboard-table .song-bid-options[open] { max-width: 100%; }
+}
+@media (max-width: 360px) {
+  body.guest-page #bids #leaderboard-table tbody tr { grid-template-columns: 1.4rem minmax(0, 1fr); padding: .65rem !important; }
+  body.guest-page #bids #leaderboard-table tbody td.lb-total { font-size: .68rem; }
+  body.guest-page #bids #leaderboard-table tbody .lb-song { font-size: .8rem; }
+}
