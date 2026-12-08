@@ -5,17 +5,55 @@
     }
   },
   "redirects": [
-    { "source": "/inspiration.html", "destination": "/#weddings", "permanent": true }
+    {
+      "source": "/inspiration.html",
+      "destination": "/#weddings",
+      "permanent": true
+    }
   ],
   "rewrites": [
-    { "source": "/api/b2c", "destination": "/api/admin?b2c=1" },
-    { "source": "/api/referrals", "destination": "/api/weddings?client_referrals=1" },
-    { "source": "/", "has": [{ "type": "host", "value": "(?<label>[a-z0-9-]+)\\.joinourwedding\\.site" }], "destination": "/api/guest?action=page" },
-    { "source": "/w/:slug", "destination": "/api/guest?action=og&slug=:slug" }
+    {
+      "source": "/blog-feed.xml",
+      "destination": "/api/blog?action=feed"
+    },
+    {
+      "source": "/blog-sitemap.xml",
+      "destination": "/api/blog?action=sitemap"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/api/blog?action=article&slug=:slug"
+    },
+    {
+      "source": "/api/b2c",
+      "destination": "/api/admin?b2c=1"
+    },
+    {
+      "source": "/api/referrals",
+      "destination": "/api/weddings?client_referrals=1"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?<label>[a-z0-9-]+)\\.joinourwedding\\.site"
+        }
+      ],
+      "destination": "/api/guest?action=page"
+    },
+    {
+      "source": "/w/:slug",
+      "destination": "/api/guest?action=og&slug=:slug"
+    }
   ],
   "functions": {
-    "api/guest.js": { "includeFiles": "{guest,index}.html" },
-    "api/admin.js": { "maxDuration": 60 }
+    "api/guest.js": {
+      "includeFiles": "{guest,index}.html"
+    },
+    "api/admin.js": {
+      "maxDuration": 60
+    }
   },
   "crons": [
     {
@@ -31,9 +69,18 @@
     {
       "source": "/api/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "no-store" },
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "no-referrer" }
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
       ]
     }
   ]
