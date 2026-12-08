@@ -5,11 +5,13 @@
   const $ = id => document.getElementById(id);
   const DEFAULT_PALETTE = ["#244b3a", "#a9b5a2", "#be9b52", "#eee8d9"];
   const legacyAnswersKey = "ws-create-answers";
+  const quickStartKey = "ws-landing-quick-start-v1";
   const createKey = "ws-create-request-key";
   const state = { submitting: false, created: null, weddings: null, weddingsError: "", notice: null };
   let referralDisclosure = null;
   let referralReady = false;
   let legacyAnswers = null;
+  let quickStartDetails = null;
 
   const esc = value => String(value ?? "").replace(/[&<>"']/g, char =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
@@ -85,6 +87,30 @@
   let selectedStarter = null, pendingStarter = null, starterLoading = false, starterFailed = false;
   let capabilitiesRequest = null, platformCurrency = null, draftCurrencies = [], draftCurrencyCheck = Promise.resolve();
   let fundTargetEdited = false;
+  function restoreLandingQuickStart() {
+    if (new URLSearchParams(location.search).get("quickStart") !== "1") return;
+    try {
+      const saved = JSON.parse(localStorage.getItem(quickStartKey) || "null");
+      if (!saved || saved.version !== 1 || !Number.isFinite(saved.expiresAt) || saved.expiresAt < Date.now() ||
+          typeof saved.names !== "string" || !saved.names.trim() || saved.names.length > 120 ||
+          typeof saved.weddingDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(saved.weddingDate) ||
+          !Number.isFinite(Number(saved.fundTarget)) || Number(saved.fundTarget) < 1 || Number(saved.fundTarget) > 1000000000 ||
+          !WSCurrencies.supportsAccounting(saved.currency) || !/^[0-9a-f-]{36}$/i.test(saved.requestKey || "")) {
+        localStorage.removeItem(quickStartKey);
+        return;
+      }
+      quickStartDetails = saved;
+      requestKey = saved.requestKey;
+      sessionStorage.setItem(createKey, requestKey);
+      const prior = JSON.parse(sessionStorage.getItem(starterKey) || "null");
+      if (prior && prior.requestKey !== requestKey) sessionStorage.removeItem(starterKey);
+      $("couple-names").value = saved.names;
+      $("create-wedding-date").value = saved.weddingDate;
+      $("fund-target").value = formatFundTarget(saved.fundTarget);
+      fundTargetEdited = true;
+    } catch (error) { console.error("Could not restore landing wedding details:", error); }
+  }
+  restoreLandingQuickStart();
   function fetchCapabilities(force = false) {
     if (force || !capabilitiesRequest) capabilitiesRequest = (async () => {
       const response = await WS.api("/api/weddings?action=collection-capabilities");
@@ -209,7 +235,7 @@
   }
   async function chooseStarter(item, { restore = false } = {}) {
     selectedStarter = item; pendingStarter = null;
-    if (!restore) fundTargetEdited = false;
+    if (!restore && !quickStartDetails) fundTargetEdited = false;
     syncFundTarget();
     if (!restore) {
       requestKey = crypto.randomUUID();
@@ -294,6 +320,11 @@
   $("draft-currency-retry").addEventListener("click", () => { draftCurrencyCheck = checkDraftCurrency(true); });
   $("couple-names").addEventListener("input", () => { if (selectedStarter) rememberStarter(); });
   $("create-wedding-date").addEventListener("change", () => { if (selectedStarter) rememberStarter(); });
+  $("client-referral-decision").addEventListener("change", () => {
+    if (quickStartDetails && referralReady && ["accept", "decline"].includes($("client-referral-decision").value)) {
+      submitCreate({ preventDefault() {} });
+    }
+  });
   $("fund-target").addEventListener("focus", () => {
     $("fund-target").value = cleanFundTarget($("fund-target").value);
   });
@@ -538,6 +569,7 @@
       referralDisclosure = null;
       $("client-referral-disclosure").hidden = true;
       try {
+        if (quickStartDetails) localStorage.removeItem(quickStartKey);
         if (!selectedStarter) sessionStorage.removeItem(createKey);
         if ($("include-legacy-answers")?.checked) sessionStorage.removeItem(legacyAnswersKey);
       } catch (error) { console.error("Could not clear saved create answers:", error); }
@@ -622,10 +654,19 @@
     WSReferrals.prepare().then(() => location.replace(next === "/dashboard.html" ? "/signin.html" : "/signin.html?next=" + encodeURIComponent(next)))
       .catch(error => { $("client-referral-dismiss").hidden = false; setNotice(error.message, "bad"); });
   } else {
-    prepareLegacyAnswerChoice();
+    if (!quickStartDetails) prepareLegacyAnswerChoice();
     loadWeddings();
-    Promise.all([initializeStarter(), loadReferralDisclosure()])
-      .catch(error => setNotice(`${error.message} Your wedding details are still here.`, "bad"));
+    Promise.all([initializeStarter(), loadReferralDisclosure()]).then(async () => {
+      if (!quickStartDetails) return;
+      await draftCurrencyCheck;
+      $("draft-currency").value = quickStartDetails.currency;
+      if ($("draft-currency").value !== quickStartDetails.currency) {
+        setNotice("The selected " + quickStartDetails.currency + " currency is unavailable. Your details are kept; choose a supported currency to continue.", "bad");
+        return;
+      }
+      $("draft-currency").dispatchEvent(new Event("change", { bubbles: true }));
+      if (!referralDisclosure?.intent_id) submitCreate({ preventDefault() {} });
+    }).catch(error => setNotice((error.message || "Could not prepare your wedding page.") + " Your wedding details are still here.", "bad"));
   }
 })();
 
