@@ -139,12 +139,22 @@
     }
     return String(setup?.campaigns?.[0]?.goal || "");
   }
+  function cleanFundTarget(value) {
+    return String(value ?? "").replace(/,/g, "").trim();
+  }
+  function formatFundTarget(value) {
+    const clean = cleanFundTarget(value);
+    const match = clean.match(/^(\d+)(?:\.(\d{0,2}))?$/);
+    if (!match) return String(value ?? "");
+    const whole = Number(match[1]).toLocaleString("en-US");
+    return whole + (match[2] !== undefined ? "." + match[2] : "");
+  }
   function syncFundTarget() {
     const currency = draftCurrency();
     $("fund-target-currency").textContent = currency || "your currency";
     if (!fundTargetEdited) {
       const target = defaultFundTarget(currency);
-      if (target) $("fund-target").value = target;
+      if (target) $("fund-target").value = formatFundTarget(target);
     }
   }
   function rememberStarter() {
@@ -166,7 +176,7 @@
       : selectedStarter.inspirationId
       ? WSStarterSetup.fictional(selectedStarter.inspirationId, draftCurrency())
       : WSStarterSetup.clone(selectedStarter.setup);
-    const goal = $("fund-target").value.trim();
+    const goal = cleanFundTarget($("fund-target").value);
     if (goal) {
       if (!Array.isArray(setup.campaigns)) setup.campaigns = [];
       if (!setup.campaigns.length) setup.campaigns.push({
@@ -234,7 +244,7 @@
         if (!$("couple-names").value && typeof saved.names === "string") $("couple-names").value = saved.names;
         if (!$("create-wedding-date").value && /^\d{4}-\d{2}-\d{2}$/.test(saved.weddingDate || "")) $("create-wedding-date").value = saved.weddingDate;
         if (typeof saved.fundTarget === "string" && saved.fundTarget) {
-          $("fund-target").value = saved.fundTarget;
+          $("fund-target").value = formatFundTarget(saved.fundTarget);
           fundTargetEdited = true;
         }
         if (/^[0-9a-f-]{36}$/i.test(saved.requestKey || "")) requestKey = saved.requestKey;
@@ -284,8 +294,15 @@
   $("draft-currency-retry").addEventListener("click", () => { draftCurrencyCheck = checkDraftCurrency(true); });
   $("couple-names").addEventListener("input", () => { if (selectedStarter) rememberStarter(); });
   $("create-wedding-date").addEventListener("change", () => { if (selectedStarter) rememberStarter(); });
+  $("fund-target").addEventListener("focus", () => {
+    $("fund-target").value = cleanFundTarget($("fund-target").value);
+  });
   $("fund-target").addEventListener("input", () => {
     fundTargetEdited = true;
+    if (selectedStarter) rememberStarter();
+  });
+  $("fund-target").addEventListener("blur", () => {
+    $("fund-target").value = formatFundTarget($("fund-target").value);
     if (selectedStarter) rememberStarter();
   });
   $("draft-currency").addEventListener("change", () => {
@@ -438,7 +455,7 @@
       $("create-wedding-date").focus();
       return setNotice("Choose the wedding date to start your site.", "bad", $("create-wedding-date"));
     }
-    const fundTarget = $("fund-target").value.trim();
+    const fundTarget = cleanFundTarget($("fund-target").value);
     if (!/^\d{1,10}(?:\.\d{1,2})?$/.test(fundTarget) || !(Number(fundTarget) > 0) || Number(fundTarget) > 1000000000) {
       $("fund-target").setAttribute("aria-invalid", "true");
       $("fund-target").focus();
