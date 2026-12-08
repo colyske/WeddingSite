@@ -105,6 +105,12 @@
         <label for="cover-image-url">Cover photo link <span class="fine">(optional)</span></label>
         <input id="cover-image-url" type="url" maxlength="2048" placeholder="https://…">
         <p class="fine">Use a public link that opens the photo itself. A normal Instagram or Facebook post link usually cannot be used as the photo. On a computer, open the photo on its own and choose “Copy image address”; on a phone, save the photo and use a public photo link. Make sure you have permission to share it.</p>
+        <label for="cover-photo-file">Or upload a photo from your device</label>
+        <input id="cover-photo-file" type="file" accept="image/jpeg,image/png,image/webp">
+        <p class="fine">We resize it for the web and keep one cover photo per wedding. Maximum original size: 15 MB; saved photo: up to 1.5 MB.</p>
+        <button type="button" class="ghost" id="upload-cover-photo">Upload cover photo</button>
+        <p id="cover-photo-status" class="fine" role="status" aria-live="polite"></p>
+        <img id="cover-photo-preview" alt="Wedding cover photo preview" hidden style="display:block;max-width:100%;max-height:280px;object-fit:cover;border-radius:12px;margin-top:.75rem">
         </div>
         <div id="ai-story-suggestions" data-edit-part="story" class="fine" style="display: none; border-left: 3px solid var(--gold); padding: 0.75rem; margin: 1rem 0; background: #fefcf7;">
           <p style="margin: 0 0 0.75rem;">Local writing templates, not connected AI. Choose one, personalize it, then review before saving.</p>
@@ -1714,6 +1720,7 @@
         renderStarterPending();
         $("max-capacity").value = w.max_guest_capacity || 150;
         $("cover-image-url").value = w.cover_image_url || "";
+        setCoverPreview(w.cover_image_url || "");
         $("guest-instructions").value = w.guest_instructions || "";
         
         // Load palette: store as data attribute and render as spans
@@ -2866,6 +2873,69 @@
         notice("Withdrawal request failed: " + (err.message || "network error"), true);
       } finally {
         $("request-withdrawal-btn").disabled = false;
+      }
+    });
+
+    function setCoverPreview(url) {
+      const preview = $("cover-photo-preview");
+      preview.onerror = () => { preview.hidden = true; };
+      if (!url) { preview.removeAttribute("src"); preview.hidden = true; return; }
+      preview.src = url;
+      preview.hidden = false;
+    }
+    $("cover-image-url").addEventListener("input", event => setCoverPreview(event.target.value.trim()));
+    $("cover-photo-file").addEventListener("change", () => {
+      const file = $("cover-photo-file").files?.[0];
+      if (file) $("cover-photo-status").textContent = `${file.name} is ready to upload.`;
+    });
+    $("upload-cover-photo").addEventListener("click", async () => {
+      const file = $("cover-photo-file").files?.[0];
+      if (!file) { $("cover-photo-status").textContent = "Choose a photo first."; return; }
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        $("cover-photo-status").textContent = "Choose a JPG, PNG or WebP photo."; return;
+      }
+      if (file.size > 15 * 1024 * 1024) {
+        $("cover-photo-status").textContent = "That photo is over 15 MB. Choose a smaller image."; return;
+      }
+      const button = $("upload-cover-photo");
+      button.disabled = true;
+      $("cover-photo-status").textContent = "Resizing your photo…";
+      try {
+        const bitmap = await createImageBitmap(file);
+        let scale = Math.min(1, 1920 / bitmap.width, 1280 / bitmap.height);
+        let blob = null;
+        for (let attempt = 0; attempt < 6; attempt++) {
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+          canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+          canvas.getContext("2d", { alpha: false }).drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+          blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", Math.max(.55, .84 - attempt * .06)));
+          if (blob && blob.size <= 1_500_000) break;
+          scale *= .82;
+        }
+        bitmap.close?.();
+        if (!blob || blob.size > 1_500_000) throw new Error("This photo could not be reduced below 1.5 MB. Choose a smaller photo.");
+        const imageData = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error("The resized photo could not be prepared."));
+          reader.readAsDataURL(blob);
+        });
+        $("cover-photo-status").textContent = "Uploading your photo…";
+        const response = await WS.api("/api/weddings?action=cover-upload", {
+          method: "POST", body: JSON.stringify({ weddingId, imageData })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || "The photo could not be uploaded.");
+        $("cover-image-url").value = data.coverImageUrl;
+        setCoverPreview(data.coverImageUrl);
+        $("cover-photo-status").textContent = "Your cover photo is uploaded and saved. You can replace it any time.";
+        $("cover-photo-file").value = "";
+      } catch (error) {
+        console.error("Wedding cover upload failed:", error);
+        $("cover-photo-status").textContent = error.message || "The photo could not be uploaded. Please try again.";
+      } finally {
+        button.disabled = false;
       }
     });
 
