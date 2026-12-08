@@ -248,7 +248,20 @@
   async function loadReferralDisclosure() {
     referralReady = false;
     try { await WSReferrals.prepare(); }
-    catch (error) { $("client-referral-dismiss").hidden = false; throw error; }
+    catch (error) {
+      const newAccountOnly = /referral links can only be applied when creating a new account|only available during new account registration/i.test(String(error?.message || ""));
+      if (window.WS.token() && newAccountOnly) {
+        WSReferrals.clear();
+        referralDisclosure = null;
+        referralReady = true;
+        $("client-referral-disclosure").hidden = true;
+        $("client-referral-dismiss").hidden = true;
+        setNotice("You're already signed in. This referral code only applies when creating a new account, so it won't be linked to this wedding. Your setup is unchanged; continue without referral.", "good");
+        return;
+      }
+      $("client-referral-dismiss").hidden = false;
+      throw error;
+    }
     referralDisclosure = await WSReferrals.request("disclosure");
     $("client-referral-disclosure").hidden = !referralDisclosure.intent_id;
     if (referralDisclosure.intent_id) {
