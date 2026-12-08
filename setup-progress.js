@@ -91,11 +91,36 @@
         .ws-readiness-mark{font-size:1.15rem;font-weight:700;line-height:1.2}
         .ws-readiness-list small{display:block;color:inherit;opacity:.85;margin-top:.15rem}
         .ws-readiness-footnote{font-size:.84rem;color:#6b756e}
+        .ws-readiness-compact h3{margin:0 0 .35rem;font-size:1.1rem}
+        .ws-readiness-compact p{margin:.25rem 0 .65rem}
+        .ws-readiness-compact .ws-readiness-next{display:inline-flex;align-items:center;min-height:42px;padding:.55rem .85rem;border:1px solid #c6a75e;border-radius:10px;background:#fffaf0;color:#203a31;font-weight:700;text-decoration:none}
+        .ws-readiness-compact .ws-readiness-next:hover{background:#f4ead0}
+        .ws-readiness-compact .ws-readiness-footnote{margin:.65rem 0 0;font-size:.78rem}
       `;
       document.head.appendChild(style);
     }
     const readiness = calculate(wedding);
-    const list = compact ? readiness.items.filter(item => item.required && !item.complete) : readiness.items;
+    if (compact) {
+      const missing = readiness.items.filter(item => item.required && !item.complete);
+      const next = readiness.nextStep;
+      const shortLabels = {
+        "couple-names": "Check your names and page link",
+        "wedding-date": "Set your wedding date",
+        "venues-section": "Check your ceremony details",
+        "welcome-story": "Add a welcome story",
+        "fundraising-route": "Set up guest payments"
+      };
+      const nextHref = next ? (editorUrl || "") + "#step=" + encodeURIComponent(next.anchor) : "";
+      target.innerHTML = '<div class="ws-readiness ws-readiness-compact">' +
+        '<h3>' + (readiness.requiredReady ? "Ready to publish" : missing.length === 1 ? "One step before publishing" : "A few steps before publishing") + '</h3>' +
+        '<p>' + (readiness.requiredReady ? "Your page is ready. Optional details can wait." : "Your draft is saved. Complete the next step to publish.") + '</p>' +
+        (next ? '<a class="ws-readiness-next" href="' + escapeHtml(nextHref) + '">' +
+          escapeHtml(shortLabels[next.id] || next.label) + ' →</a>' : "") +
+        '<p class="ws-readiness-footnote">Identity and payout checks happen separately before withdrawals.</p>' +
+        '</div>';
+      return;
+    }
+    const list = readiness.items;
     const href = item => `${editorUrl || ""}#step=${encodeURIComponent(item.anchor)}`;
     target.innerHTML = `
       <div class="ws-readiness">
