@@ -599,7 +599,13 @@
     try {
       const res = await fetch(`/api/guest?action=site&slug=${encodeURIComponent(slug)}`);
       const data = await res.json();
-      if (!res.ok) return notice(data.error || "Could not load wedding.", true);
+      if (!res.ok) {
+        if (data.unpublished && window.WSSite?.weddingUrl) {
+          window.location.replace(window.WSSite.weddingUrl(slug));
+          return;
+        }
+        return notice(data.error || "Could not load wedding.", true);
+      }
 
       wedding = data.wedding;
       if (!wedding) return notice("Wedding not found.", true);
