@@ -115,7 +115,7 @@
         '<p>' + (readiness.requiredReady ? "Your page is ready. Optional details can wait." : "Your draft is saved. Complete the next step to publish.") + '</p>' +
         (next ? '<a class="ws-readiness-next" href="' + escapeHtml(nextHref) + '">' +
           escapeHtml(shortLabels[next.id] || next.label) + ' →</a>' : "") +
-        '<p class="ws-readiness-footnote">Identity and payout checks happen separately before withdrawals.</p>' +
+        '' +
         '</div>';
       return;
     }
