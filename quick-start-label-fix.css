@@ -77,3 +77,26 @@
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+
+/* Explicitly stack the homepage and dashboard fund label/control pairs. */
+#landing-quickstart .quick-setup-fund-fields > .quick-setup-field,
+#create-form .quick-setup-fund-fields > .quick-setup-field {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: .35rem !important;
+  width: 100% !important;
+}
+#landing-quickstart .quick-setup-fund-fields .quick-setup-field-label,
+#create-form .quick-setup-fund-fields .quick-setup-field-label {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  width: max-content !important;
+  max-width: 100% !important;
+}
+#landing-quickstart .quick-setup-fund-fields .quick-setup-field-value,
+#create-form .quick-setup-fund-fields .quick-setup-field-value {
+  display: block !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+}
