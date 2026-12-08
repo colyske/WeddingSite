@@ -158,7 +158,15 @@ export default async function handler(req, res) {
       const slug = String(req.query.slug || "").toLowerCase();
       if (!/^[a-z0-9-]{3,80}$/.test(slug)) return sendJson(res, 404, { error: "Wedding not found." });
       const wedding = await rpc("get_public_wedding_site", { p_slug: slug });
-      if (!wedding?.id) return sendJson(res, 404, { error: "This wedding site is not published." });
+      if (!wedding?.id) {
+        const paused = await supabaseRequest(
+          `/rest/v1/weddings?slug=eq.${encodeURIComponent(slug)}&unpublished_at=not.is.null&archived_at=is.null&select=id&limit=1`,
+          { service: true }
+        ).then(rows => Boolean(rows?.length)).catch(() => false);
+        return sendJson(res, paused ? 410 : 404, paused
+          ? { error: "This wedding site has been temporarily taken offline by the couple.", unpublished: true }
+          : { error: "This wedding site is not published." });
+      }
       return sendJson(res, 200, { wedding });
     }
 
