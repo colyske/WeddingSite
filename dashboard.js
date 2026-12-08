@@ -386,8 +386,28 @@
         ${wedding.couple_names?.trim() ? WSShare.panelHTML(WSShare.guestUrl(wedding.slug), { title: wedding.couple_names, published: !!wedding.published_at }) : ""}
         <div class="row" style="margin-top:1.25rem">
           <a class="btn" href="/wedding.html?id=${encodeURIComponent(wedding.id)}#step=couple">Edit wedding</a>
+          ${wedding.published_at && !wedding.archived_at ? `<button class="btn btn-secondary" type="button" data-unpublish-wedding="${esc(wedding.id)}">Unpublish wedding</button>` : ""}
         </div>
       </div>`).join("");
+    $("weddings-grid").querySelectorAll("[data-unpublish-wedding]").forEach(button => {
+      button.addEventListener("click", async () => {
+        const weddingId = button.dataset.unpublishWedding;
+        if (!window.confirm("Unpublish this wedding? Its guest site will go offline, but the draft and details will stay in your dashboard.")) return;
+        button.disabled = true;
+        try {
+          const response = await WS.api("/api/weddings?action=unpublish", {
+            method: "POST", body: JSON.stringify({ weddingId, confirmed: true })
+          });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(result.error || "Could not unpublish this wedding.");
+          await loadWeddings();
+          setNotice("Wedding unpublished. Its guest site is offline, and you can publish it again later.", "good");
+        } catch (error) {
+          button.disabled = false;
+          setNotice(error.message || "Could not unpublish this wedding.", "bad");
+        }
+      });
+    });
     for (const wedding of list) {
       const target = document.querySelector(`[data-setup-progress="${CSS.escape(String(wedding.id))}"]`);
       if (target && window.WSSetupProgress) {
