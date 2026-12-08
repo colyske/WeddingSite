@@ -384,7 +384,7 @@
     <!-- Publish section -->
     <div id="publish-section" class="card" hidden>
       <h2>Publish your wedding site</h2>
-      <p>Once published, guests can view your wedding, RSVP, contribute to your Wedding Fund or registry, bid on DJ songs, and use any sponsor or VIP options you have set up. Paid contributions depend on payment options being available for your wedding currency.</p>
+      <p>Once published, guests can view your wedding, RSVP, contribute to your Wedding Fund or registry, bid on DJ songs, and use any sponsor or VIP options you have set up.</p>
       <p id="publish-message" class="notice" hidden></p>
       <div class="row">
         <button type="button" id="confirm-publish" class="ghost">Confirm: publish now</button>
@@ -396,11 +396,14 @@
     <div id="published-section" class="card" hidden>
       <h2>Published</h2>
       <p><strong>Your wedding link is live. Copy it or share it with your guests now.</strong></p>
+      <p>Your site is live. Keep personalizing the wedding details, set up guest payments, and complete the couple&rsquo;s private details in your wedding workspace whenever you&rsquo;re ready.</p>
       <p id="guest-site-url" class="fine"></p>
       <p id="guest-qr-code" class="fine">Guests can scan QR code or click the link to RSVP.</p>
       <div id="published-share-panel" class="card" hidden></div>
       <div class="row">
         <a id="view-guest-site" class="btn" target="_blank" rel="noopener noreferrer">View guest site</a>
+        <a href="#edit-section" class="btn">Continue wedding setup</a>
+        <a href="#kyc-section" id="published-kyc-link" class="btn btn-secondary">Complete private details</a>
       </div>
     </div>
 
@@ -2172,6 +2175,13 @@
       $("edit-section").hidden = false;
     });
 
+    $("published-kyc-link").addEventListener("click", event => {
+      event.preventDefault();
+      $("wedding-workspace").open = true;
+      $("kyc-section").hidden = false;
+      requestAnimationFrame(() => $("kyc-section").scrollIntoView({ behavior: "smooth", block: "start" }));
+    });
+
     $("confirm-publish").addEventListener("click", async () => {
       if ($("confirm-publish").dataset.submitting) return;
       $("confirm-publish").dataset.submitting = "true";
@@ -2340,6 +2350,7 @@
         const d = await res.json();
         const k = d.kyc;
         if (!res.ok || !k) throw new Error(d.error || "KYC status could not be loaded.");
+        $("published-kyc-link").hidden = !!k.complete;
         for (const [id, key] of Object.entries(KYC_FIELDS)) {
           const masked = id === "kyc-p1-id" ? k.partner1_id_number_masked
             : id === "kyc-p2-id" ? k.partner2_id_number_masked : null;
