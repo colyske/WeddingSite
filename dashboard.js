@@ -148,6 +148,8 @@
   }
   function renderStarterReview() {
     $("inspiration-selection").hidden = !selectedStarter && !pendingStarter;
+    const fundGuidance = $("showcase-fund-guidance");
+    if (fundGuidance) fundGuidance.hidden = selectedStarter?.source?.styleSlug !== "showcase-wedding";
     $("apply-inspiration").hidden = !pendingStarter;
     $("keep-current-answers").hidden = !pendingStarter;
     $("starter-review").hidden = true;
