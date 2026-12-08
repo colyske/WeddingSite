@@ -49,7 +49,24 @@ async function renderGuestPage(site, { base }) {
   return guestTemplate.replace(/<title>[^<]*<\/title>/, meta);
 }
 
-function notFoundPage(base) {
+function notFoundPage(base, previouslyPublished = false) {
+  if (previouslyPublished) {
+    const home = base ? `https://${base}/` : "/";
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>A little wedding-site pause · ${BRAND}</title>
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;font:16px/1.65 Georgia,serif;color:#203a31;background:radial-gradient(ellipse at 12% 12%,#f7dfdc 0,transparent 35%),radial-gradient(ellipse at 88% 86%,#efe6cb 0,transparent 38%),#fbf8f1}
+main{position:relative;max-width:680px;width:100%;padding:clamp(30px,7vw,68px);text-align:center;background:#fffdf8;border:1px solid #d8cba8;border-radius:32px 32px 12px 32px;box-shadow:0 24px 70px #203a311c;overflow:hidden}
+.ornament{font-size:56px;line-height:1;color:#c77c79;animation:float 3.6s ease-in-out infinite}.sparkle{position:absolute;color:#bd9853;font-size:19px;animation:twinkle 2s ease-in-out infinite}.s1{left:12%;top:18%}.s2{right:14%;top:25%;animation-delay:.7s}.s3{right:18%;bottom:16%;animation-delay:1.1s}
+.eyebrow{margin:22px 0 8px;text-transform:uppercase;letter-spacing:.18em;font:600 .78rem/1.4 system-ui,sans-serif;color:#8a7142}h1{font-size:clamp(2.25rem,8vw,4.2rem);line-height:1.05;font-weight:400;margin:.2em 0 .35em}p{max-width:490px;margin:0 auto 1.5rem;color:#4c5d53}.note{font:500 .95rem/1.5 system-ui,sans-serif;color:#395649}.home{display:inline-flex;align-items:center;gap:.5rem;padding:13px 21px;border-radius:999px;color:white;background:#244b3a;text-decoration:none;font:600 .92rem system-ui,sans-serif;box-shadow:0 8px 20px #244b3a30}.home:hover{background:#18382b;transform:translateY(-1px)}@keyframes float{50%{transform:translateY(-8px) rotate(-4deg)}}@keyframes twinkle{50%{opacity:.35;transform:scale(.78)}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style></head>
+<body><main><span class="sparkle s1" aria-hidden="true">✦</span><span class="sparkle s2" aria-hidden="true">✧</span><span class="sparkle s3" aria-hidden="true">✦</span>
+<div class="ornament" aria-hidden="true">♡</div><p class="eyebrow">A little pause in the plans</p>
+<h1>This wedding site is taking a breather</h1>
+<p>The link is working. The couple has temporarily taken their wedding page offline while they make updates. Please check back a little later for the celebration.</p>
+<p class="note">The page will be ready to welcome you again when the couple brings it back.</p>
+<a class="home" href="${esc(home)}">Return to Join Our Wedding <span aria-hidden="true">→</span></a></main></body></html>`;
+  }
   const home = base ? `https://${base}/` : "/";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Wedding site not found · ${BRAND}</title>
@@ -166,8 +183,13 @@ export default async function handler(req, res) {
       res.setHeader("Cache-Control", "public, max-age=0, s-maxage=60");
       res.setHeader("Vary", "Host");
       if (!site?.id) {
-        res.statusCode = 404;
-        return res.end(notFoundPage(base));
+        const paused = await supabaseRequest(
+          `/rest/v1/weddings?slug=eq.${encodeURIComponent(slug)}&unpublished_at=not.is.null&archived_at=is.null&select=id&limit=1`,
+          { service: true }
+        ).then(rows => Boolean(rows?.length)).catch(() => false);
+        res.statusCode = paused ? 200 : 404;
+        res.setHeader("Cache-Control", paused ? "no-store" : "public, max-age=0, s-maxage=60");
+        return res.end(notFoundPage(base, paused));
       }
       res.statusCode = 200;
       return res.end(await renderGuestPage(site, { base }));
