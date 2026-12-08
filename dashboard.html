@@ -38,8 +38,8 @@
     .create-fund-fields #draft-currency-choice label { display: block; color: #263e33; font-weight: 650; }
     #fund-target { border-color: #b99a5c; font-size: 1.1rem !important; font-weight: 700 !important; }
     .create-fund-panel #create-currency-note { margin: .65rem 0 0; color: #59635d; font-size: .82rem; }
-    .create-submit { display: block; width: 100%; min-height: 52px; margin: 1.25rem 0 0; border: 1px solid #b89446 !important; border-radius: 12px !important; background: linear-gradient(135deg, #214b3a, #315b47) !important; color: #fffdf7 !important; font-size: 1rem; font-weight: 700; letter-spacing: .03em; box-shadow: 0 7px 18px rgba(36, 59, 48, .18) !important; }
-    .create-submit:hover { filter: brightness(1.06); }
+    .create-submit { display: block; width: 100%; min-height: 52px; margin: 1.25rem 0 0; border: 1px solid #b89446 !important; border-radius: 12px !important; background: linear-gradient(135deg, #ead9a9, #c6a75e) !important; color: #203a31 !important; font-size: 1rem; font-weight: 700; letter-spacing: .03em; box-shadow: 0 7px 18px rgba(137, 103, 43, .2) !important; }
+    .create-submit:hover { filter: brightness(1.04); box-shadow: 0 10px 22px rgba(137, 103, 43, .28) !important; }
     .create-later-note { margin: .7rem 0 0; color: #59635d; font-size: .88rem; text-align: center; }
     @media (max-width: 620px) {
       .create-wedding-card { padding: 1.1rem; border-radius: 14px; }
@@ -81,7 +81,7 @@
     <div id="create-section" class="card create-wedding-card">
       <div class="create-wedding-heading">
         <p class="create-eyebrow">A little beginning</p>
-        <h2>Your wedding page starts here</h2>
+        <h2>Let’s begin your wedding</h2>
         <p>Enter your names, wedding date and Wedding Fund goal. We’ve already added a ready-made page with a story, events and fundraising features. You can change these details or add more later.</p>
       </div>
       <form id="create-form" novalidate onsubmit="return false">
@@ -102,7 +102,7 @@
                 <select id="draft-currency"><option value="">Choose a currency</option></select>
               </div>
               <label class="create-field" for="fund-target">Fund goal (<span id="fund-target-currency">USD</span>)
-                <input id="fund-target" type="number" min="1" max="1000000000" step="0.01" inputmode="decimal" value="1500" required aria-required="true">
+                <input id="fund-target" type="number" min="0.01" max="1000000000" step="0.01" inputmode="decimal" value="1500" required aria-required="true">
               </label>
             </div>
             <p id="create-currency-note" class="fine">Changing the currency will not convert this amount. You can update it later.</p>
