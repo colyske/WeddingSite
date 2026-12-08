@@ -182,3 +182,25 @@
   .quick-setup-fund-preview legend { font-size: 1.15rem; }
   .quick-setup-continue { font-size: .74rem; }
 }
+
+
+/* Form preview on the facilitator page: a polished illustration, not editable inputs. */
+.quick-setup-window{border-color:#d6c394;box-shadow:0 26px 64px rgba(38,47,35,.16),0 4px 14px rgba(189,155,82,.12)}
+.quick-setup-screen{background:radial-gradient(ellipse at 100% 0,rgba(229,208,155,.2),transparent 19rem),linear-gradient(145deg,#fffdf9,#f8f3e8)}
+.quick-setup-form-preview{gap:1rem}
+.quick-setup-field-label{display:flex;align-items:center;gap:.55rem;margin:0 0 .35rem;color:#29483a;font:700 .83rem/1.35 Arial,sans-serif;letter-spacing:.015em}
+.quick-setup-field-label>span:first-child{display:inline-grid;flex:0 0 1.5rem;width:1.5rem;height:1.5rem;place-items:center;border:1px solid #c5a457;border-radius:50%;background:#fffaf0;color:#795c24;font:800 .62rem/1 Arial,sans-serif}
+.quick-setup-field-label>span:last-child{min-width:0}
+.quick-setup-field-value{min-height:48px;border:1px solid #d8cba9;border-radius:9px;background:linear-gradient(100deg,#fffefa,#f7f3e9);box-shadow:inset 0 1px 2px rgba(60,45,20,.04)}
+.quick-setup-date-value{max-width:100%;justify-content:space-between}
+.quick-setup-fund-preview{padding:.9rem 1rem 1.05rem;border:1px solid #c5a457;border-top-width:2px;border-radius:12px;background:rgba(255,255,255,.74);box-shadow:0 6px 18px rgba(105,82,35,.07)}
+.quick-setup-fund-preview legend{padding:0 .5rem;color:#244536;font-size:1.42rem}
+.quick-setup-fund-copy{font-size:.84rem;line-height:1.55}
+.quick-setup-fund-fields{grid-template-columns:minmax(180px,.65fr) minmax(0,1.6fr);gap:1rem}
+.quick-setup-select-value,.quick-setup-goal-value{border-radius:8px}
+.quick-setup-continue{margin-top:.35rem;border:1px solid #b38d42;border-radius:10px;background:linear-gradient(105deg,#c7a050,#efdda8 52%,#bd984b);color:#203a31;font-weight:800;box-shadow:0 9px 21px rgba(145,111,47,.22)}
+.quick-setup-screen-foot{max-width:650px;margin:.75rem auto 0;font-size:.78rem}
+.quick-setup-callouts{border-color:#d7c18c;background:radial-gradient(circle at 100% 0,rgba(226,207,158,.3),transparent 14rem),linear-gradient(150deg,#fffdf8,#f4ecda);box-shadow:0 14px 38px rgba(55,48,30,.08)}
+.quick-setup-callouts .quick-setup-eyebrow{color:#8a6a2b}
+.quick-setup-ready-note{border:1px solid #e2d3ac;border-left:4px solid #bd9b52;border-radius:0 9px 9px 0}
+@media(max-width:430px){.quick-setup-fund-fields{grid-template-columns:minmax(0,1fr)}.quick-setup-fund-preview{padding:.7rem}.quick-setup-screen-head{margin-bottom:1rem}}
