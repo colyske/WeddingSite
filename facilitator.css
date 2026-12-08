@@ -203,3 +203,81 @@
   .facilitator-section { padding-block: 1.5rem; }
   .facilitator-hero-inner { grid-template-columns: 1fr .6fr; }
 }
+
+/* A warm, visual walkthrough of the facilitator's first couple setup. */
+.facilitator-quick-start {
+  background: linear-gradient(180deg, #f4efe3 0%, #fbf8f2 100%);
+}
+.facilitator-process-figure {
+  margin: 2rem 0 0;
+}
+.facilitator-process-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.facilitator-process-card {
+  position: relative;
+  overflow: hidden;
+  padding: 1rem 1.15rem 1.25rem;
+  border: 1px solid var(--fac-line);
+  border-top: 3px solid var(--fac-gold-soft);
+  border-radius: 14px;
+  background: var(--fac-paper);
+  box-shadow: 0 14px 34px rgba(32, 58, 49, .07);
+}
+.facilitator-process-number {
+  position: absolute;
+  z-index: 1;
+  top: .75rem;
+  right: .8rem;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 1px solid #d7c392;
+  border-radius: 50%;
+  background: #fffaf0;
+  color: #72531b;
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+.facilitator-process-card svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: .35rem 0 .5rem;
+}
+.facilitator-process-card h3 {
+  margin: .25rem 0 .45rem;
+  color: var(--fac-green);
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.facilitator-process-card p {
+  margin: 0;
+  color: var(--fac-muted);
+  font-size: .9rem;
+  line-height: 1.65;
+}
+.facilitator-process-figure > figcaption {
+  max-width: 650px;
+  margin: 1rem auto 0;
+  color: var(--fac-muted);
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-style: italic;
+  line-height: 1.6;
+  text-align: center;
+}
+@media (max-width: 800px) {
+  .facilitator-process-grid { grid-template-columns: 1fr; max-width: 540px; margin: 0 auto; }
+  .facilitator-process-card { display: grid; grid-template-columns: minmax(0, 1fr); padding: 1rem 1.2rem 1.25rem; }
+  .facilitator-process-card svg { width: min(100%, 330px); justify-self: center; margin: 0 auto .65rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .facilitator-process-card { scroll-behavior: auto; }
+}
