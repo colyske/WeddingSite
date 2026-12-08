@@ -43,7 +43,7 @@
 /* Steps */
 .lp-steps { display: grid; gap: 1.2rem; counter-reset: step; padding: 0; margin: 0; list-style: none; }
 @media (min-width: 640px) { .lp-steps { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1000px) { .lp-steps { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 1000px) { .lp-steps { grid-template-columns: repeat(3, 1fr); } }
 .lp-step { background: #fff; border: 1px solid #ebe5d6; padding: 1.5rem 1.3rem 1.4rem; position: relative; }
 .lp-step::before { counter-increment: step; content: counter(step, decimal-leading-zero); position: absolute; top: 1rem; right: 1.1rem; font: italic 1.6rem/1 var(--serif, Georgia, serif); color: #c9b17e; }
 .lp-step h3 { font-size: 1.2rem; margin: .9rem 0 .5rem; }

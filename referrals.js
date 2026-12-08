@@ -16,10 +16,10 @@
 
   const buildWhatsappPitch = (link, isSample) => {
     const actionLine = isSample
-      ? `Tap this link to explore a live sample wedding and create your page, and I'll help you fill in your wedding details:\n${link}`
-      : `Tap this link to sign in and create your page, and I'll help you fill in your wedding details:\n${link}`;
+      ? `Explore the sample wedding and start your own page here:\n${link}`
+      : `Start your wedding page here:\n${link}`;
 
-    return `Hi! I'd love to help set up your free wedding fundraising website on Join Our Wedding.\n\nSetting it up costs nothing—the platform only deducts a small maintenance fee (around 4–8%), and you receive 92–96% of all contributions straight to your M-Pesa.\n\n${actionLine}`;
+    return `Hi! I thought this could make your wedding planning easier.\n\nYour page can be published in about 2 minutes with your names and wedding date, then personalized whenever you’re ready. It brings your wedding details and fun ways to contribute together in one place.\n\n${actionLine}\n\nI’m happy to help if you have questions.`;
   };
 
   const makeEmptyState = msg => {
@@ -81,6 +81,7 @@
 
     $("referral-account").hidden = !account;
     $("referral-consent-form").hidden = account?.opted_in === true;
+    $("facilitator-tips").hidden = account?.opted_in !== true;
 
     if (account) {
       $("referral-consent-status").textContent = account.opted_in

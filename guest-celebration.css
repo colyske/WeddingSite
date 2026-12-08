@@ -880,3 +880,15 @@ body.guest-page #ledger-table tbody td:nth-child(2) {
   body.guest-page #ledger-table tbody td:nth-child(4) { grid-column: 2; align-items: flex-end; text-align: right !important; }
   body.guest-page #ledger-table tbody td:nth-child(4)::before { align-self: flex-end; }
 }
+
+
+/* Keep sponsor cards roomy on desktop while letting the grid collapse naturally. */
+@media (min-width: 960px) {
+  body.guest-page #sponsors-display,
+  body.guest-page #sponsors-placeholder {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr)) !important;
+    align-items: stretch;
+    gap: 1.25rem !important;
+  }
+  body.guest-page .sponsor-ad { width: 100%; min-width: 0; }
+}

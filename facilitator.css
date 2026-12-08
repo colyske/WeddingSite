@@ -96,7 +96,7 @@
 .facilitator-rules li { padding: 1.3rem 1.4rem; border-left: 3px solid var(--fac-gold-soft); background: var(--fac-paper); color: #3d463e; font-size: .94rem; line-height: 1.65; }
 .facilitator-rules strong { color: var(--fac-green); }
 .facilitator-steps-section { background: #f2efe7; }
-.facilitator-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; padding: 0; margin: 0; list-style: none; counter-reset: none; }
+.facilitator-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; padding: 0; margin: 0; list-style: none; counter-reset: none; }
 .facilitator-steps > li { display: grid; grid-template-columns: 2.6rem 1fr; align-items: start; gap: .9rem; padding: 1.2rem; background: var(--fac-paper); border: 1px solid var(--fac-line); }
 .facilitator-step-consent,
 .facilitator-step-message,
