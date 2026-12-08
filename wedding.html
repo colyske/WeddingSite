@@ -1334,11 +1334,14 @@
         }
         select.disabled = !currencies.length;
         capabilitiesReady = true;
+        capabilityCheckFailed = false;
         renderPostPublishGuidance(window.__wedding || {});
         renderStarterPending();
       } catch (error) {
         window.__wedding = { ...window.__wedding, collectionCapabilities: [] };
         capabilitiesReady = false;
+        capabilityCheckFailed = true;
+        renderPostPublishGuidance(window.__wedding || {});
         select.disabled = false;
         select.options[0].disabled = true;
         help.textContent = `${error.message} Your saved currency and answers are safe. You can keep saving this draft and check again later.`;
@@ -1492,6 +1495,7 @@
     }
 
     let capabilitiesReady = false;
+    let capabilityCheckFailed = false;
     function renderPostPublishGuidance(w = window.__wedding || {}) {
       const target = $("post-publish-guidance");
       if (!target) return;
@@ -1511,7 +1515,10 @@
       }
       const paymentReady = (w.collectionCapabilities || []).some(currency =>
         currency.code === w.currency && Array.isArray(currency.methods) && currency.methods.length > 0);
-      if (capabilitiesReady && !paymentReady) {
+      if (capabilityCheckFailed) {
+        pending.push({ href: "#step=money", title: "Check guest-payment options",
+          detail: "We couldn&rsquo;t confirm the options for your wedding currency. Review them when you&rsquo;re ready." });
+      } else if (capabilitiesReady && !paymentReady) {
         pending.push({ href: "#step=money", title: "Set up guest payments",
           detail: "Choose an available payment option so guests can complete paid contributions." });
       }
@@ -2464,6 +2471,8 @@
         weddingGuide?.markExternalSaved("kyc");
       } catch (error) {
         console.error("KYC status failed:", error);
+        window.__wedding = { ...(window.__wedding || {}), kyc_complete: false };
+        renderPostPublishGuidance(window.__wedding);
         $("kyc-notice-status").textContent = "Unavailable; reload to check before requesting a payout";
         $("payout-kyc-notice").hidden = false;
         weddingGuide?.refresh();
