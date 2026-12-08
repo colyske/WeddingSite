@@ -120,7 +120,7 @@ export const showcaseLedger = [
 export const showcaseFundraising = {
   allow_in_kind_sponsorship: false,
   celebration: {
-    campaign_id: id(7), currency: "KES", goal_minor: 140000000, raised_minor: 120500000,
+    campaign_id: id(7), currency: "KES", goal_minor: 140000000, raised_minor: 122000000,
     remaining_minor: 18000000, completion_percent: 87, campaign_raised_minor: 68000000,
     sources: [
       { key: "gifts", amount_minor: 68000000 }, { key: "songs", amount_minor: 23700000 },
