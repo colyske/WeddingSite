@@ -265,3 +265,26 @@
 .quick-setup-editor-panel button:not(.link):not(.ghost):not(.secondary) { border:1px solid #b38d42; border-radius:9px; background:linear-gradient(105deg,#c7a050,#efdda8 52%,#bd984b); color:#203a31; box-shadow:0 6px 15px rgba(145,111,47,.16); }
 .quick-setup-editor-panel button:not(.link):not(.ghost):not(.secondary):hover { filter:brightness(1.04); }
 @media(max-width:560px){.quick-setup-editor-panel{padding:1rem .8rem}}
+
+
+/* Keep the live couple setup as open and legible as the facilitator illustration. */
+.quick-setup-real .quick-setup-form-preview,
+.quick-setup-real .create-fields.quick-setup-form-preview {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.quick-setup-real .quick-setup-field { width: 100%; }
+.quick-setup-real .quick-setup-field-label { width: 100%; min-height: 1.8rem; }
+.quick-setup-real .quick-setup-field-label > span:last-child { flex: 0 1 auto; }
+#landing-quickstart .quick-setup-continue,
+#create-submit.quick-setup-continue {
+  border: 1px solid #b38d42 !important;
+  border-radius: 10px !important;
+  background: linear-gradient(105deg,#c7a050,#efdda8 52%,#bd984b) !important;
+  color: #203a31 !important;
+  box-shadow: 0 9px 21px rgba(145,111,47,.22) !important;
+}
+@media (max-width: 760px) {
+  .quick-setup-real .quick-setup-form-preview,
+  .quick-setup-real .create-fields.quick-setup-form-preview { grid-template-columns: minmax(0, 1fr); }
+}
