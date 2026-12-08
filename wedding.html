@@ -139,9 +139,11 @@
         <label for="free-music-choice">Or choose a free instrumental</label>
         <select id="free-music-choice">
           <option value="">Choose a song…</option>
-          <option value="romance">There Is Romance — gentle piano</option>
-          <option value="heartwarming">Heartwarming — bright piano</option>
           <option value="gymnopedie">Gymnopédie No. 1 — graceful piano</option>
+          <option value="felicity">Felicity — hopeful piano and strings</option>
+          <option value="warm-sunset">Warm Sunset — acoustic guitar and piano</option>
+          <option value="mendelssohn">Wedding March — Mendelssohn</option>
+          <option value="ragtime-march">Ragtime Wedding March — playful piano</option>
         </select>
         <div class="row" style="margin:.5rem 0"><button type="button" class="ghost" id="preview-free-music" disabled>Preview</button><button type="button" class="ghost" id="use-free-music" disabled>Use this music</button></div>
         <p class="fine" id="free-music-credit">These instrumental recordings are free to use with the music credit shown on your guest site. Guests can turn the music on themselves.</p>
@@ -2945,9 +2947,11 @@
   <script>
   (() => {
     const tracks = {
-      romance: { title: "There Is Romance", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/There%20is%20Romance.mp3", source: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100044", license: "https://creativecommons.org/licenses/by/4.0/", licenseName: "CC BY 4.0" },
-      heartwarming: { title: "Heartwarming", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Heartwarming.mp3", source: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100207", license: "https://creativecommons.org/licenses/by/4.0/", licenseName: "CC BY 4.0" },
-      gymnopedie: { title: "Gymnopédie No. 1", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gymnopedie%20No%201.mp3", source: "https://commons.wikimedia.org/wiki/File:Gymnopedie_No._1_(ISRC_USUAN1100787).mp3", license: "https://creativecommons.org/licenses/by/3.0/", licenseName: "CC BY 3.0" }
+      gymnopedie: { title: "Gymnopédie No. 1", artist: "Kevin MacLeod", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gymnopedie%20No%201.mp3", source: "https://commons.wikimedia.org/wiki/File:Gymnopedie_No._1_(ISRC_USUAN1100787).mp3", license: "https://creativecommons.org/licenses/by/3.0/", licenseName: "CC BY 3.0" },
+      felicity: { title: "Felicity", artist: "Scott Buckley", url: "https://upload.wikimedia.org/wikipedia/commons/2/24/Scott_Buckley_-_Felicity.oga", source: "https://commons.wikimedia.org/wiki/File:Scott_Buckley_-_Felicity.oga", license: "https://creativecommons.org/licenses/by/4.0/", licenseName: "CC BY 4.0" },
+      "warm-sunset": { title: "Warm Sunset", artist: "MusicLFiles", url: "https://upload.wikimedia.org/wikipedia/commons/4/45/Warm_Sunset_by_MusicLFiles.ogg", source: "https://commons.wikimedia.org/wiki/File:Warm_Sunset_by_MusicLFiles.ogg", license: "https://creativecommons.org/licenses/by/4.0/", licenseName: "CC BY 4.0" },
+      mendelssohn: { title: "Wedding March from A Midsummer Night's Dream", artist: "European Archive · Felix Mendelssohn", url: "https://upload.wikimedia.org/wikipedia/commons/c/cb/A_Midsummer_Night%27s_Dream_Op._61_Wedding_March_%28Mendelssohn%29_European_Archive.ogg", source: "https://commons.wikimedia.org/wiki/File:A_Midsummer_Night%27s_Dream_Op._61_Wedding_March_%28Mendelssohn%29_European_Archive.ogg", license: "https://creativecommons.org/publicdomain/mark/1.0/", licenseName: "Public domain" },
+      "ragtime-march": { title: "Ragtime Wedding March", artist: "Axel Waldemar Christensen", url: "https://upload.wikimedia.org/wikipedia/commons/d/dd/%22Ragtime_Wedding_March%22_%281905%29%2C_by_Axel_Waldemar_Christensen.oga", source: "https://commons.wikimedia.org/wiki/File:%22Ragtime_Wedding_March%22_(1905),_by_Axel_Waldemar_Christensen.oga", license: "https://creativecommons.org/publicdomain/mark/1.0/", licenseName: "Public domain" }
     };
     const choice = document.getElementById("free-music-choice");
     if (!choice) return;
@@ -2963,9 +2967,11 @@
       previewButton.disabled = useButton.disabled = !track;
       if (!track) { credit.textContent = "These instrumental recordings are free to use with the music credit shown on your guest site. Guests can turn the music on themselves."; return; }
       preview.src = track.url;
-      credit.innerHTML = `Free recording by Kevin MacLeod. <a href="${track.source}" target="_blank" rel="noopener">Track details</a> · <a href="${track.license}" target="_blank" rel="noopener">${track.licenseName}</a>. The required credit will appear on your guest site.`;
+      preview.load();
+      credit.innerHTML = `Free recording by ${track.artist}. <a href="${track.source}" target="_blank" rel="noopener">Track details</a> · <a href="${track.license}" target="_blank" rel="noopener">${track.licenseName}</a>. ${track.licenseName === "Public domain" ? "Attribution is optional." : "The required credit will appear on your guest site."}`;
       status.textContent = "Preview first, then choose Use this music. It will be saved with your next wedding save.";
     });
+    preview.addEventListener("error", () => { status.textContent = "This track could not be loaded. Please choose another preview."; });
     previewButton.addEventListener("click", async () => {
       if (!preview.src) return;
       try { await preview.play(); status.textContent = "Playing preview. Select Use this music to add it to your site."; }
