@@ -1112,3 +1112,31 @@ body.guest-page #bids #leaderboard-table .lb-total { font-size: clamp(.68rem, .8
   body.guest-page #bids #leaderboard-table tbody td.lb-total { font-size: .68rem; }
   body.guest-page #bids #leaderboard-table tbody .lb-song { font-size: .8rem; }
 }
+
+/* Mobile ledger cards: reset desktop column widths so amounts and dates stay legible. */
+@media (max-width: 840px) {
+  body.guest-page #ledger-table tbody tr {
+    grid-template-columns: minmax(0, 1.05fr) minmax(7.25rem, .95fr);
+  }
+  body.guest-page #ledger-table tbody td {
+    width: auto !important;
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+  body.guest-page #ledger-table tbody td::before {
+    white-space: nowrap;
+    letter-spacing: .08em;
+  }
+  body.guest-page #ledger-table tbody td:nth-child(2),
+  body.guest-page #ledger-table tbody td:nth-child(4) {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 360px) {
+  body.guest-page #ledger-table tbody tr { grid-template-columns: minmax(0, 1fr); }
+  body.guest-page #ledger-table tbody td:nth-child(2),
+  body.guest-page #ledger-table tbody td:nth-child(4) { align-items: flex-start; text-align: left !important; }
+  body.guest-page #ledger-table tbody td:nth-child(2)::before,
+  body.guest-page #ledger-table tbody td:nth-child(4)::before { align-self: flex-start; }
+}
