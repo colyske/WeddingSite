@@ -14,19 +14,19 @@
   "rewrites": [
     {
       "source": "/wedding-reads",
-      "destination": "/api/blog?action=trending"
+      "destination": "/api/guest?action=journal-trending"
     },
     {
       "source": "/blog-feed.xml",
-      "destination": "/api/blog?action=feed"
+      "destination": "/api/guest?action=journal-feed"
     },
     {
       "source": "/blog-sitemap.xml",
-      "destination": "/api/blog?action=sitemap"
+      "destination": "/api/guest?action=journal-sitemap"
     },
     {
       "source": "/blog/:slug",
-      "destination": "/api/blog?action=article&slug=:slug"
+      "destination": "/api/guest?action=journal-article&slug=:slug"
     },
     {
       "source": "/api/b2c",
