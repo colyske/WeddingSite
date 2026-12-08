@@ -807,14 +807,16 @@ export default async function handler(req, res) {
       if (!methodOnly(req, res, "POST")) return;
       if (!UUID.test(String(body.weddingId || ""))) return sendJson(res, 400, { error: "Invalid wedding." });
       const ownerRows = await supabaseRequest(
-        `/rest/v1/weddings?id=eq.${body.weddingId}&client_owner_id=eq.${encodeURIComponent(session.user.id)}&select=id,currency`, opts);
+        `/rest/v1/weddings?id=eq.${body.weddingId}&client_owner_id=eq.${encodeURIComponent(session.user.id)}&select=id,currency,interactive_creation`, opts);
       if (!ownerRows?.length) return sendJson(res, 404, { error: "Wedding not found." });
-      const liveCurrencies = await collectionCapabilities({ weddingId: body.weddingId, record: true });
-      if (!liveCurrencies.some(currency => currency.code === ownerRows[0].currency)) {
-        return sendJson(res, 409, {
-          error: "There is no currently ready guest-payment option for this wedding currency. Save your draft, choose a currency shown as available, or ask support to review payment availability. Nothing was enabled or converted.",
-          missingFields: ["fundraising-route"]
-        });
+      if (!ownerRows[0].interactive_creation) {
+        const liveCurrencies = await collectionCapabilities({ weddingId: body.weddingId, record: true });
+        if (!liveCurrencies.some(currency => currency.code === ownerRows[0].currency)) {
+          return sendJson(res, 409, {
+            error: "There is no currently ready guest-payment option for this wedding currency. Save your draft, choose a currency shown as available, or ask support to review payment availability. Nothing was enabled or converted.",
+            missingFields: ["fundraising-route"]
+          });
+        }
       }
       const missing = await supabaseRequest("/rest/v1/rpc/wedding_publication_readiness", {
         ...opts, method: "POST", body: { p_wedding_id: body.weddingId }
