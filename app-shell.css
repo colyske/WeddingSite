@@ -227,6 +227,15 @@ button.ghost:hover { background: rgba(255,255,255,1); }
 #weddings-grid .card .row {
   margin-top: auto;
 }
+#weddings-grid .wedding-readiness {
+  margin-top: 1rem;
+  padding: .9rem 1rem;
+  border: 1px solid #e3d8bf;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fffdf8, #f7f2e7);
+}
+#weddings-grid .wedding-readiness .ws-readiness h3 { color: var(--green); font-family: var(--serif); }
+#weddings-grid .ws-share { margin-top: 1rem; }
 
 .tag { 
   display:inline-block; 
