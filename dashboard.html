@@ -18,8 +18,35 @@
     .venue-main-label { display: flex; align-items: center; gap: .5rem; cursor: pointer; margin: 0 0 1rem; font-weight: 500; }
     .remove-venue { padding: .5rem 1rem; background: #d9534f; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: .9rem; }
     #add-venue { padding: .75rem 1.5rem; background: #5cb85c; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 1rem; font-weight: 500; margin-bottom: 1rem; }
-    #created { border: 2px solid #5cb85c; border-radius: 8px; padding: 1rem 1.5rem; margin-bottom: 1.5rem; background: #f3faf3; }
+    #created { border: 1px solid #c6a75e; border-radius: 14px; padding: 1rem 1.5rem; margin-bottom: 1.5rem; background: #fffaf0; }
     button:disabled { opacity: .6; cursor: not-allowed; }
+    .create-wedding-card { position: relative; overflow: hidden; padding: clamp(1.25rem, 4vw, 2.5rem); border: 1px solid #dfd3b9; border-top: 4px solid #c6a75e; border-radius: 20px; background: linear-gradient(135deg, #fffdf8 0%, #fffaf5 68%, #f8eeeb 100%); box-shadow: 0 18px 45px rgba(36, 59, 48, .09); }
+    .create-wedding-heading { max-width: 46rem; margin: 0 auto 1.75rem; text-align: center; }
+    .create-eyebrow { margin: 0 0 .5rem; color: #95753c; font-size: .78rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+    .create-wedding-heading h2 { margin: 0; color: #234a3b; font-family: Georgia, serif; font-size: clamp(2rem, 4.2vw, 3rem); font-weight: 500; }
+    .create-wedding-heading > p:last-child { max-width: 42rem; margin: .75rem auto 0; color: #49594f; line-height: 1.65; }
+    #create-form { max-width: 48rem; margin: 0 auto; }
+    .create-fields { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(12rem, .8fr); gap: 1rem; align-items: start; }
+    .create-field { display: block; min-width: 0; margin: 0; color: #263e33; font-weight: 650; }
+    .create-field-wide { grid-column: 1 / -1; }
+    .create-wedding-card input, .create-wedding-card select { width: 100%; min-height: 48px; margin-top: .4rem; padding: .7rem .8rem; border: 1px solid #d7d0c1; border-radius: 10px; background: #fffefa; color: #263e33; font: inherit; box-sizing: border-box; }
+    .create-wedding-card input:focus, .create-wedding-card select:focus { outline: 3px solid rgba(198, 167, 94, .28); border-color: #a98035; }
+    .create-fund-panel { grid-column: 1 / -1; min-width: 0; margin: .2rem 0 0; padding: 1rem 1.1rem 1.1rem; border: 1px solid #ddcfad; border-top: 3px solid #c6a75e; border-radius: 14px; background: rgba(255,255,255,.72); }
+    .create-fund-panel > legend { padding: 0 .45rem; color: #234a3b; font-family: Georgia, serif; font-size: 1.45rem; }
+    .create-fund-panel > p { margin: .2rem 0 .8rem; }
+    .create-fund-fields { display: grid; grid-template-columns: minmax(10rem, .7fr) minmax(12rem, 1.3fr); gap: .9rem; align-items: end; }
+    .create-fund-fields #draft-currency-choice label { display: block; color: #263e33; font-weight: 650; }
+    #fund-target { border-color: #b99a5c; font-size: 1.1rem !important; font-weight: 700 !important; }
+    .create-fund-panel #create-currency-note { margin: .65rem 0 0; color: #59635d; font-size: .82rem; }
+    .create-submit { display: block; width: 100%; min-height: 52px; margin: 1.25rem 0 0; border: 1px solid #b89446 !important; border-radius: 12px !important; background: linear-gradient(135deg, #214b3a, #315b47) !important; color: #fffdf7 !important; font-size: 1rem; font-weight: 700; letter-spacing: .03em; box-shadow: 0 7px 18px rgba(36, 59, 48, .18) !important; }
+    .create-submit:hover { filter: brightness(1.06); }
+    .create-later-note { margin: .7rem 0 0; color: #59635d; font-size: .88rem; text-align: center; }
+    @media (max-width: 620px) {
+      .create-wedding-card { padding: 1.1rem; border-radius: 14px; }
+      .create-fields, .create-fund-fields { grid-template-columns: minmax(0, 1fr); }
+      .create-field-wide { grid-column: auto; }
+      .create-wedding-heading { margin-bottom: 1.25rem; }
+    }
   </style>
 </head>
 <body>
@@ -46,50 +73,66 @@
       </div>
     </div>
 
-    <h1>My Weddings</h1>
+    <h1>Your weddings</h1>
     <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>
-    <button id="client-referral-dismiss" type="button" hidden>Discard the unvalidated referral link and retry</button>
+    <button id="client-referral-dismiss" type="button" hidden>Remove referral and continue</button>
     <div id="created" role="status" hidden></div>
 
-    <div id="create-section" class="card">
-      <h2>Start your wedding website</h2>
-      <p>Start with the showcase wedding: add your names and date, then publish in about 2 minutes. Your story, events and celebration features are prefilled; personalize them whenever you like.</p>
-      <p id="showcase-fund-guidance" class="fine" hidden>Your Wedding Fund starts with a positive goal in your chosen currency. You can change its amount and wording later in your editor; fundraising stays available to guests.</p>
-      <p><a class="btn" href="/dashboard.html?scratch=showcase#step=couple">Start with the sample wedding</a></p>
-      <p id="create-currency-note" class="fine">Changing your currency later can clear amounts you entered; they won't be converted.</p>
-      <div id="draft-currency-choice">
-        <label for="draft-currency">Wedding currency</label>
-        <select id="draft-currency"><option value="">Choose your wedding currency</option></select>
+    <div id="create-section" class="card create-wedding-card">
+      <div class="create-wedding-heading">
+        <p class="create-eyebrow">A little beginning</p>
+        <h2>Your wedding page starts here</h2>
+        <p>Enter your names, wedding date and Wedding Fund goal. We’ve already added a ready-made page with a story, events and fundraising features. You can change these details or add more later.</p>
       </div>
-      <button type="button" class="link" id="draft-currency-retry" hidden>Check currency support again</button>
-      <p>Or <a href="/#weddings">browse weddings</a> for another starting point.</p>
       <form id="create-form" novalidate onsubmit="return false">
-        <label for="couple-names">Couple names</label>
-        <input id="couple-names" type="text" maxlength="120" placeholder="For example, Amina &amp; David" autocomplete="off" required aria-required="true">
-        <label for="create-wedding-date">Wedding date</label>
-        <input id="create-wedding-date" type="date" required aria-required="true">
-        <p id="legacy-answer-notice" class="fine" hidden></p>
+        <div class="create-fields">
+          <label class="create-field create-field-wide" for="couple-names">Your names
+            <input id="couple-names" type="text" maxlength="120" placeholder="For example, Amina &amp; David" autocomplete="off" required aria-required="true">
+          </label>
+          <label class="create-field" for="create-wedding-date">Wedding date
+            <input id="create-wedding-date" type="date" required aria-required="true">
+          </label>
+
+          <fieldset class="create-fund-panel">
+            <legend>Your Wedding Fund</legend>
+            <p class="fine">A starting goal is already included. Set the amount you want guests to see; you can change it later.</p>
+            <div class="create-fund-fields">
+              <div id="draft-currency-choice">
+                <label for="draft-currency">Currency</label>
+                <select id="draft-currency"><option value="">Choose a currency</option></select>
+              </div>
+              <label class="create-field" for="fund-target">Fund goal (<span id="fund-target-currency">USD</span>)
+                <input id="fund-target" type="number" min="1" max="1000000000" step="0.01" inputmode="decimal" value="1500" required aria-required="true">
+              </label>
+            </div>
+            <p id="create-currency-note" class="fine">Changing the currency will not convert this amount. You can update it later.</p>
+            <button type="button" class="link" id="draft-currency-retry" hidden>Try checking again</button>
+          </fieldset>
+
+          <p id="legacy-answer-notice" class="fine create-field-wide" hidden></p>
+        </div>
         <aside id="inspiration-selection" class="notice" hidden>
-          <h3>Use this setup as a starting point</h3>
+          <h3>Use these wedding details</h3>
           <p id="inspiration-selection-copy"></p>
-          <button type="button" id="apply-inspiration" hidden>Use this starting point</button>
-          <button type="button" id="keep-current-answers" class="link" hidden>Keep my current answers</button>
+          <button type="button" id="apply-inspiration" hidden>Use this page</button>
+          <button type="button" id="keep-current-answers" class="link" hidden>Keep my answers</button>
           <div id="starter-review" hidden>
-            <p>Add your own wedding details in the guide and review any sample prices before using them.</p>
+            <p>Review the included details and prices. You can change them later.</p>
           </div>
         </aside>
         <fieldset id="client-referral-disclosure" hidden>
-          <legend>Client referral disclosure</legend>
+          <legend>Wedding referral</legend>
           <p id="client-referral-details"></p>
           <label for="client-referral-decision">Your choice</label>
           <select id="client-referral-decision">
-            <option value="">Choose accept or decline</option>
-            <option value="accept">Accept this referral attribution</option>
-            <option value="decline">Decline this referral (no attribution)</option>
+            <option value="">Choose one</option>
+            <option value="accept">Accept the referral</option>
+            <option value="decline">Continue without the referral</option>
           </select>
-          <p><a href="/terms.html#client-referrals">Client referral terms</a></p>
+          <p><a href="/terms.html#client-referrals">Read the referral terms</a></p>
         </fieldset>
-        <button type="submit" id="create-submit">Continue to your wedding preview</button>
+        <button type="submit" id="create-submit" class="create-submit">Continue to your wedding page</button>
+        <p class="create-later-note">You can update the names, date, fund goal, venues and the rest of your page in your editor.</p>
       </form>
     </div>
 
