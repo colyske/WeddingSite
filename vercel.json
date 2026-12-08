@@ -13,6 +13,10 @@
   ],
   "rewrites": [
     {
+      "source": "/wedding-reads",
+      "destination": "/api/blog?action=trending"
+    },
+    {
       "source": "/blog-feed.xml",
       "destination": "/api/blog?action=feed"
     },
