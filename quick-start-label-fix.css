@@ -71,3 +71,44 @@
     margin: 0 !important;
   }
 }
+
+
+/* Prevent quick-start grids and controls from shrinking to their content. */
+#landing-quickstart .quick-setup-form-preview,
+#create-form .quick-setup-form-preview {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  justify-self: stretch !important;
+  align-self: stretch !important;
+}
+#landing-quickstart .quick-setup-field,
+#create-form .quick-setup-field,
+#landing-quickstart .quick-setup-fund-preview,
+#create-form .quick-setup-fund-preview,
+#landing-quickstart .quick-setup-fund-fields,
+#create-form .quick-setup-fund-fields {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  justify-self: stretch !important;
+  align-self: stretch !important;
+}
+#landing-quickstart .quick-setup-fund-fields,
+#create-form .quick-setup-fund-fields {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+#landing-quickstart .quick-setup-field-value,
+#create-form .quick-setup-field-value,
+#draft-currency-choice select {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
