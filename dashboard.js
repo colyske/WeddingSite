@@ -382,11 +382,10 @@
         <p class="fine" style="margin:.5rem 0">👥 Up to ${esc(wedding.max_guest_capacity)} guests · ${esc(wedding.currency)}</p>
         <div class="swatches">${(wedding.palette || []).map(color =>
           `<span style="background:${esc(color)}"></span>`).join("")}</div>
-        <div class="card" data-setup-progress="${esc(wedding.id)}" style="margin-top:1rem;padding:1rem"></div>
+        <div class="wedding-readiness" data-setup-progress="${esc(wedding.id)}"></div>
         ${wedding.couple_names?.trim() ? WSShare.panelHTML(WSShare.guestUrl(wedding.slug), { title: wedding.couple_names, published: !!wedding.published_at }) : ""}
-        <div class="row" style="margin-top:1.5rem">
+        <div class="row" style="margin-top:1.25rem">
           <a class="btn" href="/wedding.html?id=${encodeURIComponent(wedding.id)}#step=couple">Edit wedding</a>
-          ${wedding.published_at ? `<a class="btn" href="${WSShare.guestUrl(wedding.slug)}" target="_blank" rel="noopener">View guest site</a>` : ""}
         </div>
       </div>`).join("");
     for (const wedding of list) {
