@@ -102,9 +102,9 @@
         <textarea id="welcome-story" maxlength="2000" rows="6" placeholder="Tell guests what makes this day special, in a few sentences…"></textarea>
         </div>
         <div data-edit-part="cover">
-        <label for="cover-image-url">Cover photo URL <span class="fine">(optional)</span></label>
+        <label for="cover-image-url">Cover photo link <span class="fine">(optional)</span></label>
         <input id="cover-image-url" type="url" maxlength="2048" placeholder="https://…">
-        <p class="fine">Use a public HTTPS link to a photo you have permission to share. Your photo host may have its own access settings.</p>
+        <p class="fine">Use a public link that opens the photo itself. A normal Instagram or Facebook post link usually cannot be used as the photo. On a computer, open the photo on its own and choose “Copy image address”; on a phone, save the photo and use a public photo link. Make sure you have permission to share it.</p>
         </div>
         <div id="ai-story-suggestions" data-edit-part="story" class="fine" style="display: none; border-left: 3px solid var(--gold); padding: 0.75rem; margin: 1rem 0; background: #fefcf7;">
           <p style="margin: 0 0 0.75rem;">Local writing templates, not connected AI. Choose one, personalize it, then review before saving.</p>
@@ -130,6 +130,17 @@
         <div data-edit-part="music">
         <label for="background-music-url">Background music URL (optional)</label>
         <input id="background-music-url" type="url" maxlength="500" placeholder="Link to your wedding ceremony or cocktail music (MP3, WAV, OGG)">
+        <label for="free-music-choice">Or choose a free instrumental</label>
+        <select id="free-music-choice">
+          <option value="">Choose a song…</option>
+          <option value="romance">There Is Romance — gentle piano</option>
+          <option value="heartwarming">Heartwarming — bright piano</option>
+          <option value="gymnopedie">Gymnopédie No. 1 — graceful piano</option>
+        </select>
+        <div class="row" style="margin:.5rem 0"><button type="button" class="ghost" id="preview-free-music" disabled>Preview</button><button type="button" class="ghost" id="use-free-music" disabled>Use this music</button></div>
+        <p class="fine" id="free-music-credit">These instrumental recordings are free to use with the music credit shown on your guest site. Guests can turn the music on themselves.</p>
+        <p class="fine" id="free-music-status" role="status" aria-live="polite"></p>
+        <audio id="free-music-preview" preload="none"></audio>
         </div>
 
         </section>
@@ -2860,6 +2871,44 @@
 
     loadWedding();
 })();
+  </script>
+  <script>
+  (() => {
+    const tracks = {
+      romance: { title: "There Is Romance", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/There%20is%20Romance.mp3", source: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100044", license: "https://creativecommons.org/licenses/by/4.0/", licenseName: "CC BY 4.0" },
+      heartwarming: { title: "Heartwarming", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Heartwarming.mp3", source: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100207", license: "https://creativecommons.org/licenses/by/4.0/", licenseName: "CC BY 4.0" },
+      gymnopedie: { title: "Gymnopédie No. 1", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gymnopedie%20No%201.mp3", source: "https://commons.wikimedia.org/wiki/File:Gymnopedie_No._1_(ISRC_USUAN1100787).mp3", license: "https://creativecommons.org/licenses/by/3.0/", licenseName: "CC BY 3.0" }
+    };
+    const choice = document.getElementById("free-music-choice");
+    if (!choice) return;
+    const preview = document.getElementById("free-music-preview");
+    const input = document.getElementById("background-music-url");
+    const previewButton = document.getElementById("preview-free-music");
+    const useButton = document.getElementById("use-free-music");
+    const credit = document.getElementById("free-music-credit");
+    const status = document.getElementById("free-music-status");
+    choice.addEventListener("change", () => {
+      const track = tracks[choice.value];
+      preview.pause(); preview.removeAttribute("src");
+      previewButton.disabled = useButton.disabled = !track;
+      if (!track) { credit.textContent = "These instrumental recordings are free to use with the music credit shown on your guest site. Guests can turn the music on themselves."; return; }
+      preview.src = track.url;
+      credit.innerHTML = `Free recording by Kevin MacLeod. <a href="${track.source}" target="_blank" rel="noopener">Track details</a> · <a href="${track.license}" target="_blank" rel="noopener">${track.licenseName}</a>. The required credit will appear on your guest site.`;
+      status.textContent = "Preview first, then choose Use this music. It will be saved with your next wedding save.";
+    });
+    previewButton.addEventListener("click", async () => {
+      if (!preview.src) return;
+      try { await preview.play(); status.textContent = "Playing preview. Select Use this music to add it to your site."; }
+      catch { status.textContent = "The preview could not start. Check your connection and try again."; }
+    });
+    useButton.addEventListener("click", () => {
+      const track = tracks[choice.value]; if (!track) return;
+      input.value = track.url;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      status.textContent = `${track.title} selected. Save your wedding to publish the music choice.`;
+      preview.pause();
+    });
+  })();
   </script>
   <script src="publication-checkout.js"></script>
   <script src="paystack-onboarding.js"></script>
