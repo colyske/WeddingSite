@@ -21,7 +21,7 @@ export const showcase = {
     { id: id(4), name: "Garden ceremony", event_date: "2027-03-06", event_time: "11:00", kind: "main", address: "Azure Gardens, Diani", description: "A canopy of trees, our favourite people, and two very happy hearts. Please be seated before the vows; this is our unplugged moment.", is_main: true },
     { id: id(5), name: "Lunch, toasts & reception", event_date: "2027-03-06", event_time: "13:00", kind: "main", address: "Azure Pavilion, Diani", description: "A generous lunch, happy tears, a slice of cake and a dance floor for every generation.", is_main: false }
   ],
-  registry: [{ id: id(6), name: "Our first home", category: "Home, sweet home", description: "For slow Sunday breakfasts, a table full of friends, and all the everyday magic of building a life together.", target_amount_minor: 25000000, amount_raised_minor: 20500000 }],
+  registry: [{ id: id(6), name: "Our first home", category: "Home, sweet home", description: "For slow Sunday breakfasts, a table full of friends, and all the everyday magic of building a life together.", target_amount_minor: 25000000, amount_raised_minor: 22000000 }],
   tiers: [], vip: null
 };
 
@@ -121,14 +121,14 @@ export const showcaseFundraising = {
   allow_in_kind_sponsorship: false,
   celebration: {
     campaign_id: id(7), currency: "KES", goal_minor: 140000000, raised_minor: 120500000,
-    remaining_minor: 19500000, completion_percent: 86, campaign_raised_minor: 68000000,
+    remaining_minor: 18000000, completion_percent: 87, campaign_raised_minor: 68000000,
     sources: [
       { key: "gifts", amount_minor: 68000000 }, { key: "songs", amount_minor: 23700000 },
-      { key: "registry", amount_minor: 20500000 }, { key: "sponsors", amount_minor: 5000000 },
+      { key: "registry", amount_minor: 22000000 }, { key: "sponsors", amount_minor: 5000000 },
       { key: "vip", amount_minor: 3300000 }
     ]
   },
-  campaigns: [{ id: id(7), name: "Wedding fund", purpose: "A garden full of love, a table full of laughter. Help us bring our favourite people together for a day to remember.", goal_minor: 140000000, raised_minor: 114800000,
+  campaigns: [{ id: id(7), name: "Wedding fund", purpose: "A garden full of love, a table full of laughter. Help us bring our favourite people together for a day to remember.", goal_minor: 140000000, raised_minor: 122000000,
     milestones: [{ id: id(8), name: "Garden venue", target_minor: 30000000, reached: true, description: "Space for all our favourite people." },
       { id: id(9), name: "Music & memories", target_minor: 80000000, reached: false, description: "The soundtrack to our first dance and every dance after." }] }],
   tiers: [{ id: id(10), name: "Golden Sponsor", min_amount_minor: 1000000, perks: "A clearly labelled sponsor card and a warm thank-you." }],
