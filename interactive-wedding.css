@@ -63,3 +63,19 @@ body[data-interactive-editor] > .wrap > .orn-divider { display: none; }
   .interactive-toolbar p { flex-basis: 100%; font-size: .8rem; line-height: 1.3; }
   .interactive-toolbar button { flex: 1; font-size: .75rem; }
 }
+
+#interactive-surface .interactive-toolbar button[data-publish-wedding] {
+  border: 1px solid #8a6a1f !important;
+  background: linear-gradient(135deg, #f4dfaa, #c6a75e) !important;
+  color: #203a31 !important;
+  font-weight: 800;
+  box-shadow: 0 3px 12px rgba(138, 106, 31, .28) !important;
+}
+#interactive-surface .interactive-toolbar button[data-publish-wedding]:hover {
+  background: linear-gradient(135deg, #f8e8bd, #d8ba70) !important;
+  box-shadow: 0 5px 16px rgba(138, 106, 31, .36) !important;
+}
+#interactive-surface .interactive-toolbar button[data-publish-wedding]:focus-visible {
+  outline: 3px solid #203a31;
+  outline-offset: 2px;
+}
