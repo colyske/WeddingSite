@@ -389,10 +389,10 @@
       <table id="ledger-table" style="width: 100%; border-collapse: collapse;">
         <thead>
           <tr style="border-bottom: 2px solid var(--sage);">
-            <th style="text-align: left; padding: 0.75rem; color: var(--green);">Contribution</th>
-            <th style="text-align: right; padding: 0.75rem; color: var(--green);">Amount</th>
-            <th style="text-align: left; padding: 0.75rem; color: var(--green);">From</th>
-            <th style="text-align: left; padding: 0.75rem; color: var(--green);">Date</th>
+            <th id="ledger-head-contribution" scope="col" style="text-align: left; padding: 0.75rem; color: var(--green);">Contribution</th>
+            <th id="ledger-head-amount" scope="col" style="text-align: right; padding: 0.75rem; color: var(--green);">Amount</th>
+            <th id="ledger-head-from" scope="col" style="text-align: left; padding: 0.75rem; color: var(--green);">From</th>
+            <th id="ledger-head-date" scope="col" style="text-align: left; padding: 0.75rem; color: var(--green);">Date</th>
           </tr>
         </thead>
         <tbody id="ledger-body"></tbody>
@@ -1616,10 +1616,10 @@ const payIntent = WSPaymentIntent.create({ name: slug });
       $("ledger").hidden = ledger.length === 0 && offset === 0 && data.hasMore !== true;
       $("ledger-body").innerHTML = ledger.map(l => `
         <tr style="border-bottom: 1px solid #e3dcc7;">
-          <td style="padding: 0.75rem;">${esc(l.contribution_type || l.stream_name || "Contribution")}</td>
-          <td style="padding: 0.75rem; text-align: right; font-weight: 600; color: var(--gold);">${WS.money(l.paid_amount_minor, l.currency || wedding.currency)}</td>
-          <td style="padding: 0.75rem;">${esc(l.guest_display_name || "Anonymous")}</td>
-          <td style="padding: 0.75rem; color: var(--sage);">${new Date(l.created_at).toLocaleDateString()}</td>
+          <td headers="ledger-head-contribution" data-label="Contribution" style="padding: 0.75rem;">${esc(l.contribution_type || l.stream_name || "Contribution")}</td>
+          <td headers="ledger-head-amount" data-label="Amount" style="padding: 0.75rem; text-align: right; font-weight: 600; color: var(--gold);">${WS.money(l.paid_amount_minor, l.currency || wedding.currency)}</td>
+          <td headers="ledger-head-from" data-label="From" style="padding: 0.75rem;">${esc(l.guest_display_name || "Anonymous")}</td>
+          <td headers="ledger-head-date" data-label="Date" style="padding: 0.75rem; color: var(--sage);">${new Date(l.created_at).toLocaleDateString()}</td>
         </tr>
       `).join("");
       const controls = $("ledger-body-pagination");
