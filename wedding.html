@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#203a31"><link rel="icon" type="image/png" sizes="120x120" href="/assets/brand/icon-120.png"><link rel="apple-touch-icon" sizes="120x120" href="/assets/brand/icon-120.png">
   <title>Join Our Wedding — Wedding Editor</title>
   <link rel="stylesheet" href="sponsor-cards.css">
-  <link rel="stylesheet" href="app-shell.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="editorial.css"><link rel="stylesheet" href="guided-setup.css"><link rel="stylesheet" href="interactive-wedding.css?v=publish-20261208"><script src="ornaments.js" defer></script>
+  <link rel="stylesheet" href="app-shell.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="editorial.css"><link rel="stylesheet" href="guided-setup.css"><link rel="stylesheet" href="quick-start-visual.css?v=quick-start-gift-20261208-2"><link rel="stylesheet" href="interactive-wedding.css?v=publish-20261208"><script src="ornaments.js" defer></script>
   <style>
     .venue-item { padding: 1rem; border: 2px solid #ddd; border-radius: 8px; background: #fafbf9; margin-bottom: 1rem; }
     .venue-item input[type="text"], .venue-item input[type="url"], .venue-item textarea {
@@ -80,7 +80,7 @@
     </div>
     <div id="edit-section" class="card" hidden>
       <form id="edit-form" novalidate>
-        <section data-guide-step="couple" data-guide-title="Couple & welcome">
+        <section class="quick-setup-editor-panel" data-guide-step="couple" data-guide-title="Couple & welcome">
         <p class="fine">Start with your names and site address. Your welcome message can wait.</p>
         <div data-edit-part="names">
         <label for="couple-names">Couple names <span style="color: #d9534f; font-weight: bold;" title="Required">*</span></label>
@@ -118,7 +118,7 @@
         </div>
 
         </section>
-        <section data-guide-step="date" data-guide-title="Wedding date & location">
+        <section class="quick-setup-editor-panel" data-guide-step="date" data-guide-title="Wedding date & location">
         <p class="fine" id="date-publish-hint">Still deciding? Save a draft and return later. Your date and a wedding-day event with its venue details are needed before publishing; a general location summary is optional.</p>
         <div data-edit-part="date">
         <label for="wedding-date">Date <span style="color: #d9534f; font-weight: bold;" title="Required">*</span></label>
@@ -176,7 +176,7 @@
         </fieldset>
 
         </section>
-        <section data-guide-step="money" data-guide-title="Choose your wedding currency">
+        <section class="quick-setup-editor-panel" data-guide-step="money" data-guide-title="Choose your wedding currency">
         <p class="fine">Choose from currencies with a guest-payment option enabled and configured for your account and market. Setup does not check provider uptime or payout readiness.</p>
         <div data-edit-part="currency">
         <label for="currency">Wedding currency <span style="color: #d9534f; font-weight: bold;" title="Required">*</span></label>

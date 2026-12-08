@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#203a31"><link rel="icon" type="image/png" sizes="120x120" href="/assets/brand/icon-120.png"><link rel="apple-touch-icon" sizes="120x120" href="/assets/brand/icon-120.png">
   <title>Join Our Wedding — Workspace</title>
-  <link rel="stylesheet" href="app-shell.css?v=20261208-3"><link rel="stylesheet" href="theme.css?v=clear-cards-20261208"><link rel="stylesheet" href="editorial.css?v=20261208-2"><link rel="stylesheet" href="quick-setup-gift.css?v=gift-setup-20261208-1"><script src="ornaments.js" defer></script>
+  <link rel="stylesheet" href="app-shell.css?v=20261208-3"><link rel="stylesheet" href="theme.css?v=clear-cards-20261208"><link rel="stylesheet" href="editorial.css?v=20261208-2"><link rel="stylesheet" href="quick-start-visual.css?v=quick-start-gift-20261208-2"><script src="ornaments.js" defer></script>
   <link rel="stylesheet" href="guided-setup.css">
   <style>
     .color-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin: 1.5rem 0; }
@@ -78,32 +78,37 @@
     <button id="client-referral-dismiss" type="button" hidden>Remove referral and continue</button>
     <div id="created" role="status" hidden></div>
 
-    <div id="create-section" class="card create-wedding-card gift-setup-card">
-      <div class="create-wedding-heading">
-        <p class="create-eyebrow">A little beginning</p>
+    <div id="create-section" class="card create-wedding-card quick-setup-window quick-setup-real">
+      <div class="quick-setup-browserbar" aria-hidden="true"><span class="quick-setup-browser-dot"></span><span class="quick-setup-browser-dot"></span><span class="quick-setup-browser-dot"></span><span class="quick-setup-browser-address">joinourwedding.site / start</span></div>
+      <div class="quick-setup-screen">
+      <div class="create-wedding-heading quick-setup-screen-head">
+        <p class="quick-setup-eyebrow">A little beginning</p>
         <h2>Let’s begin your wedding</h2>
-        <p>Enter your names, wedding date and Wedding Fund goal. We’ve already added a ready-made page with a story, events and fundraising features. You can change these details or add more later.</p>
+        <p class="quick-setup-screen-intro">Enter your names, wedding date and Wedding Fund goal. We’ve already added a ready-made page with a story, events and fundraising features. You can change these details or add more later.</p>
       </div>
       <form id="create-form" novalidate onsubmit="return false">
-        <div class="create-fields">
-          <label class="create-field create-field-wide" for="couple-names">Your names
-            <input id="couple-names" type="text" maxlength="120" placeholder="For example, Amina &amp; David" autocomplete="off" required aria-required="true">
-          </label>
-          <label class="create-field" for="create-wedding-date">Wedding date
-            <input id="create-wedding-date" type="date" required aria-required="true">
-          </label>
+        <div class="create-fields quick-setup-form-preview">
+          <div class="quick-setup-field">
+            <label class="quick-setup-field-label" for="couple-names"><span class="quick-setup-index">01</span><span>Your names</span></label>
+            <input class="quick-setup-field-value" id="couple-names" type="text" maxlength="120" placeholder="For example, Amina &amp; David" autocomplete="off" required aria-required="true">
+          </div>
+          <div class="quick-setup-field">
+            <label class="quick-setup-field-label" for="create-wedding-date"><span class="quick-setup-index">02</span><span>Wedding date</span></label>
+            <input class="quick-setup-field-value" id="create-wedding-date" type="date" required aria-required="true">
+          </div>
 
-          <fieldset class="create-fund-panel">
+          <fieldset class="create-fund-panel quick-setup-fund-preview">
             <legend>Your Wedding Fund</legend>
             <p class="fine">A starting goal is already included. Set the amount you want guests to see; you can change it later.</p>
-            <div class="create-fund-fields">
-              <div id="draft-currency-choice">
-                <label for="draft-currency">Currency</label>
-                <select id="draft-currency"><option value="">Choose a currency</option></select>
+            <div class="create-fund-fields quick-setup-fund-fields">
+              <div class="quick-setup-field" id="draft-currency-choice">
+                <label class="quick-setup-field-label" for="draft-currency"><span class="quick-setup-label-pill">Currency</span></label>
+                <select class="quick-setup-field-value quick-setup-select-value" id="draft-currency"><option value="">Choose a currency</option></select>
               </div>
-              <label class="create-field create-goal-field" for="fund-target"><span class="gift-field-title">Fund goal (<span id="fund-target-currency">USD</span>)</span>
-                <input id="fund-target" type="text" inputmode="decimal" autocomplete="off" value="1,500" required aria-required="true">
-              </label>
+              <div class="quick-setup-field create-goal-field">
+                <label class="quick-setup-field-label" for="fund-target"><span class="quick-setup-label-pill">Fund goal (<span id="fund-target-currency">USD</span>)</span></label>
+                <input class="quick-setup-field-value quick-setup-goal-value" id="fund-target" type="text" inputmode="decimal" autocomplete="off" value="1,500" required aria-required="true">
+              </div>
             </div>
             <p id="create-currency-note" class="fine">Changing the currency will not convert this amount. You can update it later.</p>
             <button type="button" class="link" id="draft-currency-retry" hidden>Try checking again</button>
@@ -131,9 +136,10 @@
           </select>
           <p><a href="/terms.html#client-referrals">Read the referral terms</a></p>
         </fieldset>
-        <button type="submit" id="create-submit" class="create-submit">Continue to your wedding page</button>
+        <button type="submit" id="create-submit" class="create-submit quick-setup-continue">Continue to your wedding page</button>
         <p class="create-later-note">You can update the names, date, fund goal, venues and the rest of your page in your editor.</p>
       </form>
+      </div>
     </div>
 
     <div id="weddings-container" hidden>

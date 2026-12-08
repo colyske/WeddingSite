@@ -189,8 +189,9 @@
 .quick-setup-screen{background:radial-gradient(ellipse at 100% 0,rgba(229,208,155,.2),transparent 19rem),linear-gradient(145deg,#fffdf9,#f8f3e8)}
 .quick-setup-form-preview{gap:1rem}
 .quick-setup-field-label{display:flex;align-items:center;gap:.55rem;margin:0 0 .35rem;color:#29483a;font:700 .83rem/1.35 Arial,sans-serif;letter-spacing:.015em}
-.quick-setup-field-label>span:first-child{display:inline-grid;flex:0 0 1.5rem;width:1.5rem;height:1.5rem;place-items:center;border:1px solid #c5a457;border-radius:50%;background:#fffaf0;color:#795c24;font:800 .62rem/1 Arial,sans-serif}
+.quick-setup-field-label>.quick-setup-index{display:inline-grid;flex:0 0 1.5rem;width:1.5rem;height:1.5rem;box-sizing:border-box;place-items:center;border:1px solid #c5a457;border-radius:50%;background:#fffaf0;color:#795c24;font:800 .62rem/1 Arial,sans-serif}
 .quick-setup-field-label>span:last-child{min-width:0}
+.quick-setup-label-pill{display:inline-flex;align-items:center;justify-content:center;width:max-content;max-width:100%;min-height:1.8rem;box-sizing:border-box;padding:.28rem .72rem;border:1px solid #c5a457;border-radius:999px;background:#fffaf0;color:#795c24;font:700 .78rem/1.25 Arial,sans-serif;white-space:normal;overflow-wrap:anywhere}
 .quick-setup-field-value{min-height:48px;border:1px solid #d8cba9;border-radius:9px;background:linear-gradient(100deg,#fffefa,#f7f3e9);box-shadow:inset 0 1px 2px rgba(60,45,20,.04)}
 .quick-setup-date-value{max-width:100%;justify-content:space-between}
 .quick-setup-fund-preview{padding:.9rem 1rem 1.05rem;border:1px solid #c5a457;border-top-width:2px;border-radius:12px;background:rgba(255,255,255,.74);box-shadow:0 6px 18px rgba(105,82,35,.07)}
@@ -204,3 +205,63 @@
 .quick-setup-callouts .quick-setup-eyebrow{color:#8a6a2b}
 .quick-setup-ready-note{border:1px solid #e2d3ac;border-left:4px solid #bd9b52;border-radius:0 9px 9px 0}
 @media(max-width:430px){.quick-setup-fund-fields{grid-template-columns:minmax(0,1fr)}.quick-setup-fund-preview{padding:.7rem}.quick-setup-screen-head{margin-bottom:1rem}}
+
+
+/* Live setup forms use the same framed wedding preview as the facilitator walkthrough. */
+.quick-setup-real.quick-setup-window { box-sizing: border-box; max-width: 1100px; padding: 0; }
+.quick-setup-real .quick-setup-screen { padding: clamp(1.15rem, 3.4vw, 2.5rem); }
+.quick-setup-real .quick-setup-screen-head h2,
+.quick-setup-real .quick-setup-screen-head h3 { margin: 0 0 .55rem; color: #203a31; font: 500 clamp(1.9rem, 4vw, 3rem)/1.08 Georgia, serif; text-align: center; }
+.quick-setup-real .quick-setup-form-preview { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(220px,.65fr); align-items: end; gap: 1rem 1.25rem; }
+.quick-setup-real .quick-setup-field { min-width: 0; }
+.quick-setup-real .quick-setup-field-label { display: flex; align-items: center; gap: .55rem; min-width: 0; margin: 0 0 .35rem; color: #304a3d; font: 700 .84rem/1.4 Arial,sans-serif; letter-spacing: .015em; }
+.quick-setup-real .quick-setup-index { flex: 0 0 1.5rem; }
+.quick-setup-real .quick-setup-label-pill { flex: 0 1 auto; }
+.quick-setup-real .quick-setup-field-value { display: flex; align-items: center; width: 100%; min-width: 0; min-height: 48px; box-sizing: border-box; padding: .65rem .85rem; border: 1px solid #d8cba9; border-radius: 9px; background: linear-gradient(100deg,#fffefa,#f7f3e9); box-shadow: inset 0 1px 2px rgba(60,45,20,.04); color: #2f4339; font: 600 .94rem/1.4 Arial,sans-serif; }
+.quick-setup-real input.quick-setup-field-value,
+.quick-setup-real select.quick-setup-field-value { appearance: auto; }
+.quick-setup-real .quick-setup-field-value:focus { outline: 3px solid rgba(190,155,82,.24); outline-offset: 1px; border-color: #a98237; }
+.quick-setup-real .quick-setup-select-value { font-weight: 500; }
+.quick-setup-real .quick-setup-goal-value { color: #203a31; font-weight: 800; }
+.quick-setup-real .quick-setup-fund-preview { grid-column: 1 / -1; margin: .4rem 0 0; padding: .9rem 1rem 1.05rem; border: 1px solid #c5a457; border-top-width: 2px; border-radius: 12px; background: rgba(255,255,255,.74); box-shadow: 0 6px 18px rgba(105,82,35,.07); }
+.quick-setup-real .quick-setup-fund-preview legend { padding: 0 .5rem; color: #244536; font: 500 1.42rem/1.2 Georgia,serif; }
+.quick-setup-real .quick-setup-fund-copy { margin: 0 0 .7rem; color: #626b64; font: 400 .84rem/1.55 Arial,sans-serif; }
+.quick-setup-real .quick-setup-fund-fields { display: grid; grid-template-columns: minmax(180px,.65fr) minmax(0,1.6fr); align-items: end; gap: 1rem; }
+.quick-setup-real .quick-setup-fund-fields .quick-setup-field-label { min-height: 1.8rem; }
+.quick-setup-real .quick-setup-continue { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 3.6rem; margin: .85rem 0 0; padding: .85rem 1rem; border: 1px solid #b38d42; border-radius: 10px; background: linear-gradient(105deg,#c7a050,#efdda8 52%,#bd984b); color: #203a31; font: 800 .88rem/1.35 Arial,sans-serif; letter-spacing: .045em; text-align: center; text-transform: uppercase; box-shadow: 0 9px 21px rgba(145,111,47,.22); }
+.quick-setup-real .quick-setup-continue:hover { filter: brightness(1.04); transform: translateY(-1px); }
+.quick-setup-real .quick-setup-continue:focus-visible { outline: 3px solid #203a31; outline-offset: 3px; }
+.quick-setup-real .quick-setup-screen-foot { margin: .75rem auto 0; color: #626b64; font: 400 .78rem/1.5 Arial,sans-serif; }
+#create-section.quick-setup-real { padding: 0 !important; overflow: hidden; }
+#create-section.quick-setup-real .quick-setup-screen-head > p:last-child { max-width: 690px; margin: 0 auto; }
+#create-section.quick-setup-real .create-wedding-heading h2 { margin: 0 0 .55rem; }
+#create-section.quick-setup-real .create-later-note { max-width: 760px; margin: .75rem auto 0; text-align: center; }
+.quick-setup-real .create-fields > .create-field-wide { grid-column: 1 / -1; }
+.quick-setup-real .create-fields > .quick-setup-field { grid-column: auto; }
+.quick-setup-real .create-fund-fields > #draft-currency-choice,
+.quick-setup-real .create-fund-fields > .quick-setup-field { display: grid; min-width: 0; gap: .35rem; align-content: end; }
+.quick-setup-real .create-fund-panel > p { color: #626b64; }
+@media (max-width: 760px) {
+  .quick-setup-real .quick-setup-form-preview { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+}
+@media (max-width: 560px) {
+  .quick-setup-real .quick-setup-screen { padding: 1rem .8rem; }
+  .quick-setup-real .quick-setup-form-preview,
+  .quick-setup-real .quick-setup-fund-fields { grid-template-columns: minmax(0,1fr); }
+  .quick-setup-real .quick-setup-fund-preview { grid-column: 1 / -1; padding: .7rem; }
+  .quick-setup-real .quick-setup-label-pill { font-size: .76rem; }
+}
+
+/* The editor uses the same ivory-and-gold field finish for its core wedding details. */
+.quick-setup-editor-panel { box-sizing:border-box; margin:1rem 0; padding:clamp(1rem,3vw,1.8rem); border:1px solid #d8c38a; border-top:4px solid #203a31; border-radius:12px; background:radial-gradient(ellipse at 100% 0,rgba(229,208,155,.18),transparent 20rem),linear-gradient(145deg,#fffdf9,#f8f3e8); box-shadow:0 12px 30px rgba(32,58,49,.08); }
+.quick-setup-editor-panel > .fine:first-child { margin-top:0; color:#59635c; }
+.quick-setup-editor-panel label { color:#304a3d; font-weight:700; }
+.quick-setup-editor-panel input:not([type="checkbox"]):not([type="file"]),
+.quick-setup-editor-panel select,
+.quick-setup-editor-panel textarea { box-sizing:border-box; max-width:100%; min-height:46px; border:1px solid #d8cba9; border-radius:9px; background:linear-gradient(100deg,#fffefa,#f7f3e9); color:#2f4339; box-shadow:inset 0 1px 2px rgba(60,45,20,.04); }
+.quick-setup-editor-panel input:focus,
+.quick-setup-editor-panel select:focus,
+.quick-setup-editor-panel textarea:focus { outline:3px solid rgba(190,155,82,.24); outline-offset:1px; border-color:#a98237; }
+.quick-setup-editor-panel button:not(.link):not(.ghost):not(.secondary) { border:1px solid #b38d42; border-radius:9px; background:linear-gradient(105deg,#c7a050,#efdda8 52%,#bd984b); color:#203a31; box-shadow:0 6px 15px rgba(145,111,47,.16); }
+.quick-setup-editor-panel button:not(.link):not(.ghost):not(.secondary):hover { filter:brightness(1.04); }
+@media(max-width:560px){.quick-setup-editor-panel{padding:1rem .8rem}}
