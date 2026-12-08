@@ -288,3 +288,12 @@
   .quick-setup-real .quick-setup-form-preview,
   .quick-setup-real .create-fields.quick-setup-form-preview { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* Match live landing and dashboard controls to the facilitator form. */
+.quick-setup-field-value,
+.quick-setup-real .quick-setup-field-value {
+  min-height: 4.1rem;
+  padding: .85rem 1.1rem;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+}
