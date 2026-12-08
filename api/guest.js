@@ -1,4 +1,5 @@
 import { methodOnly, sendJson, supabaseRequest } from "../server/supabase.js";
+import { handleBlogAction } from "../server/blog-api.js";
 import { requireAuth } from "../server/auth-middleware.js";
 import { isPastWedding } from "../server/wedding-time.js";
 import { createHmac } from "node:crypto";
@@ -97,6 +98,7 @@ async function resolveWeddingId(slug, rpc) {
 // anonymous clients have no direct table access and never receive platform fees or guest emails.
 export default async function handler(req, res) {
   const action = String(req.query?.action || "");
+  if (action.startsWith("journal-")) return handleBlogAction(req, res, action);
   const rpc = (name, body, options = {}) => supabaseRequest(`/rest/v1/rpc/${name}`, { ...options, method: "POST", body });
 
   try {

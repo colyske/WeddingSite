@@ -695,15 +695,22 @@
       // Details
       if (wedding.public_location?.trim() || wedding.palette?.length || wedding.attire_notes?.trim()) {
         $("details").hidden = false;
-        $("wedding-location").textContent = wedding.public_location || "Location TBA";
+        $("wedding-location").textContent = wedding.public_location || "";
+        $("wedding-location").hidden = !wedding.public_location?.trim();
         $("palette-preview").innerHTML = paletteFigs(wedding);
         $("attire-notes-display").textContent = wedding.attire_notes || "";
         $("attire-notes-display").hidden = !wedding.attire_notes?.trim();
       }
 
       // Venues: date, time (wedding time zone), address/notes and map link
-      const mainVenues = (wedding.venues || []).filter(v => v.kind !== "pre");
-      const preVenues = (wedding.venues || []).filter(v => v.kind === "pre");
+      const venueReadyForGuests = venue => Boolean(
+        venue?.name?.trim() && venue?.event_date && venue?.event_time &&
+        (venue?.address?.trim() || venue?.map_link?.trim())
+      );
+      const guestVenues = (wedding.venues || []).filter(venue =>
+        !wedding.interactive_creation || venueReadyForGuests(venue));
+      const mainVenues = guestVenues.filter(v => v.kind !== "pre");
+      const preVenues = guestVenues.filter(v => v.kind === "pre");
       if (preVenues.length) {
         $("prewedding").hidden = false;
         renderPaginated("prewedding-display", preVenues, v => venueRow(v, wedding), 4, "Pre-wedding activities");

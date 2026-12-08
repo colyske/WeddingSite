@@ -375,7 +375,7 @@
           <div id="share-panel" class="card" hidden></div>
           <div id="setup-progress" class="card" aria-live="polite" aria-atomic="false"></div>
           <p class="fine">Your guest RSVPs, song requests, campaign ledger, guestbook and payout tools stay in <a href="#wedding-workspace">your wedding workspace</a>.</p>
-          <p class="fine" id="publish-guidance">When every detail needed before publishing is saved, a gold <strong>Publish wedding site</strong> button appears under the guide controls. Publishing still shows any publication fee and checks your details again before your site goes live.</p>
+          <p class="fine" id="publish-guidance">Your Wedding Fund already has a positive starting goal and stays available to guests. Publish when the required details are ready; you can change the goal and other details later. Incomplete venue details remain hidden from guests until you finish them.</p>
         </section>
           <button type="button" id="publish-btn" class="guide-publish-btn" hidden>Publish wedding site</button>
       </form>
@@ -1464,11 +1464,13 @@
       const readiness = capabilitiesReady && window.WSSetupProgress ? window.WSSetupProgress.calculate(w) : null;
       const blocked = !!w.published_at || !!w.archived_at || !!w.lifecycle_admin_restricted ||
         ["open", "submitted", "returned"].includes(w.moderation?.status);
-      const show = !!slot && !weddingGuide.isSaving() && !weddingGuide.dirty() && !blocked && !!readiness?.requiredReady;
+      const show = !!slot && !weddingGuide.isSaving() && !weddingGuide.dirty() && !blocked;
       button.hidden = !show;
       if (slot) slot.hidden = !show;
       const note = slot?.querySelector("[data-guide-publish-note]");
-      if (note && show) note.textContent = "Everything required is saved. Optional details can wait; publish now to make your guest link live.";
+      if (note && show) note.textContent = readiness?.requiredReady
+        ? "Your Wedding Fund has a starting goal and is ready to publish. You can change the amount and other details later."
+        : "Your Wedding Fund stays available with its starting goal. Follow the checklist below to finish anything required; you can edit other details later.";
     }
 
     async function loadPayoutMethods(savedMethod = "", initial = false) {
