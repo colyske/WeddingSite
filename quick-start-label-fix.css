@@ -1,0 +1,22 @@
+/* Explicitly reserve circles for numbered steps; keep field labels readable. */
+.quick-setup-real .quick-setup-field-label > span:not(.quick-setup-index):not(.quick-setup-label-pill) {
+  display: inline !important; width: auto !important; height: auto !important;
+  min-width: 0 !important; min-height: 0 !important; padding: 0 !important;
+  border: 0 !important; border-radius: 0 !important; background: transparent !important;
+  color: inherit !important; font: inherit !important; white-space: normal;
+}
+.quick-setup-real .quick-setup-field-label > .quick-setup-label-pill {
+  display: inline-flex !important; align-items: center; width: max-content !important;
+  height: auto !important; min-width: 0 !important; min-height: 1.8rem !important;
+  padding: .28rem .72rem !important; border: 1px solid #c5a457 !important;
+  border-radius: 999px !important; background: #fffaf0 !important; color: #795c24 !important;
+  font: 700 .84rem/1.25 Arial,sans-serif !important; white-space: nowrap;
+}
+.quick-setup-real .quick-setup-form-preview > .quick-setup-field,
+.quick-setup-real .create-fields.quick-setup-form-preview > .quick-setup-field {
+  display: grid; grid-template-columns: minmax(0,1fr); align-items: start; width: 100%;
+}
+.quick-setup-real .quick-setup-form-preview > .quick-setup-field > .quick-setup-field-value,
+.quick-setup-real .create-fields.quick-setup-form-preview > .quick-setup-field > .quick-setup-field-value {
+  display: block; width: 100%;
+}
