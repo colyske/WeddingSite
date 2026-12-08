@@ -72,14 +72,22 @@ export function currentShowcase(now = new Date()) {
 }
 
 export const showcaseBids = [
-  { song_title: "Together in the sunshine", artist_name: "Sunlit Notes", bid_amount_minor: 4200000, bid_count: 32 },
-  { song_title: "Garden of joy", artist_name: "The Petal Ensemble", bid_amount_minor: 3100000, bid_count: 24 },
-  { song_title: "One more dance", artist_name: "The Courtyard Quartet", bid_amount_minor: 2600000, bid_count: 19 },
-  { song_title: "Dancing under the stars", artist_name: "Coastline Collective", bid_amount_minor: 2200000, bid_count: 16 },
-  { song_title: "Home is wherever you are", artist_name: "The Sunday Sessions", bid_amount_minor: 1800000, bid_count: 13 },
-  { song_title: "A thousand little adventures", artist_name: "Maji & Moon", bid_amount_minor: 1600000, bid_count: 11 },
-  { song_title: "Our favourite day", artist_name: "The Garden Party", bid_amount_minor: 1400000, bid_count: 9 },
-  { song_title: "Forever starts tonight", artist_name: "Golden Hour Band", bid_amount_minor: 1100000, bid_count: 7 }
+  { song_title: "Chaguo La Moyo", artist_name: "Otile Brown ft. Sanaipei Tande", bid_amount_minor: 4200000, bid_count: 32 },
+  { song_title: "Sura Yako", artist_name: "Sauti Sol", bid_amount_minor: 3100000, bid_count: 24 },
+  { song_title: "Milele", artist_name: "Elani", bid_amount_minor: 2600000, bid_count: 19 },
+  { song_title: "I Do", artist_name: "Willy Paul ft. Alaine", bid_amount_minor: 2200000, bid_count: 16 },
+  { song_title: "Malaika", artist_name: "Nyashinski", bid_amount_minor: 1800000, bid_count: 13 },
+  { song_title: "Short N Sweet", artist_name: "Sauti Sol", bid_amount_minor: 1600000, bid_count: 11 },
+  { song_title: "Kuliko Jana", artist_name: "Sauti Sol", bid_amount_minor: 1400000, bid_count: 9 },
+  { song_title: "Aheri", artist_name: "Nina Ogot", bid_amount_minor: 1100000, bid_count: 7 },
+  { song_title: "Bebi Bebi", artist_name: "Atemi Oyungu", bid_amount_minor: 1000000, bid_count: 6 },
+  { song_title: "Someday", artist_name: "Atemi Oyungu ft. Chris Adwar", bid_amount_minor: 900000, bid_count: 5 },
+  { song_title: "Kidededede", artist_name: "Malindi Choir", bid_amount_minor: 850000, bid_count: 5 },
+  { song_title: "Waambie", artist_name: "Alice Kimanzi", bid_amount_minor: 750000, bid_count: 4 },
+  { song_title: "Zawadi Nono", artist_name: "Benachi", bid_amount_minor: 650000, bid_count: 4 },
+  { song_title: "Umetenda Mema", artist_name: "Kambua", bid_amount_minor: 600000, bid_count: 3 },
+  { song_title: "Follow You", artist_name: "Gloria Muliro", bid_amount_minor: 500000, bid_count: 3 },
+  { song_title: "Mbwe Mbwe", artist_name: "Bien", bid_amount_minor: 450000, bid_count: 2 }
 ];
 export const showcaseLedger = [
   { contribution_type: "Song bid", paid_amount_minor: 4200000, currency: "KES", guest_display_name: "The wedding party", created_at: "2026-11-05T16:00:00Z" },
