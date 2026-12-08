@@ -229,13 +229,13 @@
 
     <!-- Story section -->
     <section id="story" class="card" hidden>
-      <h2>Our Story</h2>
+      <h2>Our <em>story.</em></h2>
       <div class="story-section" id="welcome-story"></div>
     </section>
 
     <!-- Wedding details -->
     <section id="details" class="card" hidden>
-      <h2>Wedding Theme &mdash; Dress like the joy of the day</h2>
+      <h2>Dress like the <em>joy of the day.</em></h2>
       <p id="wedding-location" class="fine"></p>
       <p class="fine palette-label">Wedding theme &middot; colour palette &amp; lookbook</p>
       <div class="swatches" id="palette-preview"></div>
@@ -244,7 +244,7 @@
 
     <!-- Venues section -->
     <section id="venues" class="card" hidden>
-      <h2>Programme &amp; venues</h2>
+      <h2>A day made <em>of moments.</em></h2>
       <p class="fine" id="venues-zone"></p>
       <div id="venues-display" style="display: flex; flex-direction: column; gap: 1.5rem;"></div>
       <div id="venues-display-pagination"></div>
@@ -252,8 +252,8 @@
 
     <!-- Pre-wedding events -->
     <section id="prewedding" class="card" hidden>
-      <h2>04 Before the wedding: The road to the day</h2>
-      <p class="fine">Fundraisers, rehearsals and gatherings leading up to the day.</p>
+      <h2>Pre-wedding activities</h2>
+      <p class="fine">From family gatherings to the final preparations, each moment brings us closer to the day.</p>
       <div id="prewedding-display" style="display: flex; flex-direction: column; gap: 1.5rem;"></div>
       <div id="prewedding-display-pagination"></div>
     </section>
@@ -261,23 +261,23 @@
     <!-- Fundraising campaigns -->
     <section id="campaigns" class="card" hidden>
       <h2>Wedding fund</h2>
-      <p class="fine">Your presence is the greatest gift. If you would like to help with our next chapter, choose a fundraiser below. No gift is ever expected.</p>
+      <p class="fine">Your presence means the world to us. If you wish, choose a wedding fund to support a part of our celebration. Every gift is received with gratitude; none is expected.</p>
       <div id="campaigns-display"></div>
       <div id="campaigns-display-pagination"></div>
     </section>
 
     <!-- Registry & Crowdfunding -->
     <section id="registry" class="card" hidden>
-      <h2>Registry & Crowdfunding</h2>
-      <p class="fine">Help us build our future together. Every contribution makes a difference!</p>
+      <h2>Gifts <em>with meaning.</em></h2>
+      <p class="fine">If you would like to give, choose a gift that feels meaningful to you. Each one will help us build a home and a future together; no gift is expected.</p>
       <div id="registry-list" style="display: flex; flex-direction: column; gap: 2rem;"></div>
       <div id="registry-list-pagination"></div>
-      <p id="no-registry" class="fine">No registry items yet.</p>
+      <p id="no-registry" class="fine">Our registry is still taking shape. You can also visit the wedding fund if you would like to give.</p>
     </section>
 
     <!-- RSVP form -->
     <section id="rsvp" class="card" hidden>
-      <h2>Will You Join Us?</h2>
+      <h2>Will you <em>attend?</em></h2>
       <p id="guest-instructions" class="fine" hidden></p>
       <form id="rsvp-form">
         <label for="guest-name">Your name *</label>
@@ -339,12 +339,12 @@
 
     <!-- DJ song bids -->
     <section id="bids" class="card" hidden>
-      <h2>DJ Song Requests</h2>
-      <p class="fine">Request a new song or bid on one already on the list. Paid bids for the same song and artist combine into one total and support the couple&rsquo;s wedding fund, not the DJ. A song appears on the leaderboard only after the payment service confirms the payment.</p>
+      <h2>Help choose <em>the playlist.</em></h2>
+      <p class="fine">Choose a song for the celebration or add a new one to the list. Verified bids support the couple&rsquo;s wedding fund, and bids for the same song and artist are brought together. Songs appear after payment is confirmed.</p>
 
       <!-- DJ leaderboard -->
       <div style="margin-top: 1rem;">
-        <h3>Top Song Requests</h3>
+        <h3>The playlist so far</h3>
         <div style="overflow-x:auto;" role="region" aria-label="Paid song leaderboard" tabindex="0">
         <table id="leaderboard-table" style="width: 100%; border-collapse: collapse;">
           <thead>
@@ -384,8 +384,8 @@
 
     <!-- Contribution ledger -->
     <section id="ledger" class="card" hidden>
-      <h2>Guest Contributions</h2>
-      <p class="fine">Thank you to all who are supporting our special day!</p>
+      <h2>Our generous <em>guests.</em></h2>
+      <p class="fine">With grateful hearts, we thank everyone whose contributions are helping bring this celebration to life.</p>
       <table id="ledger-table" style="width: 100%; border-collapse: collapse;">
         <thead>
           <tr style="border-bottom: 2px solid var(--sage);">
@@ -398,35 +398,35 @@
         <tbody id="ledger-body"></tbody>
       </table>
       <div id="ledger-body-pagination"></div>
-      <p id="no-ledger" class="fine">No contributions yet.</p>
+      <p id="no-ledger" class="fine">The first contributions will appear here with our thanks.</p>
     </section>
 
     <!-- Sponsorship tiers -->
     <section id="sponsor-tiers" class="card" hidden>
-      <h2>Sponsorship Levels</h2>
-      <p class="fine">Packages include the benefits listed. Sponsors are ordered by verified paid amount, so larger contributions appear higher; package level does not set list order.</p>
+      <h2>Stand with <em>us.</em></h2>
+      <p class="fine">Each package includes the benefits shown. We thank every sponsor; listings follow verified contributions, while each package describes the benefits offered.</p>
       <div id="tiers-display" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;"></div>
       <div id="tiers-display-pagination"></div>
     </section>
 
     <!-- VIP seating -->
     <section id="vip-section" class="card" hidden>
-      <h2>VIP Seating</h2>
-      <p class="fine">Reserve premium seating and elevate your wedding experience.</p>
+      <h2>Sit a little <em>closer.</em></h2>
+      <p class="fine">Choose an intimate seat with a lovely view and a little extra comfort for the celebration.</p>
       <div id="vip-display" style="padding: 1.5rem; background: #f8f9f7; border: 2px solid var(--gold); border-radius: 8px;"></div>
     </section>
 
     <!-- Corporate sponsors -->
     <section id="sponsors" class="card">
-      <h2>Our Sponsors</h2>
-      <p class="fine">Thoughtful brands, beautiful celebrations. Thank you to our paid sponsors.</p>
+      <h2>Our <em>sponsors.</em></h2>
+      <p class="fine">With gratitude to the partners whose generosity, craft and care are helping shape this celebration.</p>
       <div id="sponsor-auction" class="card" hidden></div>
       <div id="sponsors-display" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;"></div>
       <div id="sponsors-display-pagination"></div>
       <div id="sponsors-placeholder" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
         <article style="border: 2px dashed var(--gold); border-radius: 8px; padding: 1.5rem; background: #fafbf9; text-align: center;">
-          <h3>Your advert could be here</h3>
-          <p>Support this couple&rsquo;s celebration.</p>
+          <h3>Your brand could be part of their celebration</h3>
+          <p>Help make their celebration even more memorable.</p>
           <button type="button" class="buy-btn" id="sponsor-cta">Become a sponsor</button>
         </article>
       </div>
@@ -434,7 +434,7 @@
 
     <!-- Seating lookup -->
     <section id="seating" class="card" hidden>
-      <h2>Find your seat</h2>
+      <h2>Find <em>your seat.</em></h2>
       <p class="fine">Enter the phone number the couple invited you with to see your table. Only your own table is shown.</p>
       <form id="seat-form">
         <label for="seat-phone">Phone number</label>
@@ -446,10 +446,10 @@
 
     <!-- Digital e-card pass -->
     <section id="ecard" class="card" hidden data-corners>
-      <h2>Your Digital E-Card Pass</h2>
-      <p class="fine">Screenshot this pass or show it at the entrance to check in.</p>
+      <h2>A little card <em>with a big welcome.</em></h2>
+      <p class="fine">Save this card or show it at the entrance to check in. We can&rsquo;t wait to welcome you.</p>
       <div id="ecard-display" style="text-align: center; padding: 2rem 1rem; background: linear-gradient(135deg, #f8f9f7 0%, #f3faf3 100%); border-radius: 8px; border: 2px solid var(--sage);">
-        <p style="margin: 0 0 1rem; color: var(--green); font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em;">Digital E-Card Pass</p>
+        <p style="margin: 0 0 1rem; color: var(--green); font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em;">Your invitation</p>
         <p style="margin: 0 0 1.5rem; font-size: 1.2rem; font-weight: 600; color: var(--green);" id="ecard-guest-name"></p>
         <div id="qrcode" style="display: inline-block; padding: 1rem; background: #fff; border-radius: 8px;"></div>
         <p style="margin: 1rem 0 0; font-size: 0.85rem; color: #7a8580;">Scan to verify attendance</p>
@@ -740,7 +740,7 @@
       // RSVP & Bids
       if (wedding.interactive_creation && !(wedding.registry || []).length) {
         $("registry").hidden = false;
-        $("no-registry").textContent = "No priced registry gifts are currently offered. You can support the celebration fund instead.";
+        $("no-registry").textContent = "No priced registry gifts are currently offered. The wedding fund is another way to support the celebration, if you wish.";
       }
       if ($("currency-display")) $("currency-display").textContent = wedding.currency || "USD";
       if (wedding.is_past) {
