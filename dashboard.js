@@ -164,7 +164,7 @@
     const setup = showcase
       ? WSStarterSetup.showcase(selectedStarter.setup, draftCurrency())
       : selectedStarter.inspirationId
-      ? WSStarterSetup.fictional(selectedStarter.inspirationId, "USD")
+      ? WSStarterSetup.fictional(selectedStarter.inspirationId, draftCurrency())
       : WSStarterSetup.clone(selectedStarter.setup);
     const goal = $("fund-target").value.trim();
     if (goal) {
@@ -334,7 +334,7 @@
   function renderSubmit() {
     $("create-submit").disabled = state.submitting || !!state.created || starterLoading;
     $("create-submit").textContent = state.created
-      ? "Page created" : state.submitting ? "Creating your page…" : "Continue to my wedding page";
+      ? "Page created" : state.submitting ? "Creating your page…" : "Continue to your wedding page";
   }
 
   function renderCreated() {
@@ -350,7 +350,7 @@
     const list = state.weddings;
     $("empty").hidden = list !== null && list.length > 0;
     $("empty").textContent = state.weddingsError ||
-      (list === null ? "Loading your weddings…" : "Your first wedding page will appear here.");
+      (list === null ? "Loading your weddings…" : "Your wedding pages will appear here.");
     $("weddings-container").hidden = !list || list.length === 0;
     if (!list) return;
     $("weddings-grid").innerHTML = list.map(wedding => `
