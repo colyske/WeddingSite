@@ -14,6 +14,7 @@
         <button type="button" data-edit-basics aria-label="Edit couple names">Names</button>
         <button type="button" data-edit-currency>Currency</button>
         <button type="button" data-finish aria-label="Finish setup, private identity details and publication review">Finish setup</button>
+        <button type="button" data-publish-wedding aria-label="Publish your wedding">Publish</button>
         </div><iframe title="Your private wedding preview" referrerpolicy="no-referrer"></iframe>`;
       const dialog = document.createElement("dialog");
       surface.id = "interactive-surface";
@@ -369,6 +370,21 @@
       });
       surface.querySelector("[data-edit-basics]").addEventListener("click", () => open("couple"));
       surface.querySelector("[data-edit-currency]").addEventListener("click", () => open("money"));
+      const publishAction = surface.querySelector("[data-publish-wedding]");
+      function syncPublishAction() {
+        const current = window.__wedding || wedding || {};
+        publishAction.hidden = !!current.published_at || !!current.archived_at ||
+          !!current.lifecycle_admin_restricted || ["open", "submitted", "returned"].includes(current.moderation?.status);
+      }
+      syncPublishAction();
+      publishAction.addEventListener("click", () => {
+        if (publishAction.hidden) return;
+        document.body.dataset.finishing = "true";
+        const workspace = $("wedding-workspace");
+        if (workspace) workspace.open = true;
+        open("review");
+        requestAnimationFrame(() => $("publish-btn")?.click());
+      });
       surface.querySelector("[data-finish]").addEventListener("click", () => {
         document.body.dataset.finishing = "true";
         const workspace = $("wedding-workspace");
@@ -377,6 +393,7 @@
       });
       document.addEventListener("ws:wedding-saved", () => {
         status.textContent = "Saved. Your private preview reflects your saved wedding.";
+        syncPublishAction();
         refresh();
         if (!hasUnsavedChanges()) dismissDialog();
       });

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#203a31"><link rel="icon" type="image/png" sizes="120x120" href="/assets/brand/icon-120.png"><link rel="apple-touch-icon" sizes="120x120" href="/assets/brand/icon-120.png">
   <title>Join Our Wedding — Wedding Editor</title>
   <link rel="stylesheet" href="sponsor-cards.css">
-  <link rel="stylesheet" href="app-shell.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="editorial.css"><link rel="stylesheet" href="guided-setup.css"><link rel="stylesheet" href="interactive-wedding.css"><script src="ornaments.js" defer></script>
+  <link rel="stylesheet" href="app-shell.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="editorial.css"><link rel="stylesheet" href="guided-setup.css"><link rel="stylesheet" href="interactive-wedding.css?v=publish-20261208"><script src="ornaments.js" defer></script>
   <style>
     .venue-item { padding: 1rem; border: 2px solid #ddd; border-radius: 8px; background: #fafbf9; margin-bottom: 1rem; }
     .venue-item input[type="text"], .venue-item input[type="url"], .venue-item textarea {
@@ -601,7 +601,7 @@
   <script src="setup-progress.js"></script>
   <script src="guided-setup.js"></script>
   <script src="wedding-content.js"></script>
-  <script src="interactive-wedding.js"></script>
+  <script src="interactive-wedding.js?v=publish-20261208"></script>
   <script>
 (async () => {
     const $ = id => document.getElementById(id);
@@ -869,21 +869,44 @@
           <select class="venue-kind" aria-label="Event type"><option value="main"${kind === "pre" ? "" : " selected"}>Wedding day event</option><option value="pre"${kind === "pre" ? " selected" : ""}>Before the wedding (fundraiser, rehearsal, party)</option></select>
           <input type="text" class="venue-addr" value="${esc(address || "")}" placeholder="Street address (shown with Get directions)" maxlength="200" required>`;
     let venueCount = 0;
+    function primaryVenueControl(checked = false) {
+      return `<label class="venue-main-label">
+        <input type="checkbox" class="venue-main-cb" title="Use this as the main wedding-day venue" ${checked ? "checked" : ""}>
+        <span><strong>Use this as the main wedding-day venue</strong><small>Only one wedding-day event can be primary.</small></span>
+      </label>`;
+    }
+    function syncPrimaryVenueControl(item, checked = false) {
+      const isPreWedding = item.querySelector(".venue-kind")?.value === "pre";
+      let label = item.querySelector(".venue-main-label");
+      if (isPreWedding) { label?.remove(); return; }
+      if (!label) {
+        item.querySelector(".venue-name")?.insertAdjacentHTML("beforebegin", primaryVenueControl(checked));
+        label = item.querySelector(".venue-main-label");
+      }
+      const checkbox = label?.querySelector(".venue-main-cb");
+      if (checkbox && checkbox.dataset.bound !== "true") {
+        checkbox.dataset.bound = "true";
+        checkbox.addEventListener("change", event => {
+          if (!event.target.checked) return;
+          $("venues-list").querySelectorAll(".venue-main-cb").forEach(other => {
+            if (other !== event.target) other.checked = false;
+          });
+        });
+      }
+    }
     function eventGroup(kind) {
       return $(kind === "pre" ? "pre-events-list" : "wedding-day-events-list");
     }
     function moveVenueToGroup(item) {
       const kind = item.querySelector(".venue-kind").value;
+      syncPrimaryVenueControl(item);
       eventGroup(kind).appendChild(item);
     }
     function addVenueEditor(kind = "main") {
       const id = `venue-${venueCount++}`;
       const html = `
         <div class="venue-item" data-venue-id="${id}">
-          <label class="venue-main-label">
-            <input type="checkbox" class="venue-main-cb" title="Use this event as the main wedding venue">
-            <span><strong>Use this event as the main wedding venue</strong><small>Only one event can be primary. Choosing this clears the other selections.</small></span>
-          </label>
+          ${kind === "pre" ? "" : primaryVenueControl()}
           <input type="text" class="venue-name" placeholder="Venue / event name (e.g. Cathedral, Reception)" maxlength="80" required>
           <input type="text" class="venue-time" placeholder="Time (e.g. 10:00 AM)" required>
           ${window.venueExtra(kind, "", $("wedding-date").value)}
@@ -899,12 +922,7 @@
         item.remove();
       });
       item.querySelector(".venue-kind").addEventListener("change", () => moveVenueToGroup(item));
-      
-      // Only one main venue at a time
-      item.querySelector(".venue-main-cb").addEventListener("change", e => {
-        $("venues-list").querySelectorAll(".venue-main-cb").forEach(cb => cb.checked = false);
-        e.target.checked = true;
-      });
+      syncPrimaryVenueControl(item);
     }
 
     $("add-venue-btn").addEventListener("click", e => {
@@ -1648,10 +1666,7 @@
             const id = `venue-${idx}`;
             const html = `
               <div class="venue-item" data-venue-id="${id}">
-                <label class="venue-main-label">
-                  <input type="checkbox" class="venue-main-cb" title="Use this event as the main wedding venue" ${venue.is_main ? "checked" : ""}>
-                  <span><strong>Use this event as the main wedding venue</strong><small>Only one event can be primary. Choosing this clears the other selections.</small></span>
-                </label>
+                ${venue.kind === "pre" ? "" : primaryVenueControl(venue.is_main)}
                 <input type="text" class="venue-name" value="${esc(venue.name || "")}" placeholder="Venue / event name" maxlength="80" required>
                 <input type="text" class="venue-time" value="${esc(venue.event_time || "")}" placeholder="Time" required>
                 ${window.venueExtra(venue.kind, venue.address, venue.event_date || w.wedding_date)}
@@ -1669,11 +1684,7 @@
               item.remove();
             });
             item.querySelector(".venue-kind").addEventListener("change", () => moveVenueToGroup(item));
-            
-            item.querySelector(".venue-main-cb").addEventListener("change", e => {
-              $("venues-list").querySelectorAll(".venue-main-cb").forEach(cb => cb.checked = false);
-              e.target.checked = true;
-            });
+            syncPrimaryVenueControl(item, venue.kind !== "pre" && venue.is_main);
           });
           venueCount = w.venues.length;
         }
@@ -1942,7 +1953,7 @@
               description: item.querySelector(".venue-notes").value || null,
               kind: item.querySelector(".venue-kind").value || "main",
               address: item.querySelector(".venue-addr").value.trim() || null,
-              isMain: item.querySelector(".venue-main-cb").checked || false
+              isMain: item.querySelector(".venue-main-cb")?.checked || false
             });
           }
         });
