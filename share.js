@@ -47,16 +47,21 @@
   function panelHTML(url, opts) {
     opts = opts || {};
     var title = opts.title || "Our wedding";
-    var note = opts.published === false ? '<p class="fine ws-share-note">Not published yet: guests will see this page only after you publish.</p>' : "";
+    var published = opts.published !== false;
+    var note = published ? "" : '<p class="fine ws-share-note">This link is not live yet. Publish your page before inviting guests.</p>';
+    var actions = published
+      ? '<div class="ws-share-actions">' +
+        '<a class="btn secondary" data-ws-open href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Open</a>' +
+        '<button type="button" class="secondary" data-ws-share="' + esc(url) + '" data-title="' + esc(title) + '">Share</button>' +
+        '<a class="btn secondary" data-ws-whatsapp href="' + esc(whatsappLink(url, title)) + '" target="_blank" rel="noopener noreferrer">WhatsApp</a>' +
+        '</div>'
+      : "";
     return '<div class="ws-share" data-ws-share-panel>' +
       '<p class="ws-share-label">Your guest site link</p>' +
-      '<input class="ws-share-url" type="text" readonly value="' + esc(url) + '" aria-label="Guest site link" onclick="this.select()">' + note +
-      '<div class="ws-share-actions">' +
-      '<button type="button" data-ws-copy="' + esc(url) + '">Copy link</button>' +
-      '<a class="btn secondary" data-ws-open href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Open</a>' +
-      '<button type="button" class="secondary" data-ws-share="' + esc(url) + '" data-title="' + esc(title) + '">Share</button>' +
-      '<a class="btn secondary" data-ws-whatsapp href="' + esc(whatsappLink(url, title)) + '" target="_blank" rel="noopener noreferrer">WhatsApp</a>' +
-      '</div></div>';
+      '<div class="ws-share-link-row">' +
+      '<input class="ws-share-url" type="text" readonly value="' + esc(url) + '" aria-label="Guest site link" onclick="this.select()">' +
+      '<button type="button" class="ws-share-copy" data-ws-copy="' + esc(url) + '">Copy link</button>' +
+      '</div>' + note + actions + '</div>';
   }
   document.addEventListener("click", function (e) {
     var c = e.target.closest && e.target.closest("[data-ws-copy]");
