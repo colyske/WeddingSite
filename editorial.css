@@ -268,7 +268,9 @@ body.guest-page .story-section { padding: 1rem 1.2rem; margin: .75rem 0; }
 .wedding-card-header, .wedding-card-header p { color: #263d30 !important; opacity: 1 !important; }
 .wedding-card-body p, .wedding-badge:not(.past) { color: #555b53 !important; }
 button.link { min-height: 44px; padding: .5rem .7rem; box-shadow: none; }
-.grid, #weddings-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+#weddings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 720px) { #weddings-grid { grid-template-columns: minmax(0, 1fr); } }
 .sched-row { padding: 1rem 0; gap: .7rem 1.25rem; }
 .sched-body p { margin-bottom: .4rem; }
 .sched-date { font-size: .8rem; color: #e0e4db; }
