@@ -8,12 +8,16 @@
   const submit = form.querySelector("[type=submit]");
   const currency = document.getElementById("quickstart-currency");
   const goal = document.getElementById("quickstart-goal");
+  const goalCurrency = document.getElementById("quickstart-goal-currency");
   if (window.WSCurrencies?.accountingCodes?.length) {
     const labels = new Intl.DisplayNames(undefined, { type: "currency" });
     currency.replaceChildren(...window.WSCurrencies.accountingCodes.map(code =>
       new Option(`${code} – ${labels.of(code) || code}`, code)));
     currency.value = "KES";
   }
+  const syncGoalCurrency = () => { if (goalCurrency) goalCurrency.textContent = currency.value || "KES"; };
+  currency.addEventListener("change", syncGoalCurrency);
+  syncGoalCurrency();
   goal.addEventListener("focus", () => { goal.value = goal.value.replace(/,/g, ""); });
   goal.addEventListener("blur", () => {
     const clean = goal.value.replace(/,/g, "").trim();

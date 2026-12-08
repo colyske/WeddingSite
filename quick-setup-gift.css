@@ -1,0 +1,150 @@
+/* Shared gift-like treatment for the couple's quick wedding setup. */
+.gift-setup-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #d8c38a !important;
+  border-top: 5px solid #bc984c !important;
+  border-radius: 1.35rem !important;
+  background:
+    radial-gradient(circle at 94% 8%, rgba(220, 198, 139, .2) 0 3.2rem, transparent 3.25rem),
+    radial-gradient(circle at 8% 94%, rgba(218, 174, 170, .12) 0 2.8rem, transparent 2.85rem),
+    linear-gradient(145deg, #fffefa 0%, #faf5e9 58%, #f5efdf 100%) !important;
+  box-shadow: 0 22px 55px rgba(58, 47, 25, .12), 0 5px 15px rgba(32, 58, 49, .06) !important;
+}
+.gift-setup-card::after {
+  position: absolute;
+  z-index: 0;
+  inset: 9px;
+  border: 1px solid rgba(191, 158, 83, .24);
+  border-radius: 1rem;
+  content: "";
+  pointer-events: none;
+}
+.gift-setup-card > * { position: relative; z-index: 1; }
+.gift-setup-card h2,
+.gift-setup-card h3 { color: #214737; font-family: Georgia, "Times New Roman", serif; }
+.gift-setup-card > h2,
+.gift-setup-card > h3 { font-size: clamp(1.9rem, 3.8vw, 2.7rem); font-weight: 500; }
+.gift-setup-card > p:not(.fine):not(.lp-quickstart-intro):not(.lp-quickstart-note):not(.lp-quickstart-error) {
+  color: #526057;
+  line-height: 1.7;
+}
+.gift-setup-card label {
+  min-width: 0;
+  color: #29483b;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.gift-setup-card input:not([type="checkbox"]),
+.gift-setup-card select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 3.35rem;
+  padding: .78rem .95rem;
+  border: 1px solid #d8d2c2;
+  border-radius: .7rem;
+  background: rgba(255, 255, 255, .88);
+  color: #263f34;
+  box-shadow: inset 0 1px 2px rgba(35, 51, 41, .035);
+  font: inherit;
+}
+.gift-setup-card input:not([type="checkbox"]):focus,
+.gift-setup-card select:focus {
+  border-color: #a8863d;
+  outline: 3px solid rgba(190, 155, 82, .24);
+  outline-offset: 1px;
+}
+.gift-field-title {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 1.9rem;
+  box-sizing: border-box;
+  padding: .28rem .72rem;
+  border: 1px solid rgba(166, 130, 53, .3);
+  border-radius: 999px;
+  background: #f6edcf;
+  color: #624d20;
+  font-size: .88rem;
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.gift-start-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(15rem, .9fr);
+  gap: 1.15rem 1.35rem;
+  margin: 1.2rem 0;
+}
+.gift-start-fields > label { display: grid; gap: .45rem; }
+#create-section { padding: clamp(1.35rem, 3.8vw, 2.6rem) !important; }
+#create-section > p:not(.fine) { max-width: 56rem; }
+#create-section #create-form { margin-top: 1.2rem; }
+#create-section #create-submit {
+  min-height: 3.35rem;
+  padding: .8rem 1.2rem;
+  border: 1px solid #8c6c26;
+  border-radius: .75rem;
+  background: linear-gradient(115deg, #d5b668, #f0dfaa 48%, #c5a04a);
+  color: #263b31;
+  font-weight: 800;
+  letter-spacing: .035em;
+  box-shadow: 0 7px 18px rgba(142, 108, 39, .2);
+}
+#create-section #create-submit:hover { filter: brightness(1.035); transform: translateY(-1px); }
+.lp-quickstart { max-width: 1040px; padding: clamp(1.4rem, 4vw, 3.1rem); }
+.lp-quickstart .lp-quickstart-goal-label { min-width: 0; }
+.lp-quickstart .gift-field-title { margin-bottom: .05rem; }
+.lp-quickstart .lp-quickstart-goal-label input { min-width: 0; }
+.lp-quickstart .lp-quickstart-fields { grid-template-columns: minmax(0, 1.25fr) minmax(15rem, .75fr); }
+.lp-quickstart .lp-quickstart-names { grid-column: auto; }
+.lp-quickstart .lp-quickstart-fund { padding: 1.2rem 1.35rem 1.4rem; border-radius: 1rem; background: rgba(255,255,255,.78); }
+.lp-quickstart .lp-quickstart-money { grid-template-columns: minmax(12rem, .7fr) minmax(0, 2fr); }
+.lp-quickstart .lp-quickstart-submit {
+  min-height: 4rem;
+  border: 1px solid #9d792d;
+  border-radius: .85rem;
+  background: linear-gradient(115deg, #d5b668, #f0dfaa 48%, #c5a04a);
+  color: #263b31;
+  letter-spacing: .045em;
+}
+@media (max-width: 700px) {
+  .gift-start-fields,
+  .lp-quickstart .lp-quickstart-fields,
+  .lp-quickstart .lp-quickstart-money { grid-template-columns: minmax(0, 1fr); }
+  .lp-quickstart .lp-quickstart-names,
+  .lp-quickstart .lp-quickstart-fund { grid-column: auto; }
+  .lp-quickstart .lp-quickstart-fund { padding: .95rem; }
+}
+@media (max-width: 380px) {
+  .gift-setup-card { padding-inline: 1rem !important; }
+  .lp-quickstart .gift-field-title { font-size: .82rem; }
+}
+
+
+/* Dashboard's real quick-start form: same invitation finish, with flexible goal label. */
+#create-section.create-wedding-card > .create-wedding-heading { max-width: 850px; margin: 0 auto 1.5rem; text-align: center; }
+#create-section .create-eyebrow { color: #8a6a2b; font-size: .74rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+#create-section .create-wedding-heading h2 { margin: .35rem 0 .7rem; font-size: clamp(2rem, 4vw, 3rem); }
+#create-section .create-wedding-heading > p:last-child { margin: 0 auto; color: #536259; line-height: 1.7; }
+#create-section #create-form .create-fields { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(15rem, .8fr); align-items: end; gap: 1.1rem 1.3rem; }
+#create-section #create-form .create-fields > .create-field-wide:not(#legacy-answer-notice) { grid-column: auto; }
+#create-section #create-form .create-fund-panel { grid-column: 1 / -1; min-width: 0; margin: .35rem 0 0; padding: 1rem 1.2rem 1.2rem; border: 1px solid #d8c38a; border-radius: 1rem; background: rgba(255,255,255,.76); box-shadow: 0 8px 20px rgba(105,82,35,.055); }
+#create-section #create-form .create-fund-panel legend { padding: 0 .65rem; color: #244536; font: 500 1.6rem/1.2 Georgia, serif; }
+#create-section #create-form .create-fund-fields { display: grid; grid-template-columns: minmax(12rem, .75fr) minmax(0, 1.5fr); align-items: end; gap: 1rem 1.2rem; }
+#create-section #create-form .create-fund-fields > #draft-currency-choice,
+#create-section #create-form .create-fund-fields > .create-field { display: grid; min-width: 0; gap: .45rem; align-content: end; }
+#create-section #create-form .create-goal-field { grid-column: auto; }
+#create-section #create-form .create-fund-panel > p { color: #59665e; line-height: 1.55; }
+#create-section #create-form .create-submit { width: 100%; min-height: 3.8rem; margin-top: 1.2rem; border: 1px solid #9d792d; border-radius: .85rem; background: linear-gradient(115deg,#d5b668,#f0dfaa 48%,#c5a04a); color: #263b31; font-weight: 800; letter-spacing: .045em; box-shadow: 0 9px 22px rgba(142,108,39,.2); }
+#create-section #create-form .create-submit:hover { filter: brightness(1.035); transform: translateY(-1px); }
+#create-section #create-form .create-later-note { margin: .85rem auto 0; color: #59665e; text-align: center; line-height: 1.55; }
+@media (max-width: 700px) {
+  #create-section #create-form .create-fields,
+  #create-section #create-form .create-fund-fields { grid-template-columns: minmax(0, 1fr); }
+  #create-section #create-form .create-fields > .create-field-wide:not(#legacy-answer-notice),
+  #create-section #create-form .create-fund-panel { grid-column: auto; }
+}

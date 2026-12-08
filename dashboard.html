@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#203a31"><link rel="icon" type="image/png" sizes="120x120" href="/assets/brand/icon-120.png"><link rel="apple-touch-icon" sizes="120x120" href="/assets/brand/icon-120.png">
   <title>Join Our Wedding — Workspace</title>
-  <link rel="stylesheet" href="app-shell.css?v=20261208-3"><link rel="stylesheet" href="theme.css?v=clear-cards-20261208"><link rel="stylesheet" href="editorial.css?v=20261208-2"><script src="ornaments.js" defer></script>
+  <link rel="stylesheet" href="app-shell.css?v=20261208-3"><link rel="stylesheet" href="theme.css?v=clear-cards-20261208"><link rel="stylesheet" href="editorial.css?v=20261208-2"><link rel="stylesheet" href="quick-setup-gift.css?v=gift-setup-20261208-1"><script src="ornaments.js" defer></script>
   <link rel="stylesheet" href="guided-setup.css">
   <style>
     .color-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin: 1.5rem 0; }
@@ -78,7 +78,7 @@
     <button id="client-referral-dismiss" type="button" hidden>Remove referral and continue</button>
     <div id="created" role="status" hidden></div>
 
-    <div id="create-section" class="card create-wedding-card">
+    <div id="create-section" class="card create-wedding-card gift-setup-card">
       <div class="create-wedding-heading">
         <p class="create-eyebrow">A little beginning</p>
         <h2>Let’s begin your wedding</h2>
@@ -101,7 +101,7 @@
                 <label for="draft-currency">Currency</label>
                 <select id="draft-currency"><option value="">Choose a currency</option></select>
               </div>
-              <label class="create-field" for="fund-target">Fund goal (<span id="fund-target-currency">USD</span>)
+              <label class="create-field create-goal-field" for="fund-target"><span class="gift-field-title">Fund goal (<span id="fund-target-currency">USD</span>)</span>
                 <input id="fund-target" type="text" inputmode="decimal" autocomplete="off" value="1,500" required aria-required="true">
               </label>
             </div>
