@@ -33,7 +33,7 @@
   font-size: .8rem !important;
 }
 
-/* At tablet and phone widths, widen the label column and trim the input column. */
+/* Stack each label above its full-width control on tablets and phones. */
 @media (max-width: 1200px) {
   .quick-setup-real .quick-setup-form-preview,
   .quick-setup-real .quick-setup-fund-fields {
@@ -44,9 +44,10 @@
   #create-form .quick-setup-form-preview > .quick-setup-field,
   #create-form .quick-setup-fund-fields > .quick-setup-field {
     display: grid !important;
-    grid-template-columns: minmax(10rem, 1.1fr) minmax(0, .9fr) !important;
-    align-items: center !important;
-    gap: .4rem .65rem !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    align-items: start !important;
+    gap: .4rem !important;
     width: 100% !important;
   }
   #landing-quickstart .quick-setup-field-label,
@@ -61,9 +62,10 @@
   }
   #landing-quickstart .quick-setup-field-value,
   #create-form .quick-setup-field-value {
-    grid-column: 2 !important;
-    grid-row: 1 !important;
+    grid-column: 1 !important;
+    grid-row: 2 !important;
     display: block !important;
+    box-sizing: border-box !important;
     width: 100% !important;
     min-width: 0 !important;
     margin: 0 !important;
