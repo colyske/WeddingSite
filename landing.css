@@ -190,14 +190,14 @@
 .lp-quickstart-fund legend{padding:0 .65rem;color:#244536;font:500 1.65rem/1.2 Georgia,serif}
 .lp-quickstart-fund>p{margin:.2rem 0 1.1rem;color:#59665e;line-height:1.55}
 .lp-quickstart-money{display:grid;grid-template-columns:minmax(250px,.72fr) minmax(0,1.8fr);gap:1.25rem;align-items:end}
-.landing .lp-quickstart button.lp-quickstart-submit{
+#landing-quickstart button.lp-quickstart-submit{
   display:flex;justify-content:center;align-items:center;width:100%;min-height:4rem;margin-top:1.55rem;padding:.9rem 1.4rem;border:1px solid #b38d42;border-radius:.75rem;
   background:linear-gradient(110deg,#c9a457 0%,#f2dfaa 48%,#c19a4c 100%);color:#203a31;font-weight:800;letter-spacing:.09em;
   text-shadow:0 1px rgba(255,255,255,.6);box-shadow:0 12px 28px rgba(145,111,47,.24),inset 0 1px rgba(255,255,255,.8);transition:transform .2s,box-shadow .2s,filter .2s
 }
-.landing .lp-quickstart button.lp-quickstart-submit:hover{filter:brightness(1.025);transform:translateY(-2px);box-shadow:0 16px 34px rgba(145,111,47,.3),inset 0 1px rgba(255,255,255,.8)}
-.landing .lp-quickstart button.lp-quickstart-submit:focus-visible{outline:3px solid #203a31;outline-offset:3px}
-.landing .lp-quickstart button.lp-quickstart-submit:disabled{opacity:.72;cursor:wait;transform:none}
+#landing-quickstart button.lp-quickstart-submit:hover{filter:brightness(1.025);transform:translateY(-2px);box-shadow:0 16px 34px rgba(145,111,47,.3),inset 0 1px rgba(255,255,255,.8)}
+#landing-quickstart button.lp-quickstart-submit:focus-visible{outline:3px solid #203a31;outline-offset:3px}
+#landing-quickstart button.lp-quickstart-submit:disabled{opacity:.72;cursor:wait;transform:none}
 .lp-quickstart-note{max-width:760px;margin:.95rem auto 0;color:#59665e;font-size:.93rem;line-height:1.65;text-align:center}
 .lp-quickstart-error{padding:.8rem 1rem;border-left:3px solid #a3473f;border-radius:0 .5rem .5rem 0;background:#fff1ed;color:#7b2e27}
 @media(max-width:760px){.lp-quickstart-fields{grid-template-columns:minmax(0,1fr) minmax(210px,.8fr)}.lp-quickstart-money{grid-template-columns:minmax(200px,.8fr) minmax(0,1.5fr)}}
