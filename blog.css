@@ -57,10 +57,11 @@
 .journal-filters { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem; }
 .journal-filters button { min-height: 38px; padding: .45rem .8rem; border: 1px solid #d6cdb9; border-radius: 999px; background: transparent; color: var(--journal-muted); font: 600 .7rem/1.2 var(--sans,Arial,sans-serif); cursor: pointer; transition: all .2s ease; }
 .journal-filters button:hover, .journal-filters button.active { border-color: var(--journal-green); background: var(--journal-green); color: #fffaf0; }
-.journal-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.2rem; }
+.journal-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.2rem; }
+@media (max-width: 980px) { .journal-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 .journal-card { min-width: 0; background: var(--journal-white); border: 1px solid var(--journal-line); box-shadow: 0 8px 24px rgba(32,58,49,.045); transition: transform .2s, box-shadow .2s; }
 .journal-card:hover { transform: translateY(-3px); box-shadow: 0 14px 28px rgba(32,58,49,.1); }
-.journal-card-featured { grid-column: 1/-1; }
+.journal-featured { grid-column: 1/-1; }
 .journal-card-link { height: 100%; display: grid; grid-template-columns: minmax(190px,.8fr) minmax(0,1.2fr); color: inherit; text-decoration: none; }
 .journal-card:not(.journal-featured) .journal-card-link { grid-template-columns: 1fr; grid-template-rows: 180px 1fr; }
 .journal-card-art { min-height: 180px; position: relative; display: grid; place-items: center; overflow: hidden; background: #e8eee5; }
@@ -145,7 +146,7 @@
   .journal-search { width: auto; }
   .journal-filters { justify-content: flex-start; }
   .journal-grid { grid-template-columns: minmax(0,1fr); }
-  .journal-card-featured { grid-column: auto; }
+  .journal-featured { grid-column: auto; }
   .journal-card-link, .journal-card:not(.journal-featured) .journal-card-link { grid-template-columns: minmax(100px,.65fr) minmax(0,1.35fr); grid-template-rows: auto; }
   .journal-card-art { min-height: 200px; }
   .journal-card:not(.journal-featured) .journal-card-art { min-height: 170px; }
