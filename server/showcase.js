@@ -98,6 +98,14 @@ export const showcaseLedger = [
   { contribution_type: "Song bid", paid_amount_minor: 1600000, currency: "KES", guest_display_name: "Anonymous", created_at: "2026-11-03T13:00:00Z" },
   { contribution_type: "Song bid", paid_amount_minor: 1400000, currency: "KES", guest_display_name: "The garden friends", created_at: "2026-11-02T15:00:00Z" },
   { contribution_type: "Song bid", paid_amount_minor: 1100000, currency: "KES", guest_display_name: "Cousins near & far", created_at: "2026-11-02T11:00:00Z" },
+  { contribution_type: "Song bid", paid_amount_minor: 1000000, currency: "KES", guest_display_name: "The cousins' table", created_at: "2026-11-02T10:00:00Z" },
+  { contribution_type: "Song bid", paid_amount_minor: 900000, currency: "KES", guest_display_name: "Friends from campus", created_at: "2026-11-02T09:00:00Z" },
+  { contribution_type: "Song bid", paid_amount_minor: 850000, currency: "KES", guest_display_name: "A friend from Kilifi", created_at: "2026-11-02T08:00:00Z" },
+  { contribution_type: "Song bid", paid_amount_minor: 750000, currency: "KES", guest_display_name: "The choir circle", created_at: "2026-11-02T07:00:00Z" },
+  { contribution_type: "Song bid", paid_amount_minor: 650000, currency: "KES", guest_display_name: "The garden crew", created_at: "2026-11-02T06:00:00Z" },
+  { contribution_type: "Song bid", paid_amount_minor: 600000, currency: "KES", guest_display_name: "A generous auntie", created_at: "2026-11-02T05:00:00Z" },
+  { contribution_type: "Song bid", paid_amount_minor: 500000, currency: "KES", guest_display_name: "The dance crew", created_at: "2026-11-02T04:00:00Z" },
+  { contribution_type: "Song bid", paid_amount_minor: 450000, currency: "KES", guest_display_name: "With love from Nairobi", created_at: "2026-11-02T03:00:00Z" },
   { contribution_type: "Registry gift", paid_amount_minor: 8000000, currency: "KES", guest_display_name: "Both families", created_at: "2026-11-01T17:00:00Z" },
   { contribution_type: "Registry gift", paid_amount_minor: 7000000, currency: "KES", guest_display_name: "A dear family friend", created_at: "2026-11-01T12:00:00Z" },
   { contribution_type: "Registry gift", paid_amount_minor: 5500000, currency: "KES", guest_display_name: "Anonymous", created_at: "2026-10-31T16:00:00Z" },
@@ -112,10 +120,10 @@ export const showcaseLedger = [
 export const showcaseFundraising = {
   allow_in_kind_sponsorship: false,
   celebration: {
-    campaign_id: id(7), currency: "KES", goal_minor: 140000000, raised_minor: 114800000,
-    remaining_minor: 25200000, completion_percent: 82, campaign_raised_minor: 68000000,
+    campaign_id: id(7), currency: "KES", goal_minor: 140000000, raised_minor: 120500000,
+    remaining_minor: 19500000, completion_percent: 86, campaign_raised_minor: 68000000,
     sources: [
-      { key: "gifts", amount_minor: 68000000 }, { key: "songs", amount_minor: 18000000 },
+      { key: "gifts", amount_minor: 68000000 }, { key: "songs", amount_minor: 23700000 },
       { key: "registry", amount_minor: 20500000 }, { key: "sponsors", amount_minor: 5000000 },
       { key: "vip", amount_minor: 3300000 }
     ]
