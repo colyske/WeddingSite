@@ -35,3 +35,14 @@
   color: inherit !important;
   font: inherit !important;
 }
+
+/* Stack the fund controls before their gold labels become cramped on tablets and phones. */
+@media (max-width: 760px) {
+  .quick-setup-real .quick-setup-fund-fields {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: .7rem;
+  }
+  .quick-setup-real .quick-setup-fund-fields .quick-setup-field-label {
+    min-height: 0;
+  }
+}
