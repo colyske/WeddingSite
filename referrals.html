@@ -65,7 +65,7 @@
       background: #fffdf8;
       margin-bottom: 1.15rem;
     }
-    .ref-block.featured {
+    .ref-tips summary { cursor: pointer; min-height: 44px; color: #203a31; font-weight: 700; font-size: 1rem; }\n    .ref-tips ul { display: grid; gap: .55rem; margin: .75rem 0 0; padding-left: 1.25rem; color: #39483f; line-height: 1.55; }\n    .ref-block.featured {
       background: #f6f1e4;
       border-color: #c9ab6b;
     }
@@ -211,7 +211,7 @@
     <header class="ref-header">
       <p class="ref-eyebrow">Facilitator Portal</p>
       <h1>Your Links &amp; Earnings</h1>
-      <p class="ref-lead">Share your Sample Wedding link with couples or wedding committees, help them set up their free page in 30 minutes, and track your referred weddings and earnings below.</p>
+      <p class="ref-lead">Share your sample, help a couple publish a wedding page in about 2 minutes, and track your referrals and earnings here.</p>
     </header>
 
     <p id="referral-notice" class="ref-notice" role="status" aria-live="polite"></p>
@@ -236,7 +236,7 @@
           <h3>1. Sample Wedding Link</h3>
           <span class="ref-tag">Best to share first</span>
         </div>
-        <p class="ref-hint">Show or send this at evening wedding meetings. Couples see a live wedding page with song bidding, sponsor slots, and a progress bar—and when they tap to create theirs, your referral is automatically attached.</p>
+        <p class="ref-hint">Show the live wedding sample first. When a couple is ready, they can start with names and a date, publish in about 2 minutes, and personalize the rest later. Your referral is attached automatically.</p>
         <label for="showcase-referral-link" class="sr-only">Sample wedding link with your referral</label>
         <div class="ref-input-row">
           <input id="showcase-referral-link" type="text" readonly>
@@ -249,7 +249,7 @@
         <div class="ref-block-head">
           <h3>2. Direct Sign-Up Link</h3>
         </div>
-        <p class="ref-hint">Already sitting with the couple and ready to build their page right away? Have them open this link on their phone to sign in directly.</p>
+        <p class="ref-hint">Already with the couple and ready to start? Open this link on their device to create an account and build a page they can publish in about 2 minutes.</p>
         <label for="referral-link" class="sr-only">Your direct referral link</label>
         <div class="ref-input-row">
           <input id="referral-link" type="text" readonly>
@@ -263,7 +263,7 @@
           <h3>3. Ready-to-Send WhatsApp Message</h3>
           <span class="ref-tag">Link auto-filled</span>
         </div>
-        <p class="ref-hint">Once the couple or committee agrees, copy this message (already filled with your Sample Wedding link and transparent fee info) and send it on WhatsApp.</p>
+        <p class="ref-hint">Once the couple agrees, copy the ready-made message below. Your Sample Wedding link is already included; use the second button if they are ready to sign up directly.</p>
         <label for="referral-share-message" class="sr-only">WhatsApp pitch message</label>
         <textarea id="referral-share-message" class="ref-msg-box" rows="6" readonly></textarea>
         <div class="ref-msg-actions">
@@ -271,6 +271,20 @@
           <button id="referral-share-direct-copy" type="button" class="btn-outline-sm">Copy with Direct Sign-Up link</button>
         </div>
       </div>
+
+      <details id="facilitator-tips" class="ref-block ref-tips" hidden>
+        <summary>Tips to succeed as a facilitator</summary>
+        <p class="ref-hint">A few simple ways to make a first conversation helpful and easy.</p>
+        <ul>
+          <li>Ask the couple before sharing links or helping with their page.</li>
+          <li>Show the sample first, then keep the first setup simple: names and wedding date are enough to publish in about 2 minutes.</li>
+          <li>Let the couple know they can add venues, photos, their story and other details after publishing.</li>
+          <li>Use the ready-made WhatsApp message above after the couple agrees. It includes your tracking link.</li>
+          <li>The couple controls their account and payout details. They can publish without KYC; identity verification is needed before withdrawing funds.</li>
+          <li>After launch, suggest sharing the link with their own family and community. Mention song requests, gifts and sponsor spaces when those features suit them.</li>
+          <li>Be clear and never promise a fundraising result. Do not handle guest contributions, use your own details for the couple’s account, self-refer, or recruit facilitators for a cut.</li>
+        </ul>
+      </details>
 
       <div class="ref-footer-actions">
         <small>Share your link with your networks and social platforms to reach more clients.</small>
