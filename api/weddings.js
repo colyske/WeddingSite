@@ -1,4 +1,4 @@
-import { methodOnly, sendJson, supabaseRequest } from "../server/supabase.js";
+import { methodOnly, sendJson, supabaseRequest, supabaseConfig } from "../server/supabase.js";
 import { requireAuth } from "../server/auth-middleware.js";
 import { referralError } from "../server/referral-errors.js";
 import handleReferrals from "../server/referrals.js";
@@ -178,6 +178,40 @@ export default async function handler(req, res) {
   }
 
   try {
+    if (action === "cover-upload") {
+      if (!methodOnly(req, res, "POST")) return;
+      const weddingId = String(body.weddingId || "");
+      const match = typeof body.imageData === "string" && body.imageData.match(/^data:image\/webp;base64,([A-Za-z0-9+/]+={0,2})$/);
+      if (!UUID.test(weddingId) || !match || body.imageData.length > 2_100_000) {
+        return sendJson(res, 400, { error: "Choose a WebP photo under 1.5 MB." });
+      }
+      const image = Buffer.from(match[1], "base64");
+      if (!image.length || image.length > 1_500_000) return sendJson(res, 400, { error: "The optimized photo must be under 1.5 MB." });
+      try {
+        const owned = await supabaseRequest(
+          `/rest/v1/weddings?id=eq.${weddingId}&client_owner_id=eq.${encodeURIComponent(session.user.id)}&select=id`, opts);
+        if (!owned?.length) return sendJson(res, 404, { error: "Wedding not found." });
+        const { url: supabaseUrl, apiKey } = supabaseConfig({ service: true });
+        const objectPath = `${weddingId}/cover.webp`;
+        const upload = await fetch(`${supabaseUrl}/storage/v1/object/wedding-covers/${objectPath}`, {
+          method: "POST",
+          headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}`, "Content-Type": "image/webp", "Cache-Control": "31536000", "x-upsert": "true" },
+          body: image
+        });
+        if (!upload.ok) {
+          console.error("Wedding cover upload failed:", upload.status, (await upload.text()).slice(0, 500));
+          return sendJson(res, 502, { error: "The photo could not be uploaded. Please try again." });
+        }
+        const coverImageUrl = `${supabaseUrl}/storage/v1/object/public/wedding-covers/${objectPath}?v=${Date.now()}`;
+        await supabaseRequest("/rest/v1/rpc/save_wedding_content", { ...opts, method: "POST", body: {
+          p_wedding_id: weddingId, p_patch: { cover_image_url: coverImageUrl }
+        } });
+        return sendJson(res, 200, { coverImageUrl });
+      } catch (error) {
+        console.error("Wedding cover upload failed:", error.message);
+        return sendJson(res, 500, { error: "The photo could not be saved. Your wedding details are unchanged; please try again." });
+      }
+    }
     const invalidContent = req.method === "POST" && contentError(body);
     if (invalidContent) return sendJson(res, 400, { error: invalidContent });
     if (action === "address-availability") {
