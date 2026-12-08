@@ -383,12 +383,24 @@
 
     <!-- Publish section -->
     <div id="publish-section" class="card" hidden>
-      <h2>Publish your wedding site</h2>
-      <p>Once published, guests can view your wedding, RSVP, contribute to your Wedding Fund or registry, bid on DJ songs, and use any sponsor or VIP options you have set up.</p>
-      <p id="publish-message" class="notice" hidden></p>
-      <div class="row">
-        <button type="button" id="confirm-publish" class="ghost">Confirm: publish now</button>
-        <button type="button" id="cancel-publish" class="link">Cancel</button>
+      <div id="publish-confirmation-state">
+        <h2>Publish your wedding site</h2>
+        <p>Once published, guests can view your wedding, RSVP, contribute to your Wedding Fund or registry, bid on DJ songs, and use any sponsor or VIP options you have set up.</p>
+        <p id="publish-message" class="notice" hidden></p>
+        <div class="row">
+          <button type="button" id="confirm-publish" class="ghost">Confirm: publish now</button>
+          <button type="button" id="cancel-publish" class="link">Cancel</button>
+        </div>
+      </div>
+      <div id="publish-success-state" hidden>
+        <h2>Your wedding is live!</h2>
+        <p>Copy or share your link here, then continue setting up the details whenever you&rsquo;re ready.</p>
+        <div id="publish-success-share-panel" class="card"></div>
+        <div class="row">
+          <a id="publish-success-view" class="btn" target="_blank" rel="noopener noreferrer">View guest site</a>
+          <button type="button" id="publish-success-unpublish" class="btn btn-secondary">Unpublish wedding</button>
+          <button type="button" id="publish-continue-setup" class="ghost">Continue setup</button>
+        </div>
       </div>
     </div>
 
@@ -399,11 +411,13 @@
       <p>Your site is live. Keep personalizing the wedding details, set up guest payments, and complete the couple&rsquo;s private details in your wedding workspace whenever you&rsquo;re ready.</p>
       <p id="guest-site-url" class="fine"></p>
       <p id="guest-qr-code" class="fine">Guests can scan QR code or click the link to RSVP.</p>
+      <div id="post-publish-guidance" class="post-publish-guidance" hidden aria-live="polite"></div>
       <div id="published-share-panel" class="card" hidden></div>
       <div class="row">
         <a id="view-guest-site" class="btn" target="_blank" rel="noopener noreferrer">View guest site</a>
         <a href="#edit-section" class="btn">Continue wedding setup</a>
         <a href="#kyc-section" id="published-kyc-link" class="btn btn-secondary">Complete private identity details</a>
+        <button type="button" id="published-unpublish-btn" class="btn btn-secondary" hidden>Unpublish wedding</button>
       </div>
     </div>
 
@@ -1320,6 +1334,7 @@
         }
         select.disabled = !currencies.length;
         capabilitiesReady = true;
+        renderPostPublishGuidance(window.__wedding || {});
         renderStarterPending();
       } catch (error) {
         window.__wedding = { ...window.__wedding, collectionCapabilities: [] };
@@ -1477,6 +1492,53 @@
     }
 
     let capabilitiesReady = false;
+    function renderPostPublishGuidance(w = window.__wedding || {}) {
+      const target = $("post-publish-guidance");
+      if (!target) return;
+      const pending = [];
+      const venues = Array.isArray(w.venues) ? w.venues : [];
+      const weddingDay = venues.filter(venue => venue.kind !== "pre");
+      const validEvent = venue => Boolean(
+        String(venue.name || "").trim() &&
+        String(venue.event_date || "").trim() &&
+        String(venue.event_time || "").trim() &&
+        String(venue.address || "").trim() &&
+        !/^sample venue:/i.test(String(venue.address || "").trim())
+      );
+      if (!weddingDay.length || weddingDay.some(venue => !validEvent(venue))) {
+        pending.push({ href: "#step=venues", title: "Finish your wedding venue details",
+          detail: "Add or confirm the wedding-day event details guests need to find the celebration." });
+      }
+      const paymentReady = (w.collectionCapabilities || []).some(currency =>
+        currency.code === w.currency && Array.isArray(currency.methods) && currency.methods.length > 0);
+      if (capabilitiesReady && !paymentReady) {
+        pending.push({ href: "#step=money", title: "Set up guest payments",
+          detail: "Choose an available payment option so guests can complete paid contributions." });
+      }
+      if (w.kyc_complete === false) {
+        pending.push({ href: "#kyc-section", title: "Complete private identity details",
+          detail: "Add both partners&rsquo; details to prepare for payout requests." });
+      }
+      target.hidden = !w.published_at || !pending.length;
+      if (!target.hidden) {
+        target.innerHTML = "<h3>Still to finish</h3>" +
+          "<p>Your wedding is live. These helpful setup steps can be completed whenever you&rsquo;re ready.</p>" +
+          "<ul>" + pending.map(item =>
+            "<li><a href=\"" + item.href + "\"" +
+            (item.href === "#kyc-section" ? " data-post-publish-kyc" : "") +
+            ">" + item.title + "</a><span>" + item.detail + "</span></li>"
+          ).join("") + "</ul>";
+      } else {
+        target.replaceChildren();
+      }
+    }
+    $("post-publish-guidance").addEventListener("click", event => {
+      if (!event.target.closest("[data-post-publish-kyc]")) return;
+      event.preventDefault();
+      $("wedding-workspace").open = true;
+      $("kyc-section").hidden = false;
+      requestAnimationFrame(() => $("kyc-section").scrollIntoView({ behavior: "smooth", block: "start" }));
+    });
     function syncPublishControl() {
       const button = $("publish-btn");
       const slot = weddingGuide?.publishSlot;
@@ -2166,6 +2228,8 @@
       if (weddingGuide && !weddingGuide.reviewBeforePublish()) return;
       $("edit-section").hidden = true;
       $("publish-section").hidden = false;
+      $("publish-confirmation-state").hidden = false;
+      $("publish-success-state").hidden = true;
       $("publish-message").hidden = true;
       $("publish-message").textContent = "";
     });
@@ -2173,6 +2237,26 @@
     $("cancel-publish").addEventListener("click", () => {
       $("publish-section").hidden = true;
       $("edit-section").hidden = false;
+    });
+
+    $("publish-continue-setup").addEventListener("click", () => {
+      $("publish-section").hidden = true;
+      $("published-section").hidden = false;
+      $("edit-section").hidden = false;
+      weddingGuide?.reveal(document.querySelector("[data-guide-step=\"venues\"]"));
+      $("edit-section").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    $("publish-success-unpublish").addEventListener("click", async () => {
+      if (!confirm("Unpublish this wedding? Guests will no longer see the site. You can publish again later.")) return;
+      try {
+        const data = await postAction("unpublish");
+        $("publish-section").hidden = true;
+        $("edit-section").hidden = false;
+        window.__wedding = { ...window.__wedding, ...data.wedding };
+        refreshOps(window.__wedding);
+        notice("Wedding unpublished. You can publish again any time.");
+      } catch (error) { notice(error.message, true); }
     });
 
     $("published-kyc-link").addEventListener("click", event => {
@@ -2214,17 +2298,25 @@
           return;
         }
         
-        $("publish-section").hidden = true;
-        $("edit-section").hidden = false;
-        $("published-section").hidden = false;
+        $("publish-confirmation-state").hidden = true;
+        $("publish-success-state").hidden = false;
+        $("publish-section").hidden = false;
+        $("edit-section").hidden = true;
+        $("published-section").hidden = true;
         $("rsvps-section").hidden = false;
         $("bids-section").hidden = false;
         $("seating-section").hidden = false;
         $("withdrawals-section").hidden = false;
         syncPublishControl();
         setGuestSiteLink(data.wedding?.slug || $("wedding-slug").value, true);
+        const liveUrl = WSShare.guestUrl(data.wedding?.slug || $("wedding-slug").value);
+        $("publish-success-share-panel").innerHTML = WSShare.panelHTML(liveUrl, {
+          title: data.wedding?.couple_names || $("couple-names").value || "Our wedding", published: true
+        });
+        $("publish-success-view").href = liveUrl;
         notice("Wedding published successfully!");
         window.__wedding = { ...(window.__wedding || {}), ...(data.wedding || {}), published_at: (data.wedding && data.wedding.published_at) || new Date().toISOString(), archived_at: null };
+        renderPostPublishGuidance(window.__wedding);
         refreshOps(window.__wedding);
         loadRsvps();
         loadBids();
@@ -2282,6 +2374,7 @@
       badge.textContent = restricted ? "Restricted by staff: review required" : label;
       $("past-note").hidden = !past;
       $("unpublish-btn").hidden = !w.published_at;
+      $("published-unpublish-btn").hidden = !w.published_at;
       $("archive-btn").textContent = w.archived_at ? "Restore from archive" : "Archive";
       $("archive-btn").dataset.archived = w.archived_at ? "1" : "";
       $("archive-btn").disabled = restricted && !!w.archived_at;
@@ -2313,16 +2406,20 @@
       if (!res.ok) throw new Error(data.error || "Action failed.");
       return data;
     }
-    $("unpublish-btn").addEventListener("click", async () => {
+    async function unpublishWedding() {
       if (!confirm("Unpublish this wedding? Guests will no longer see the site. You can publish again later.")) return;
       try {
         const d = await postAction("unpublish");
         notice("Wedding unpublished. You can publish again any time.");
         $("published-section").hidden = true;
+        $("publish-section").hidden = true;
+        $("edit-section").hidden = false;
         window.__wedding = { ...window.__wedding, ...d.wedding };
         refreshOps(window.__wedding || {});
       } catch (e) { notice(e.message, true); }
-    });
+    }
+    $("unpublish-btn").addEventListener("click", unpublishWedding);
+    $("published-unpublish-btn").addEventListener("click", unpublishWedding);
     $("archive-btn").addEventListener("click", async () => {
       const restoring = $("archive-btn").dataset.archived === "1";
       if (!confirm(restoring ? "Restore this wedding from the archive?" : "Archive this wedding? It will be hidden from guests. Weddings are never deleted.")) return;
@@ -2350,6 +2447,8 @@
         const d = await res.json();
         const k = d.kyc;
         if (!res.ok || !k) throw new Error(d.error || "KYC status could not be loaded.");
+        window.__wedding = { ...(window.__wedding || {}), kyc_complete: !!k.complete };
+        renderPostPublishGuidance(window.__wedding);
         $("published-kyc-link").hidden = !!k.complete;
         for (const [id, key] of Object.entries(KYC_FIELDS)) {
           const masked = id === "kyc-p1-id" ? k.partner1_id_number_masked
