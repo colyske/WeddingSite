@@ -1689,20 +1689,40 @@ const payIntent = WSPaymentIntent.create({ name: slug });
     Object.keys(MAP).forEach(id => {
       const s = document.getElementById(id);
       if (!s || s.hidden) return;
-      const h = s.querySelector(":scope > h2"); if (!h) return;
+      let heading = s.querySelector(":scope > .section-heading");
+      let h = heading?.querySelector(":scope > h2") || s.querySelector(":scope > h2");
+      if (!h) return;
       const m = (window.WSLang && window.WSLang.section(id)) || MAP[id];
-      if (!s.dataset.ed) { const p = document.createElement("p"); p.className = "sec-label"; s.insertBefore(p, h); s.dataset.ed = "1"; }
       const key = `${id}:0`, wording = window.WSGuestPublicContent;
       if (wording && Object.hasOwn(wording, key)) {
         if (h.textContent !== wording[key]) h.textContent = wording[key];
         const hidden = !wording[key].trim();
         if (h.hidden !== hidden) h.hidden = hidden;
-      } else if (window.WSLang && window.WSLang.get() === "sw" && h.innerHTML !== m[1]) {\n        // English headings authored in this shared template are the source of truth.\n        // Only apply the language heading here; otherwise the stale English fallback\n        // in MAP would overwrite the showcase wording for every wedding.\n        h.innerHTML = m[1];\n      }
+      } else if (h.innerHTML !== m[1]) {
+        h.innerHTML = m[1];
+      }
+
+      let label = heading?.querySelector(":scope > .sec-label") || s.querySelector(":scope > .sec-label");
+      if (!label) {
+        label = document.createElement("p");
+        label.className = "sec-label";
+      }
+      if (!heading) {
+        heading = document.createElement("header");
+        heading.className = "section-heading";
+        s.insertBefore(heading, label.parentElement === s ? label : h);
+        heading.append(label, h);
+      } else {
+        if (label.parentElement !== heading) heading.insertBefore(label, h);
+        if (h.parentElement !== heading) heading.append(h);
+      }
+      s.dataset.ed = "1";
       s.dataset.label = m[0];
     });
     document.querySelectorAll("section[data-ed]").forEach(s => {
-      if (s.hidden) return; n += 1;
-      const p = s.querySelector(":scope > .sec-label");
+      if (s.hidden) return;
+      n += 1;
+      const p = s.querySelector(":scope > .section-heading > .sec-label");
       const html = "<span>" + String(n).padStart(2, "0") + "</span> " + s.dataset.label;
       if (p && p.innerHTML !== html) p.innerHTML = html;
     });
