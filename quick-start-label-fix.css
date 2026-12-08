@@ -44,7 +44,7 @@
   #create-form .quick-setup-form-preview > .quick-setup-field,
   #create-form .quick-setup-fund-fields > .quick-setup-field {
     display: grid !important;
-    grid-template-columns: minmax(10rem, .8fr) minmax(0, 1.2fr) !important;
+    grid-template-columns: minmax(10rem, 1.1fr) minmax(0, .9fr) !important;
     align-items: center !important;
     gap: .4rem .65rem !important;
     width: 100% !important;
