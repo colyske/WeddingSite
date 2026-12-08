@@ -36,24 +36,44 @@
   font: inherit !important;
 }
 
-/* Stack the fund controls before their gold labels become cramped on tablets and phones. */
-@media (max-width: 760px) {
-  .quick-setup-real .quick-setup-fund-fields {
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: .7rem;
-  }
-  .quick-setup-real .quick-setup-fund-fields .quick-setup-field-label {
-    min-height: 0;
-  }
-}
 
-/* Allow tablet-width home pages to use the full line for each Wedding Fund field. */
+
+/* Keep the Wedding Fund label above its control at every viewport width. */
+.quick-setup-real .quick-setup-fund-fields > .quick-setup-field {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  align-items: start !important;
+  justify-items: stretch;
+  gap: .35rem;
+  width: 100%;
+}
+.quick-setup-real .quick-setup-fund-fields > .quick-setup-field > .quick-setup-field-label {
+  grid-column: 1;
+  grid-row: 1;
+  display: inline-flex;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+  flex: 0 0 auto;
+}
+.quick-setup-real .quick-setup-fund-fields > .quick-setup-field > .quick-setup-field-value {
+  grid-column: 1;
+  grid-row: 2;
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+.quick-setup-real .quick-setup-label-pill {
+  box-sizing: border-box;
+  flex: 0 0 auto !important;
+  width: max-content !important;
+  max-width: 100% !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  font-size: .8rem !important;
+}
 @media (max-width: 900px) {
   .quick-setup-real .quick-setup-fund-fields {
     grid-template-columns: minmax(0, 1fr) !important;
-  }
-  .quick-setup-real .quick-setup-label-pill {
-    max-width: 100%;
-    white-space: normal;
   }
 }
