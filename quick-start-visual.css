@@ -290,10 +290,54 @@
 }
 
 
-/* Match live landing and dashboard controls to the facilitator form. */
-.quick-setup-field-value,
+/* Keep the live landing and dashboard forms full-width like the local preview. */
+.quick-setup-real .quick-setup-form-preview,
+.quick-setup-real .create-fields.quick-setup-form-preview {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+.quick-setup-real .quick-setup-field,
+.quick-setup-real .quick-setup-fund-preview,
+.quick-setup-real .quick-setup-fund-fields {
+  box-sizing: border-box;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.quick-setup-real .quick-setup-fund-fields {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+.quick-setup-real .quick-setup-form-preview > .quick-setup-field,
+.quick-setup-real .quick-setup-fund-fields > .quick-setup-field {
+  display: grid !important;
+  grid-column: 1 / -1 !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: auto auto !important;
+  align-items: start !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.quick-setup-real .quick-setup-field-label {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  width: max-content !important;
+  max-width: 100% !important;
+  white-space: nowrap;
+}
 .quick-setup-real .quick-setup-field-value {
+  display: block !important;
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
   min-height: 4.1rem;
   padding: .85rem 1.1rem;
   font-size: clamp(1rem, 1.5vw, 1.2rem);
+}
+.quick-setup-real .quick-setup-label-pill {
+  flex: 0 0 auto !important;
+  width: max-content !important;
+  max-width: 100% !important;
+  white-space: nowrap !important;
 }
