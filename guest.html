@@ -673,6 +673,22 @@
         }
       }
 
+      // Free preset tracks carry their required attribution on the guest page.
+      if (wedding.background_music_url) {
+        const path = (() => { try { return decodeURIComponent(new URL(wedding.background_music_url).pathname); } catch { return ""; } })();
+        const freeTrack = [
+          { file: "There is Romance.mp3", title: "There Is Romance", page: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100044", license: "https://creativecommons.org/licenses/by/4.0/", licenseName: "CC BY 4.0" },
+          { file: "Heartwarming.mp3", title: "Heartwarming", page: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100207", license: "https://creativecommons.org/licenses/by/4.0/", licenseName: "CC BY 4.0" },
+          { file: "Gymnopedie No 1.mp3", title: "Gymnopédie No. 1", page: "https://commons.wikimedia.org/wiki/File:Gymnopedie_No._1_(ISRC_USUAN1100787).mp3", license: "https://creativecommons.org/licenses/by/3.0/", licenseName: "CC BY 3.0" }
+        ].find(track => path.endsWith(track.file));
+        if (freeTrack) {
+          const credit = document.createElement("span");
+          credit.className = "credit";
+          credit.innerHTML = `Music: <a href="${freeTrack.page}" target="_blank" rel="noopener">${freeTrack.title} by Kevin MacLeod</a> · <a href="${freeTrack.license}" target="_blank" rel="noopener">${freeTrack.licenseName}</a>`;
+          document.querySelector(".ws-promo")?.insertBefore(credit, document.querySelector(".ws-promo .credit"));
+        }
+      }
+
       // Hero
       $("couple-names").textContent = wedding.couple_names || "Wedding";
 
