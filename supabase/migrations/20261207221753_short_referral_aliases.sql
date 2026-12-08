@@ -133,7 +133,7 @@ begin
 end $$;
 
 create or replace function public.referral_my_summary_legacy() returns jsonb
-language plpgsql stable security definer set search_path='' set row_security=off as $
+language plpgsql stable security definer set search_path='' set row_security=off as $$
 begin
   if auth.uid() is null then raise exception 'Referral authentication required.'; end if;
   return jsonb_build_object(
@@ -151,4 +151,4 @@ begin
     ) x),'[]'::jsonb),'payable_minor','0','payouts_enabled',false,
     'hold_reasons',array['platform_settlement_unverified','platform_cost_inventory_incomplete',
       'platform_commitment_inventory_unverified','payouts_not_supported']);
-end $;
+end $$;
