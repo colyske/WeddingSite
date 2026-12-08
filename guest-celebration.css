@@ -309,3 +309,137 @@ body[data-private-preview] #welcome .hero-content { padding-bottom: 5rem; }
   body[data-private-preview] #wedding-nav-links { grid-area: links; }
 }
 .guest-page .lookbook-art { display: block; width: min(140px, 100%); height: 130px; margin: 0 auto .5rem; stroke: var(--ink); stroke-width: 1; }
+/* A compact DJ booth look for paid song requests. */
+body.guest-page #bids #leaderboard-table {
+  color: #f5f1e7;
+  background: #17251f;
+  border: 1px solid #496252;
+  border-radius: 14px;
+  box-shadow: 0 14px 34px rgba(21, 35, 28, .18), inset 0 1px rgba(255,255,255,.06);
+  table-layout: fixed;
+}
+body.guest-page #bids #leaderboard-table th {
+  padding: .7rem .75rem !important;
+  background: #243a30 !important;
+  color: #e7cb83 !important;
+  font-size: .64rem;
+  font-weight: 700;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+body.guest-page #bids #leaderboard-table td {
+  padding: .6rem .75rem !important;
+  color: #f5f1e7;
+  border-bottom: 1px solid rgba(210, 224, 207, .12) !important;
+}
+body.guest-page #bids #leaderboard-table tbody tr { background: #17251f; transition: background-color .16s ease; }
+body.guest-page #bids #leaderboard-table tbody tr:nth-child(even) { background: #1c2d25; }
+body.guest-page #bids #leaderboard-table tbody tr:hover { background: #294336; }
+body.guest-page #bids #leaderboard-table .lb-rank {
+  width: 3rem;
+  color: #e7cb83 !important;
+  font: 700 .9rem/1.2 var(--sans, Arial, sans-serif);
+  font-variant-numeric: tabular-nums;
+}
+body.guest-page #bids #leaderboard-table .lb-song {
+  color: #fffaf0;
+  font: 600 1rem/1.35 var(--sans, Arial, sans-serif);
+}
+body.guest-page #bids #leaderboard-table .lb-song::before {
+  content: "♫";
+  display: inline-grid;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  margin-right: .55rem;
+  border: 1px solid rgba(231, 203, 131, .5);
+  border-radius: 5px;
+  color: #e7cb83;
+  font-size: .82rem;
+  vertical-align: -.08rem;
+}
+body.guest-page #bids #leaderboard-table .lb-artist { color: #b9c9bd !important; font-size: .78rem; }
+body.guest-page #bids #leaderboard-table .lb-total {
+  color: #f1d58a !important;
+  font-size: .85rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+body.guest-page #bids #leaderboard-table .lb-bid { text-align: right; }
+body.guest-page #bids #leaderboard-table .lb-bid .buy-btn {
+  min-height: 34px;
+  margin: 0;
+  padding: .35rem .65rem !important;
+  border: 1px solid #e4c878 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: #f4dfa5 !important;
+  font-size: .68rem;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+body.guest-page #bids #leaderboard-table .lb-bid .buy-btn:hover {
+  background: #e4c878 !important;
+  color: #17251f !important;
+}
+body.guest-page #bids > div:not(.celebration-art) { margin-top: 1.75rem !important; }
+body.guest-page #bids .song-request { margin-top: 1.25rem; padding: 1.1rem; }
+body.guest-page #bids .song-request-fields { gap: .55rem .8rem; }
+body.guest-page #bids .song-request h3 { margin-bottom: .75rem; font-size: 1.2rem; }
+
+/* Give the other repeating lists clear grouping without making them oversized. */
+.guest-page :is(#campaigns-display, #registry-list, #venues-display, #sponsors-display, #tiers-display) {
+  gap: .9rem;
+}
+.guest-page :is(.campaign, .registry-gift) {
+  padding: clamp(1rem, 2.2vw, 1.65rem);
+  margin-bottom: .85rem;
+  border-radius: 16px;
+  box-shadow: 0 10px 24px rgba(32, 58, 49, .08);
+}
+.guest-page :is(.campaign, .registry-gift) h3 { font-size: 1.45rem; line-height: 1.25; }
+.guest-page :is(.campaign, .registry-gift) .list-pagination { margin-top: .75rem; }
+.guest-page #ledger-table {
+  overflow: hidden;
+  border: 1px solid #d9d4c7;
+  border-radius: 14px;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--paper);
+  box-shadow: 0 10px 24px rgba(32, 58, 49, .07);
+}
+.guest-page #ledger-table thead th {
+  background: #eee8dc;
+  color: var(--green);
+  font-size: .68rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.guest-page #ledger-table tbody tr:nth-child(even) { background: rgba(169, 181, 162, .12); }
+.guest-page #ledger-table tbody tr:last-child td { border-bottom: 0; }
+.guest-page .sponsor-ad, .guest-page .sponsor-sample {
+  box-shadow: 0 10px 24px rgba(32, 58, 49, .08);
+}
+.guest-page .list-pagination { margin-top: .8rem; }
+.guest-page .list-pagination span {
+  min-width: 5.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  body.guest-page #bids #leaderboard-table tbody tr {
+    background: #17251f !important;
+    border-bottom: 1px solid rgba(210, 224, 207, .14);
+    padding: .6rem .5rem;
+  }
+  body.guest-page #bids #leaderboard-table tbody tr:nth-child(even) { background: #1c2d25 !important; }
+  body.guest-page #bids #leaderboard-table .lb-song { font-size: .88rem; }
+  body.guest-page #bids #leaderboard-table .lb-artist { font-size: .72rem; }
+  body.guest-page #bids #leaderboard-table .lb-total { font-size: .72rem; }
+  body.guest-page #bids #leaderboard-table .lb-bid .buy-btn {
+    min-height: 32px;
+    padding: .3rem .5rem !important;
+    font-size: .62rem;
+  }
+}
