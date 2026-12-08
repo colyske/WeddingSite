@@ -144,7 +144,7 @@
 .quick-setup-callouts .quick-setup-eyebrow { margin-bottom: .8rem; }
 .quick-setup-callouts ol { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
 .quick-setup-callouts li { display: flex; align-items: flex-start; gap: .65rem; color: #30463a; font: 650 .9rem/1.45 Arial, sans-serif; }
-.quick-setup-callouts li span {
+.quick-setup-callouts li > span:first-child {
   flex: 0 0 1.55rem;
   display: grid;
   width: 1.55rem;
