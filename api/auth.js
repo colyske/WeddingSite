@@ -6,7 +6,11 @@ import { contentError } from "../server/content-policy.js";
 const GENERIC_LINK_MESSAGE = "If that email belongs to a Join Our Wedding account, a sign-in link is on its way.";
 const isEmail = value => typeof value === "string" && value.length <= 254 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value);
 const SAFE_RETURN_PATHS = new Set(["/dashboard.html", "/wedding.html", "/account.html", "/admin.html", "/owner.html", "/team.html", "/team-invite.html", "/verify.html", "/referrals.html", "/b2c-recipient.html"]);
-const REFERRAL_CODE = /^[a-f0-9]{32}$/;
+const REFERRAL_CODE = /^(?:[a-f0-9]{32}|[a-hjkmnp-z2-9]{4,32})$/i;
+const normalizeReferralCode = value => {
+  const code = String(value || "");
+  return REFERRAL_CODE.test(code) ? code.toLowerCase() : "";
+};
 const DEFAULT_REFERRAL_CODE = "3b79b3fbb32894bf82dbaf21d2765deb";
 const DEFAULT_REFERRAL_WARNING = "The JoinOurWedding referral is currently unavailable. You can still create or use your account; contact support if you expected referral attribution.";
 const REFERRAL_VALIDATION_WARNING = "The referral link could not be verified. You can still create or use your account; contact support if you expected referral attribution.";
@@ -33,29 +37,18 @@ function safeReturnPath(value, req) {
 async function registrationReferral(returnTo, req) {
   const destination = new URL(safeReturnPath(returnTo, req), siteOrigin(req));
   if (destination.pathname !== "/dashboard.html") return { referral: null, warning: null };
-  const hasExplicitCode = destination.searchParams.has("client_ref");
-  const explicitCode = destination.searchParams.get("client_ref");
-  if (hasExplicitCode && !REFERRAL_CODE.test(explicitCode || "")) return { referral: null, warning: null };
+  const hasShortCode = destination.searchParams.has("cf");
+  const hasLegacyCode = destination.searchParams.has("client_ref");
+  const shortCode = normalizeReferralCode(destination.searchParams.get("cf"));
+  const legacyCode = normalizeReferralCode(destination.searchParams.get("client_ref"));
+  const hasExplicitCode = hasShortCode || hasLegacyCode;
+  if (hasShortCode && hasLegacyCode && (!shortCode || shortCode !== legacyCode)) {
+    return { referral: null, warning: null };
+  }
+  const explicitCode = hasShortCode ? shortCode : legacyCode;
+  if (hasExplicitCode && !explicitCode) return { referral: null, warning: null };
+  // The service-only registration RPC verifies the code; never expose short-code validity publicly.
   const code = hasExplicitCode ? explicitCode : DEFAULT_REFERRAL_CODE;
-  let validation;
-  try {
-    validation = await supabaseRequest("/rest/v1/rpc/referral_validate_code", {
-      method: "POST", body: { p_code: code }
-    });
-  } catch (error) {
-    console.error(hasExplicitCode
-      ? "Registration referral validation failed; continuing without attribution:"
-      : "JoinOurWedding default referral validation failed; continuing without attribution:", error.message);
-    return {
-      referral: null,
-      warning: hasExplicitCode ? REFERRAL_VALIDATION_WARNING : DEFAULT_REFERRAL_WARNING
-    };
-  }
-  if (!validation?.valid) {
-    if (hasExplicitCode) return { referral: null, warning: null };
-    console.error("JoinOurWedding default referral is missing or withdrawn; continuing without attribution.");
-    return { referral: null, warning: DEFAULT_REFERRAL_WARNING };
-  }
   return { referral: { code, isDefault: !hasExplicitCode }, warning: null };
 }
 
@@ -179,8 +172,8 @@ async function exchangeGoogleCode(req, res, body) {
     const role = await roleFor(user.id, accessToken);
     if (!role) return sendJson(res, 503, { error: "Your Join Our Wedding profile is not ready yet. Try again or contact support." });
     let referralWarning = null;
-    const hasExplicitReferral = new URL(safeReturnPath(body.returnTo, req), siteOrigin(req))
-      .searchParams.has("client_ref");
+    const registrationUrl = new URL(safeReturnPath(body.returnTo, req), siteOrigin(req));
+    const hasExplicitReferral = registrationUrl.searchParams.has("client_ref") || registrationUrl.searchParams.has("cf");
     if (isNewGoogleAccount(user) && (body.registration === true || hasExplicitReferral)) {
       const selected = await registrationReferral(body.returnTo, req);
       referralWarning = selected.warning || await saveRegistrationReferral(user.id, selected.referral);

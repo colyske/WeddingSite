@@ -43,7 +43,25 @@
   // Account/OAuth pages always live on the platform root so tokens never live on a wedding subdomain.
   function platformUrl(path) {
     path = path || "/";
-    return onWeddingHost() ? ROOT_ORIGIN + path : path;
+    if (!onWeddingHost()) return path;
+    var destination = new URL(path, ROOT_ORIGIN);
+    if (destination.origin !== ROOT_ORIGIN) return ROOT_ORIGIN + "/";
+    var source = new URLSearchParams(root.location.search);
+    var referralCode = source.get("cf") || source.get("client_ref");
+    if (referralCode) {
+      if (destination.pathname === "/dashboard.html" &&
+          !destination.searchParams.has("cf") && !destination.searchParams.has("client_ref")) {
+        destination.searchParams.set("cf", referralCode);
+      } else if (destination.pathname === "/signin.html") {
+        var next = new URL(destination.searchParams.get("next") || "/dashboard.html", ROOT_ORIGIN);
+        if (next.origin === ROOT_ORIGIN && next.pathname === "/dashboard.html" &&
+            !next.searchParams.has("cf") && !next.searchParams.has("client_ref")) {
+          next.searchParams.set("cf", referralCode);
+          destination.searchParams.set("next", next.pathname + next.search + next.hash);
+        }
+      }
+    }
+    return destination.toString();
   }
   root.WSSite = {
     BASE: BASE, ROOT_ORIGIN: ROOT_ORIGIN, BRAND: "Join Our Wedding",
