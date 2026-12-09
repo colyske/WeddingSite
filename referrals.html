@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#203a31">
   <title>Facilitator Dashboard — Join Our Wedding</title>
   <link rel="icon" type="image/png" sizes="120x120" href="/assets/brand/icon-120.png">
-  <link rel="stylesheet" href="app-shell.css">
+  <link rel="stylesheet" href="app-shell.css?v=account-menu-20261209-2">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="editorial.css">
@@ -245,7 +245,25 @@
 </head>
 <body>
   <main class="wrap">
-    <nav><a href="/">Join Our Wedding</a> &middot; <a href="/dashboard.html">My weddings</a> &middot; <a href="/account.html">Account</a> &middot; <a href="/facilitator.html">Facilitator guide</a></nav>
+    <div class="top">
+      <a class="brand brand-logo" href="/"><img src="/assets/brand/logo-320.jpg" srcset="/assets/brand/logo-160.jpg 160w, /assets/brand/logo-320.jpg 320w, /assets/brand/logo-640.jpg 640w" sizes="130px" width="320" height="276" alt="Join Our Wedding"></a>
+      <div class="top-actions">
+        <div class="account-menu-shell">
+          <button type="button" class="account-menu-trigger" id="account-menu-btn" title="Account menu" aria-controls="account-menu" aria-expanded="false"><span class="account-menu-sigil" aria-hidden="true">♡</span><span>My account</span><span class="account-menu-chevron" aria-hidden="true">⌄</span></button>
+          <nav id="account-menu" class="account-menu" aria-label="Account menu" hidden>
+            <div class="account-menu-role" id="role-display"></div>
+            <a href="/dashboard.html" class="account-menu-item">Your weddings</a>
+            <a href="/referrals.html" class="account-menu-item" aria-current="page">Facilitator dashboard</a>
+            <a href="/account.html" class="account-menu-item">Account settings</a>
+            <button type="button" class="account-menu-item" id="change-password">Change password</button>
+            <a href="/admin.html" class="account-menu-item" style="display:none" id="admin-dashboard" title="Admin dashboard">Admin dashboard</a>
+            <a href="/owner.html" class="account-menu-item" style="display:none" id="owner-profile" title="Platform settings">Platform settings</a>
+            <hr class="account-menu-divider">
+            <button type="button" class="account-menu-item account-menu-item--signout" id="account-sign-out">Sign out</button>
+          </nav>
+        </div>
+      </div>
+    </div>
 
     <header class="ref-header">
       <p class="ref-eyebrow">Your facilitator workspace</p>
@@ -374,6 +392,39 @@
   </main>
 
   <script src="auth-client.js"></script>
+  <script>
+    (() => {
+      const button = document.getElementById("account-menu-btn");
+      const menu = document.getElementById("account-menu");
+      const close = () => { menu.hidden = true; button.setAttribute("aria-expanded", "false"); };
+      button.addEventListener("click", event => {
+        menu.hidden = !menu.hidden;
+        button.setAttribute("aria-expanded", String(!menu.hidden));
+        event.stopPropagation();
+      });
+      document.addEventListener("click", event => {
+        if (!menu.contains(event.target) && !button.contains(event.target)) close();
+      });
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape") { close(); button.focus(); }
+      });
+      document.getElementById("account-sign-out").addEventListener("click", () => {
+        WS.clear();
+        location.replace("/signin.html");
+      });
+      document.getElementById("change-password").addEventListener("click", () => {
+        location.href = "/account.html#password";
+      });
+      const role = WS.role();
+      if (role) {
+        document.getElementById("role-display").textContent = `Role: ${role.charAt(0).toUpperCase() + role.slice(1)}`;
+        if (["admin", "superadmin", "owner"].includes(role)) {
+          document.getElementById("admin-dashboard").style.display = "flex";
+        }
+        if (role === "owner") document.getElementById("owner-profile").style.display = "flex";
+      }
+    })();
+  </script>
   <script src="referral-client.js"></script>
   <script src="referrals.js?v=facilitator-profile-20261209-1"></script>
   <script src="footer.js"></script>
