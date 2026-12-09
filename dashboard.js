@@ -642,15 +642,22 @@
   });
   $("account-menu-btn").addEventListener("click", event => {
     const menu = $("account-menu");
-    const open = menu.style.display === "none";
-    menu.style.display = open ? "block" : "none";
+    const open = menu.hidden;
+    menu.hidden = !open;
     $("account-menu-btn").setAttribute("aria-expanded", String(open));
     event.stopPropagation();
   });
   document.addEventListener("click", event => {
-    if (!$("account-menu").contains(event.target) && event.target !== $("account-menu-btn")) {
-      $("account-menu").style.display = "none";
+    if (!$("account-menu").contains(event.target) && !$("account-menu-btn").contains(event.target)) {
+      $("account-menu").hidden = true;
       $("account-menu-btn").setAttribute("aria-expanded", "false");
+    }
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      $("account-menu").hidden = true;
+      $("account-menu-btn").setAttribute("aria-expanded", "false");
+      $("account-menu-btn").focus();
     }
   });
   $("change-password").addEventListener("click", event => {
