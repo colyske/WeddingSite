@@ -50,10 +50,10 @@ const friendlyColorName = hex => {
 const toSlug = text => String(text).toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 56).replace(/-+$/g, "");
 const REVENUE_FEATURES = ["giving", "sponsors", "featured_sponsors", "song_requests", "vip_seating"];
 const FIELDS = "id,slug,couple_names,welcome_story,cover_image_url,guest_instructions,starter_review_note,wedding_date,time_zone,public_location,currency,revenue_features,max_guest_capacity,palette,attire_notes,palette_names,rsvp_fee_minor,extra_guest_fee_minor,premium_diet_fee_minor,premium_diet_options,allow_in_kind_sponsorship,enabled_payment_methods,background_music_url,faq,travel_info,published_at,created_at,archived_at,unpublished_at,first_published_at,lifecycle_admin_restricted,interactive_creation,page_content,creation_content_reviewed";
-async function ensureWeddingClientProfile(user) {
+async function ensureCreatorProfile(user) {
   const userId = String(user?.id || "");
   if (!UUID.test(userId)) throw new Error("Your signed-in account could not be identified.");
-  const query = `/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=id,platform_role`;
+  const query = `/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=id`;
   let rows = await supabaseRequest(query, { service: true });
   if (!rows?.length) {
     try {
@@ -65,12 +65,7 @@ async function ensureWeddingClientProfile(user) {
     }
     rows = await supabaseRequest(query, { service: true });
   }
-  const role = rows?.[0]?.platform_role;
-  if (!["client", "owner"].includes(role)) {
-    const error = new Error("This account is not set up as a Client account. Sign in with a couple account to create a wedding.");
-    error.status = 403;
-    throw error;
-  }
+  if (!rows?.length) throw new Error("Your account profile is not ready to create a wedding. Please sign in again and retry.");
 }
 
 const DEFAULT_ZONE = "Africa/Nairobi";
@@ -361,7 +356,7 @@ export default async function handler(req, res) {
 
     if (action === "create") {
       if (!methodOnly(req, res, "POST")) return;
-      try { await ensureWeddingClientProfile(session.user); }
+      try { await ensureCreatorProfile(session.user); }
       catch (error) {
         console.error("Wedding creator profile check failed:", error.message);
         return sendJson(res, error.status || 503, { error: error.status === 403
