@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#203a31"><link rel="icon" type="image/png" sizes="120x120" href="/assets/brand/icon-120.png"><link rel="apple-touch-icon" sizes="120x120" href="/assets/brand/icon-120.png">
   <title>Join Our Wedding — Wedding Editor</title>
   <link rel="stylesheet" href="sponsor-cards.css">
-  <link rel="stylesheet" href="app-shell.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="editorial.css"><link rel="stylesheet" href="guided-setup.css"><link rel="stylesheet" href="quick-start-visual.css?v=quick-start-gift-20261208-3"><link rel="stylesheet" href="/quick-start-label-fix.css?v=2"><link rel="stylesheet" href="interactive-wedding.css?v=publish-20261208"><script src="ornaments.js" defer></script>
+  <link rel="stylesheet" href="app-shell.css?v=account-menu-20261209-1"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="editorial.css"><link rel="stylesheet" href="guided-setup.css"><link rel="stylesheet" href="quick-start-visual.css?v=quick-start-gift-20261208-3"><link rel="stylesheet" href="/quick-start-label-fix.css?v=2"><link rel="stylesheet" href="interactive-wedding.css?v=publish-20261208"><script src="ornaments.js" defer></script>
   <style>
     .venue-item { padding: 1rem; border: 2px solid #ddd; border-radius: 8px; background: #fafbf9; margin-bottom: 1rem; }
     .venue-item input[type="text"], .venue-item input[type="url"], .venue-item textarea {
@@ -83,23 +83,23 @@
   <div class="wrap">
     <div class="top">
       <a class="brand brand-logo" href="/"><img src="/assets/brand/logo-320.jpg" srcset="/assets/brand/logo-160.jpg 160w, /assets/brand/logo-320.jpg 320w, /assets/brand/logo-640.jpg 640w" sizes="130px" width="320" height="276" alt="Join Our Wedding"></a>
-      <div style="display: flex; gap: 1rem; align-items: center;">
+<div class="top-actions">
         <button type="button" class="link" id="back">← Back to My Weddings</button>
-        <div style="position: relative;">
-          <button type="button" class="link" id="account-menu-btn" title="Account menu">👤 Account ▼</button>
-          <div id="account-menu" style="display: none; position: absolute; right: 0; top: 100%; background: white; border: 1px solid #ddd; border-radius: 4px; min-width: 200px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); z-index: 100;">
-            <div style="padding: 0.75rem 1rem;">
-              <div class="fine" style="margin-bottom: 0.5rem;" id="role-display"></div>
-              <a href="/account.html" class="link" style="display: block; text-align: left; width: 100%; padding: 0.5rem 0; border: none; background: none; cursor: pointer; text-decoration: none; color: #0066cc;">Account Settings</a>
-              <button type="button" class="link" id="change-password" style="display: block; text-align: left; width: 100%; padding: 0.5rem 0; border: none; background: none; cursor: pointer;">Change password</button>
-              <a href="/admin.html" class="link" style="display: none;" id="admin-dashboard" title="Admin Dashboard">Admin Dashboard</a>
-              <a href="/owner.html" class="link" style="display: none;" id="owner-profile" title="Platform settings">Platform settings</a>
-              <hr style="margin: 0.5rem 0; border: none; border-top: 1px solid #ddd;">
-              <button type="button" class="link" id="account-sign-out" style="display: block; text-align: left; width: 100%; padding: 0.5rem 0; border: none; background: none; cursor: pointer;">Sign out</button>
-            </div>
-          </div>
+        <div class="account-menu-shell">
+          <button type="button" class="account-menu-trigger" id="account-menu-btn" title="Account menu" aria-controls="account-menu" aria-expanded="false"><span class="account-menu-sigil" aria-hidden="true">♕</span><span>My account</span><span class="account-menu-chevron" aria-hidden="true">⌄</span></button>
+          <nav id="account-menu" class="account-menu" aria-label="Account menu" hidden>
+            <div class="account-menu-role" id="role-display"></div>
+            <a href="/dashboard.html" class="account-menu-item">Your weddings</a>
+            <a href="/referrals.html" class="account-menu-item">Facilitator dashboard</a>
+            <a href="/account.html" class="account-menu-item">Account settings</a>
+            <button type="button" class="account-menu-item" id="change-password">Change password</button>
+            <a href="/admin.html" class="account-menu-item" style="display:none" id="admin-dashboard" title="Admin dashboard">Admin dashboard</a>
+            <a href="/owner.html" class="account-menu-item" style="display:none" id="owner-profile" title="Platform settings">Platform settings</a>
+            <hr class="account-menu-divider">
+            <button type="button" class="account-menu-item account-menu-item--signout" id="account-sign-out">Sign out</button>
+          </nav>
         </div>
-        <button type="button" class="link" id="sign-out" style="position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden;">Sign out</button>
+        <button type="button" class="link" id="sign-out" style="position:absolute;width:1px;height:1px;padding:0;border:0;overflow:hidden">Sign out</button>
       </div>
     </div>
 
