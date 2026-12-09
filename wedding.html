@@ -37,6 +37,47 @@
     .tier-item textarea { resize: vertical; min-height: 50px; }
     .remove-tier { padding: 0.5rem 1rem; background: #d9534f; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 0.9rem; }
   </style>
+  <style>
+    /* Keep the wedding-link action a compact button beside the URL field. */
+    #publish-success-share-panel .ws-share-link-row,
+    #published-share-panel .ws-share-link-row,
+    #share-panel .ws-share-link-row {
+      display: flex !important;
+      align-items: center !important;
+      gap: .55rem !important;
+      min-width: 0;
+    }
+    #publish-success-share-panel .ws-share-link-row .ws-share-copy,
+    #published-share-panel .ws-share-link-row .ws-share-copy,
+    #share-panel .ws-share-link-row .ws-share-copy {
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      width: auto !important;
+      min-width: max-content !important;
+      max-width: none !important;
+      flex: 0 0 auto !important;
+      white-space: nowrap !important;
+    }
+    #publish-success-share-panel .ws-share-link-row .ws-share-url,
+    #published-share-panel .ws-share-link-row .ws-share-url,
+    #share-panel .ws-share-link-row .ws-share-url {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    @media (max-width: 420px) {
+      #publish-success-share-panel .ws-share-link-row,
+      #published-share-panel .ws-share-link-row,
+      #share-panel .ws-share-link-row {
+        flex-wrap: wrap;
+      }
+      #publish-success-share-panel .ws-share-link-row .ws-share-copy,
+      #published-share-panel .ws-share-link-row .ws-share-copy,
+      #share-panel .ws-share-link-row .ws-share-copy {
+        min-height: 42px;
+      }
+    }
+  </style>
 </head>
 <body>
   <div class="wrap">
