@@ -1687,7 +1687,12 @@
         if (!res.ok) return notice(data.error || "Could not load wedding.", true);
 
         let w = data.wedding;
-        const showPublishSuccess = new URLSearchParams(location.search).get("showPublishSuccess") === "1";
+        const launchFlag = new URLSearchParams(location.search).get("showPublishSuccess") === "1";
+        const firstPublishedAt = Date.parse(w.first_published_at || w.published_at || "");
+        const justPublished = Boolean(w.published_at) && Number.isFinite(firstPublishedAt) &&
+          Date.now() - firstPublishedAt < 15 * 60 * 1000;
+        const alreadyShown = sessionStorage.getItem(`ws-publish-success-shown:${w.id}`) === "1";
+        const showPublishSuccess = launchFlag || (justPublished && !alreadyShown);
         let publishRetryError = "";
         if (showPublishSuccess && !w.published_at) {
           try {
@@ -1927,6 +1932,7 @@
           const cleanUrl = new URL(location.href);
           cleanUrl.searchParams.delete("showPublishSuccess");
           history.replaceState(history.state, "", cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+          try { sessionStorage.setItem(`ws-publish-success-shown:${w.id}`, "1"); } catch {}
         }
         if (!weddingGuide) {
           weddingGuide = WSGuidedSetup.create($("edit-form"), {
