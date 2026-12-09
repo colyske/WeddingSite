@@ -88,6 +88,14 @@
         ? `Active since ${formatDate(account.consent_at)}`
         : "Paused";
 
+      try {
+        const profile = await WSReferrals.request("facilitator-profile");
+        $("facilitator-full-name").value = profile.fullName || "";
+        $("facilitator-mpesa-number").value = profile.mpesaNumber || "";
+      } catch (error) {
+        $("facilitator-profile-status").textContent = error.message || "Your details could not be loaded.";
+      }
+
       const shortCode = account.short_code || account.code;
       $("referral-short-code").textContent = shortCode || "Unavailable";
       currentDirectLink = account.opted_in ? `${location.origin}/dashboard.html?cf=${encodeURIComponent(shortCode)}` : "";
@@ -165,6 +173,28 @@
       }));
     }
   }
+
+  $("facilitator-profile-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const button = $("facilitator-profile-save");
+    const status = $("facilitator-profile-status");
+    button.disabled = true;
+    status.textContent = "Saving…";
+    try {
+      const result = await WSReferrals.request("facilitator-profile", {
+        fullName: $("facilitator-full-name").value.trim(),
+        mpesaNumber: $("facilitator-mpesa-number").value.trim()
+      });
+      $("facilitator-full-name").value = result.fullName || "";
+      $("facilitator-mpesa-number").value = result.mpesaNumber || "";
+      status.textContent = "Your facilitator details are saved.";
+    } catch (error) {
+      status.textContent = error.message || "Your details could not be saved. Please try again.";
+    } finally {
+      button.disabled = false;
+    }
+  });
 
   $("referral-consent-form").addEventListener("submit", async event => {
     event.preventDefault();

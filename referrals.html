@@ -69,6 +69,45 @@
       background: #f6f1e4;
       border-color: #c9ab6b;
     }
+    .facilitator-profile-form {
+      background: linear-gradient(135deg, #fffdf8 0%, #f7f0df 100%);
+      border-color: #d8c39a;
+    }
+    .facilitator-profile-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .9rem;
+      margin: .8rem 0;
+    }
+    .facilitator-profile-fields label {
+      display: grid;
+      gap: .35rem;
+      color: #203a31;
+      font-weight: 650;
+    }
+    .facilitator-profile-fields input {
+      width: 100%;
+      min-width: 0;
+      margin: 0;
+      background: #fffdf8;
+      border: 1px solid #d8c39a;
+      border-radius: 9px;
+      padding: .75rem .85rem;
+    }
+    .facilitator-profile-actions {
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+      flex-wrap: wrap;
+    }
+    #facilitator-profile-status {
+      margin: 0;
+      color: #536658;
+      font-size: .9rem;
+    }
+    @media (max-width: 620px) {
+      .facilitator-profile-fields { grid-template-columns: 1fr; }
+    }
     .ref-block-head {
       display: flex;
       flex-wrap: wrap;
@@ -230,6 +269,25 @@
       </div>
       <p class="ref-hint">Your short code: <strong id="referral-short-code"></strong>. Older long referral links remain valid.</p>
 
+      <form id="facilitator-profile-form" class="ref-block facilitator-profile-form">
+        <div class="ref-block-head">
+          <h3>Your facilitator details</h3>
+        </div>
+        <p class="ref-hint">Add your full name and M-Pesa number to your private facilitator profile.</p>
+        <div class="facilitator-profile-fields">
+          <label for="facilitator-full-name">Full name
+            <input id="facilitator-full-name" name="fullName" type="text" maxlength="120" autocomplete="name" required>
+          </label>
+          <label for="facilitator-mpesa-number">M-Pesa number
+            <input id="facilitator-mpesa-number" name="mpesaNumber" type="tel" inputmode="tel" autocomplete="tel" placeholder="+254 7XX XXX XXX" required>
+          </label>
+        </div>
+        <div class="facilitator-profile-actions">
+          <button id="facilitator-profile-save" type="submit">Save details</button>
+          <p id="facilitator-profile-status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+
       <!-- 1. Sample Wedding Link First -->
       <div id="showcase-share-wrap" class="ref-block featured" hidden>
         <div class="ref-block-head">
@@ -317,7 +375,7 @@
 
   <script src="auth-client.js"></script>
   <script src="referral-client.js"></script>
-  <script src="referrals.js"></script>
+  <script src="referrals.js?v=facilitator-profile-20261209-1"></script>
   <script src="footer.js"></script>
 </body>
 </html>

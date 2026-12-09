@@ -197,8 +197,23 @@ async function exchangeGoogleCode(req, res, body) {
 }
 
 async function roleFor(userId, token) {
+  const query = `/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=platform_role`;
+  let rows;
+  try { rows = await supabaseRequest(query, { token }); }
+  catch { return null; }
+  if (rows?.length) return rows[0].platform_role || null;
+
+  // Only add the ordinary default role when no profile exists. Never upsert or
+  // change an existing administrator/owner role.
   try {
-    const rows = await supabaseRequest(`/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=platform_role`, { token });
+    await supabaseRequest("/rest/v1/profiles", {
+      service: true, method: "POST", body: { id: userId, platform_role: "client" }
+    });
+  } catch (error) {
+    if (!/23505|duplicate|unique/i.test(error.message || "")) return null;
+  }
+  try {
+    rows = await supabaseRequest(query, { token });
     return rows?.[0]?.platform_role || null;
   } catch {
     return null;
@@ -308,24 +323,19 @@ export default async function handler(req, res) {
         }
         return sendJson(res, 400, { error: result.data?.msg || "Could not create account. Please try again." });
       }
-      // Account created. Supabase auth trigger will auto-create profile via handle_new_user() trigger.
-      // If trigger fails or is not set up, create profile now using service role key.
+      // The auth trigger normally creates this profile; add a default only if it
+      // is missing. A plain insert prevents overwriting an existing privileged role.
       try {
         const userId = result.data?.user?.id;
         if (userId && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-          const { url } = supabaseConfig();
-          await fetch(`${url}/rest/v1/profiles`, {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`,
-              "Content-Type": "application/json",
-              Prefer: "resolution=merge-duplicates"
-            },
-            body: JSON.stringify({ id: userId, platform_role: "Client" })
-          }).catch(err => console.warn("Could not create profile (will retry on sign-in):", err.message));
+          await supabaseRequest("/rest/v1/profiles", {
+            service: true, method: "POST", body: { id: userId, platform_role: "client" }
+          });
         }
-      } catch (e) {
-        console.warn("Profile creation error (non-fatal):", e.message);
+      } catch (error) {
+        if (!/23505|duplicate|unique/i.test(error.message || "")) {
+          console.warn("Profile creation error (non-fatal):", error.message);
+        }
       }
       const referralWarning = selectedReferral.warning ||
         await saveRegistrationReferral(result.data?.user?.id, selectedReferral.referral);

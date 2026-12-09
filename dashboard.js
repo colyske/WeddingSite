@@ -381,17 +381,20 @@
 
   function renderSubmit() {
     $("create-submit").disabled = state.submitting || !!state.created || starterLoading;
+    const instantPublish = quickStartDetails || selectedStarter?.source?.styleSlug === "showcase-wedding";
     $("create-submit").textContent = state.created
-      ? "Page created" : state.submitting ? "Creating your page…" : "Continue to your wedding page";
+      ? (state.created.published ? "Wedding published" : "Page created")
+      : state.submitting ? "Preparing your wedding…" : instantPublish ? "Publish my wedding" : "Continue to your wedding page";
   }
 
   function renderCreated() {
     const element = $("created");
     if (!state.created) { element.hidden = true; element.replaceChildren(); return; }
     element.hidden = false;
-    element.innerHTML = `<h2>Your draft is ready</h2><p><strong>${esc(state.created.names)}</strong></p>` +
-      `<p>Your page is ready. You can change the names, date and Wedding Fund goal, or add venues and other details later.</p>` +
-      `<a class="btn" href="/wedding.html?id=${encodeURIComponent(state.created.weddingId)}#step=couple">Open my wedding page</a>`;
+    const published = state.created.published === true;
+    element.innerHTML = `<h2>${published ? "Your wedding is live" : "Your draft is ready"}</h2><p><strong>${esc(state.created.names)}</strong></p>` +
+      `<p>${published ? "Your page is published. You can keep personalizing it in your editor whenever you’re ready." : "Your page is saved. You can review it in your editor and publish when it’s ready."}</p>` +
+      `<a class="btn" href="/wedding.html?id=${encodeURIComponent(state.created.weddingId)}#step=couple">Open my wedding editor</a>`;
   }
 
   function renderWeddings() {
@@ -560,7 +563,23 @@
         throw new Error(data.error || `We could not create your wedding page (HTTP ${response.status}). Your answers are still here.`);
       }
       if (!data.weddingId || !data.slug) throw new Error("We couldn't create your wedding address. Your answers are still here; please try again.");
-      state.created = { weddingId: data.weddingId, slug: data.slug, names, weddingDate };
+      let publicationIssue = "";
+      const shouldPublishNow = payload.interactiveCreation === true;
+      if (shouldPublishNow) {
+        try {
+          const publishResponse = await WS.api("/api/weddings?action=publish", {
+            method: "POST", body: JSON.stringify({ weddingId: data.weddingId })
+          });
+          const publishData = await publishResponse.json().catch(() => ({}));
+          if (!publishResponse.ok || publishData.published !== true) {
+            publicationIssue = publishData.error || "We couldn’t finish publishing automatically.";
+          }
+        } catch (error) {
+          publicationIssue = error.message || "We couldn’t finish publishing automatically.";
+        }
+      }
+      state.created = { weddingId: data.weddingId, slug: data.slug, names, weddingDate,
+        published: shouldPublishNow && !publicationIssue };
       if (selectedStarter) {
         selectedStarter.completed = true;
         rememberStarter();
@@ -573,7 +592,11 @@
         if (!selectedStarter) sessionStorage.removeItem(createKey);
         if ($("include-legacy-answers")?.checked) sessionStorage.removeItem(legacyAnswersKey);
       } catch (error) { console.error("Could not clear saved create answers:", error); }
-      setNotice("Your draft is saved. Opening the wedding guide…", "good");
+      setNotice(publicationIssue
+        ? `Your page is saved. Opening the editor to finish publishing: ${publicationIssue}`
+        : state.created.published
+          ? "Your wedding is published. Opening your editor…"
+          : "Your draft is saved. Opening your wedding editor…", publicationIssue ? "bad" : "good");
       renderCreated();
       renderSubmit();
       location.replace(`/wedding.html?id=${encodeURIComponent(data.weddingId)}#step=couple`);
