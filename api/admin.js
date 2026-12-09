@@ -17,68 +17,6 @@ import {
 const rpc = (name, token, body = {}) =>
   supabaseRequest(`/rest/v1/rpc/${name}`, { token, method: "POST", body });
 
-async function referralServiceRows(table, select, filter, ids, orderBy) {
-  const rows = [];
-  const pageSize = 1000;
-  for (let start = 0; start < ids.length; start += 80) {
-    const chunk = ids.slice(start, start + 80);
-    const base = `/rest/v1/${table}?select=${select}&${filter}=in.(${chunk.join(",")})&order=${orderBy}.asc`;
-    let offset = 0;
-    while (true) {
-      const page = await supabaseRequest(`${base}&limit=${pageSize}&offset=${offset}`, { service: true });
-      if (!Array.isArray(page)) break;
-      rows.push(...page);
-      if (page.length < pageSize) break;
-      offset += pageSize;
-    }
-  }
-  return rows;
-}
-async function adminUserReferralMetrics(users) {
-  const userIds = [...new Set(users.map(user => user.id).filter(id => UUID.test(String(id || ""))))];
-  if (!userIds.length) return users.map(user => ({
-    ...user, facilitator_status: "No", referred_wedding_count: 0, facilitator_earnings: [], facilitator_metrics_available: true
-  }));
-  const [accounts, attributions] = await Promise.all([
-    referralServiceRows("referral_accounts", "user_id,opted_in", "user_id", userIds, "user_id"),
-    referralServiceRows("referral_attributions", "referrer_id,wedding_id", "referrer_id", userIds, "wedding_id")
-  ]);
-  const accountByUser = new Map(accounts.map(account => [account.user_id, account]));
-  const weddingsByReferrer = new Map();
-  const referrerByWedding = new Map();
-  for (const row of attributions) {
-    if (!weddingsByReferrer.has(row.referrer_id)) weddingsByReferrer.set(row.referrer_id, new Set());
-    weddingsByReferrer.get(row.referrer_id).add(row.wedding_id);
-    referrerByWedding.set(row.wedding_id, row.referrer_id);
-  }
-  const weddingIds = [...referrerByWedding.keys()];
-  const balances = weddingIds.length
-    ? await referralServiceRows("referral_balances", "wedding_id,currency,held_estimate_minor", "wedding_id", weddingIds, "contribution_id")
-    : [];
-  const earningsByUser = new Map();
-  for (const row of balances) {
-    const userId = referrerByWedding.get(row.wedding_id);
-    const currency = String(row.currency || "").trim();
-    if (!userId || !currency) continue;
-    if (!earningsByUser.has(userId)) earningsByUser.set(userId, new Map());
-    const amounts = earningsByUser.get(userId);
-    amounts.set(currency, (amounts.get(currency) || 0n) + BigInt(String(row.held_estimate_minor || 0)));
-  }
-  return users.map(user => {
-    const account = accountByUser.get(user.id);
-    const amounts = earningsByUser.get(user.id);
-    return {
-      ...user,
-      facilitator_status: account ? (account.opted_in ? "Active" : "Paused") : "No",
-      referred_wedding_count: weddingsByReferrer.get(user.id)?.size || 0,
-      facilitator_earnings: amounts
-        ? [...amounts.entries()].map(([currency, minor]) => ({ currency, amount_minor: minor.toString() }))
-        : [],
-      facilitator_metrics_available: true
-    };
-  });
-}
-
 // Owner-only diagnostics: booleans and the public callback address only. Never returns
 // credentials, tokens or the shortcode. The optional health probe is OAuth token only
 // (never STK push or query) and runs only when credentials point at production.
@@ -139,13 +77,22 @@ const GET_ACTIONS = {
   weddings: async (t) => ({ weddings: await rpc("admin_list_weddings", t) }),
   users: async (t, q) => {
     const users = await rpc("admin_list_users", t, { p_search: q.search || null });
-    try { return { users: await adminUserReferralMetrics(users || []) }; }
-    catch (error) {
+    try {
+      const metrics = await rpc("admin_user_facilitator_metrics", t, {
+        p_user_ids: (users || []).map(user => user.id).filter(id => UUID.test(String(id || "")))
+      });
+      const byId = new Map((metrics || []).map(item => [item.user_id, item]));
+      return { users: (users || []).map(user => {
+        const metric = byId.get(user.id);
+        return { ...user, facilitator_status: metric?.facilitator_status || "Unavailable",
+          referred_wedding_count: metric?.referred_wedding_count ?? null,
+          facilitator_earnings: metric?.facilitator_earnings || null,
+          facilitator_metrics_available: Boolean(metric) };
+      }) };
+    } catch (error) {
       console.error("Admin facilitator metrics could not be loaded:", error.message);
-      return { users: (users || []).map(user => ({
-        ...user, facilitator_status: "Unavailable", referred_wedding_count: null,
-        facilitator_earnings: null, facilitator_metrics_available: false
-      })) };
+      return { users: (users || []).map(user => ({ ...user, facilitator_status: "Unavailable",
+        referred_wedding_count: null, facilitator_earnings: null, facilitator_metrics_available: false })) };
     }
   },
   ledger: async (t) => ({ ledger: await rpc("admin_ledger", t, { p_limit: 500 }) }),
