@@ -195,7 +195,7 @@
         const task = kind || tasks[section] || ({ couple: "names", money: "currency", theme: "palette", guests: "rsvp" })[step];
         const scopes = {
           names: ["Edit names", '[data-edit-part="names"]'],
-          address: ["Edit wedding address", "#wedding-address"],
+          address: ["Copy or edit wedding link", "#wedding-address"],
           story: ["Edit your story", '[data-edit-part="story"]'],
           cover: ["Edit cover photo", '[data-edit-part="cover"]'],
           date: ["Wedding date & time zone", '[data-edit-part="date"]'],

@@ -225,7 +225,7 @@ test("interactive desktop/mobile renderer edits, saves, isolates guest activity 
       assert.equal(await page.locator("#welcome-story").isVisible(), false, "wording is separate from the story");
       await page.locator("[data-guide-save]").click();
       await page.waitForFunction(() => !document.querySelector(".interactive-dialog").open);
-      await frame.getByRole("button", { name: "Edit wedding address", exact: true }).click();
+      await frame.getByRole("button", { name: "Copy or edit wedding link", exact: true }).click();
       assert.equal(await page.locator("#wedding-slug").isVisible(), true);
       assert.equal(await page.locator("#couple-names").isVisible(), false);
       await page.locator("#wedding-slug").fill("taken-address");

@@ -132,7 +132,7 @@
     }
     address.hidden = !data.site.wedding.couple_names?.trim();
     address.querySelector("span").textContent = `https://${data.site.wedding.slug}.joinourwedding.site`;
-    addEditor(welcome, "Edit wedding address", "couple", "address");
+    addEditor(welcome, "Copy or edit wedding link", "couple", "address");
     if (!document.getElementById("private-preview-note")) {
       const sampleNote = document.createElement("p");
       sampleNote.id = "private-preview-note";

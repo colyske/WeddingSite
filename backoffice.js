@@ -2,7 +2,7 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => WS.esc(s);
-  const SEC = { overview: "Overview", operations: "Operations", weddings: "Weddings", users: "Users & roles", fees: "Fees & settings", referrals: "Client referrals", ledger: "Ledger", payouts: "Payouts", b2c: "M-Pesa B2C", audit: "Audit log", security: "Security" };
+  const SEC = { overview: "Overview", operations: "Operations", weddings: "Weddings", users: "Clients & roles", fees: "Fees & settings", referrals: "Client referrals", ledger: "Ledger", payouts: "Payouts", b2c: "M-Pesa B2C", audit: "Audit log", security: "Security" };
   let role = "";
   let cache = {};
   let manualSetup;
@@ -371,16 +371,24 @@
       const canRole = ["owner", "superadmin"].includes(role);
       const me = WS.session().user?.id;
       mountPaged(el, "users", {
-        title: "Users & roles",
+        title: "Clients & roles",
         intro: canRole ? "SuperAdmins can manage clients and regular Admins. Only the protected Owner manages SuperAdmins. Self-changes and Owner reassignment are prohibited; changes are audited." : "Client and regular Admin roles are visible for support. Only SuperAdmins and the protected Owner may change roles.",
-        head: ["Email", "Name", "Role", "Weddings", "Joined"],
+        head: ["Email", "Name", "Role", "Weddings owned", "Facilitator", "Referred weddings", "Earnings balance", "Joined"],
         items: users,
-        text: (u) => [u.email, u.display_name, u.platform_role].join(" "),
+        text: (u) => [u.email, u.display_name, u.platform_role, u.facilitator_status, u.referred_wedding_count].join(" "),
         row: (u) => {
           const sel = canRole && u.id !== me && u.platform_role !== "owner" && (role === "owner" || u.platform_role !== "superadmin")
             ? `<select data-role-for="${esc(u.id)}" aria-label="Role for ${esc(u.email)}">${(role === "owner" ? ["client", "admin", "superadmin"] : ["client", "admin"]).map((r) => `<option value="${r}"${r === u.platform_role ? " selected" : ""}>${r}</option>`).join("")}</select> ${btn("Apply", `data-setrole="${esc(u.id)}"`)}`
             : esc(u.platform_role);
-          return `<tr><td>${esc(u.email || "-")}</td><td>${esc(u.display_name || "-")}</td><td>${sel}</td><td>${u.wedding_count}</td><td>${date(u.created_at)}</td></tr>`;
+          const facilitatorStatus = u.facilitator_metrics_available === false ? "Unavailable" : u.facilitator_status || "No";
+          const referredCount = u.facilitator_metrics_available === false ? "Unavailable" : String(u.referred_wedding_count ?? 0);
+          const earnings = u.facilitator_metrics_available === false ? "Unavailable" :
+            (u.facilitator_earnings?.length
+              ? "Est. " + u.facilitator_earnings.map(item => WS.money(Number(item.amount_minor), item.currency, false)).join(" · ")
+              : "—");
+          return `<tr><td>${esc(u.email || "-")}</td><td>${esc(u.display_name || "-")}</td><td>${sel}</td>
+            <td>${u.wedding_count ?? 0}</td><td>${esc(facilitatorStatus)}</td><td>${esc(referredCount)}</td>
+            <td title="Estimated facilitator share, grouped by wedding currency">${esc(earnings)}</td><td>${date(u.created_at)}</td></tr>`;
         }
       });
     },
