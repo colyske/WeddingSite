@@ -599,7 +599,8 @@
           : "Your draft is saved. Opening your wedding editor…", publicationIssue ? "bad" : "good");
       renderCreated();
       renderSubmit();
-      location.replace(`/wedding.html?id=${encodeURIComponent(data.weddingId)}#step=couple`);
+      const publishPopup = state.created.published ? "&showPublishSuccess=1" : "";
+      location.replace(`/wedding.html?id=${encodeURIComponent(data.weddingId)}${publishPopup}#step=couple`);
     } catch (error) {
       console.error("Create wedding failed:", error);
       setNotice(`${error.message || "We couldn't reach the server."} Please try again; your answers are still here.`, "bad");
