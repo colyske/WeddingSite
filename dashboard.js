@@ -564,7 +564,7 @@
       }
       if (!data.weddingId || !data.slug) throw new Error("We couldn't create your wedding address. Your answers are still here; please try again.");
       let publicationIssue = "";
-      const shouldPublishNow = payload.interactiveCreation === true;
+      const shouldPublishNow = payload.interactiveCreation === true || Boolean(quickStartDetails);
       if (shouldPublishNow) {
         try {
           const publishResponse = await WS.api("/api/weddings?action=publish", {
@@ -599,7 +599,7 @@
           : "Your draft is saved. Opening your wedding editor…", publicationIssue ? "bad" : "good");
       renderCreated();
       renderSubmit();
-      const publishPopup = state.created.published ? "&showPublishSuccess=1" : "";
+      const publishPopup = (state.created.published || shouldPublishNow || quickStartDetails) ? "&showPublishSuccess=1" : "";
       location.replace(`/wedding.html?id=${encodeURIComponent(data.weddingId)}${publishPopup}#step=couple`);
     } catch (error) {
       console.error("Create wedding failed:", error);

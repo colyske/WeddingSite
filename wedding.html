@@ -1686,7 +1686,17 @@
         const data = await res.json();
         if (!res.ok) return notice(data.error || "Could not load wedding.", true);
 
-        const w = data.wedding;
+        let w = data.wedding;
+        const showPublishSuccess = new URLSearchParams(location.search).get("showPublishSuccess") === "1";
+        let publishRetryError = "";
+        if (showPublishSuccess && !w.published_at) {
+          try {
+            const publishResult = await postAction("publish");
+            w = { ...w, ...(publishResult.wedding || {}), published_at: publishResult.wedding?.published_at || new Date().toISOString() };
+          } catch (error) {
+            publishRetryError = error.message || "Your page is saved, but it could not be published automatically.";
+          }
+        }
         const quickPublish = w.interactive_creation === true;
         $("story-publish-hint").textContent = quickPublish ? "(edit whenever you like)" : "(needed before publishing)";
         $("date-publish-hint").textContent = quickPublish
@@ -1892,22 +1902,28 @@
           loadBids();
         }
 
-        const showPublishSuccess = new URLSearchParams(location.search).get("showPublishSuccess") === "1";
-        if (w.published_at && showPublishSuccess) {
-          const liveUrl = WSShare.guestUrl(w.slug);
-          $("publish-confirmation-state").hidden = true;
-          $("publish-success-state").hidden = false;
+        if (showPublishSuccess) {
           $("publish-section").hidden = false;
           $("edit-section").hidden = true;
-          $("published-section").hidden = true;
-          $("rsvps-section").hidden = false;
-          $("bids-section").hidden = false;
-          $("seating-section").hidden = false;
-          $("withdrawals-section").hidden = false;
-          $("publish-success-share-panel").innerHTML = WSShare.panelHTML(liveUrl, {
-            title: w.couple_names || "Our wedding", published: true
-          });
-          $("publish-success-view").href = liveUrl;
+          const liveUrl = WSShare.guestUrl(w.slug);
+          if (w.published_at) {
+            $("publish-confirmation-state").hidden = true;
+            $("publish-success-state").hidden = false;
+            $("published-section").hidden = true;
+            $("rsvps-section").hidden = false;
+            $("bids-section").hidden = false;
+            $("seating-section").hidden = false;
+            $("withdrawals-section").hidden = false;
+            $("publish-success-share-panel").innerHTML = WSShare.panelHTML(liveUrl, {
+              title: w.couple_names || "Our wedding", published: true
+            });
+            $("publish-success-view").href = liveUrl;
+          } else {
+            $("publish-confirmation-state").hidden = false;
+            $("publish-success-state").hidden = true;
+            $("publish-message").textContent = publishRetryError || "Your wedding is saved. Confirm publishing to make its link live.";
+            $("publish-message").hidden = false;
+          }
           const cleanUrl = new URL(location.href);
           cleanUrl.searchParams.delete("showPublishSuccess");
           history.replaceState(history.state, "", cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
