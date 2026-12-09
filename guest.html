@@ -1676,6 +1676,24 @@ const payIntent = WSPaymentIntent.create({ name: slug });
     }
   }
 
+  // Elegant, keyboard-friendly section menu on compact screens.
+  const weddingNav = document.getElementById("wedding-nav-links");
+  const weddingNavToggle = document.getElementById("wedding-nav-toggle");
+  if (weddingNav && weddingNavToggle) {
+    const setWeddingNavOpen = open => {
+      weddingNav.classList.toggle("is-open", open);
+      weddingNavToggle.setAttribute("aria-expanded", String(open));
+      const mark = weddingNavToggle.querySelector("[aria-hidden]");
+      if (mark) mark.textContent = open ? "−" : "+";
+    };
+    weddingNavToggle.addEventListener("click", () => setWeddingNavOpen(weddingNavToggle.getAttribute("aria-expanded") !== "true"));
+    weddingNav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => setWeddingNavOpen(false)));
+    document.addEventListener("keydown", event => { if (event.key === "Escape") setWeddingNavOpen(false); });
+    document.addEventListener("click", event => {
+      if (!weddingNav.contains(event.target) && !weddingNavToggle.contains(event.target)) setWeddingNavOpen(false);
+    });
+  }
+
   // Smooth scroll for nav links
   document.querySelectorAll("nav.sticky-nav a").forEach(link => {
     link.addEventListener("click", e => {

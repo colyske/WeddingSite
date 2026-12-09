@@ -1140,3 +1140,115 @@ body.guest-page #bids #leaderboard-table .lb-total { font-size: clamp(.68rem, .8
   body.guest-page #ledger-table tbody td:nth-child(2)::before,
   body.guest-page #ledger-table tbody td:nth-child(4)::before { align-self: flex-start; }
 }
+
+
+/* Wedding stationery navigation: a warm, jewel-toned section menu. */
+.guest-page nav.sticky-nav {
+  box-sizing: border-box;
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 34%, #fff);
+  box-shadow: 0 8px 28px rgba(35, 51, 42, .09);
+  backdrop-filter: blur(18px);
+}
+.guest-page nav.sticky-nav .monogram {
+  background: linear-gradient(145deg, #d7bd7b, #f7e8bd 52%, #b18c45) !important;
+  color: #203a31;
+  box-shadow: 0 0 0 3px rgba(215,189,123,.16), inset 0 1px rgba(255,255,255,.7);
+}
+.guest-page nav.sticky-nav .nav-links a {
+  position: relative;
+  justify-content: center;
+  color: var(--green) !important;
+  font-size: .66rem;
+  font-weight: 700;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  transition: color .2s ease, transform .2s ease;
+}
+.guest-page nav.sticky-nav .nav-links a::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  right: 50%;
+  bottom: .2rem;
+  height: 1px;
+  background: var(--gold);
+  transition: left .2s ease, right .2s ease;
+}
+.guest-page nav.sticky-nav .nav-links a:hover { color: #8b6b2f !important; transform: translateY(-1px); }
+.guest-page nav.sticky-nav .nav-links a:hover::after { left: .35rem; right: .35rem; }
+.guest-page #wedding-nav-toggle {
+  display: none;
+  align-items: center;
+  gap: .65rem;
+  min-height: 42px;
+  padding: .55rem .95rem;
+  border: 1px solid color-mix(in srgb, var(--gold) 62%, #fff);
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #fffdf8, #f4ead2) !important;
+  color: var(--green) !important;
+  box-shadow: 0 5px 16px rgba(47,57,42,.08);
+  font-size: .66rem;
+  font-weight: 800;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.guest-page #wedding-nav-toggle span {
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--green);
+  color: #f8e9bd;
+  font-size: .9rem;
+  line-height: 1;
+}
+@media (max-width: 1100px) {
+  .guest-page nav.sticky-nav {
+    position: fixed;
+    display: flex !important;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .45rem .7rem !important;
+    padding: .55rem 4vw !important;
+    min-height: 64px;
+  }
+  .guest-page #wedding-nav-toggle { display: inline-flex !important; }
+  .guest-page nav.sticky-nav .nav-links,
+  .guest-page nav.sticky-nav .nav-links.is-open {
+    position: absolute;
+    top: calc(100% + .45rem);
+    right: 4vw;
+    left: auto;
+    display: none !important;
+    grid-template-columns: 1fr;
+    gap: .1rem;
+    width: min(22rem, 92vw);
+    max-height: min(70vh, 34rem);
+    overflow-y: auto;
+    padding: .55rem;
+    border: 1px solid color-mix(in srgb, var(--gold) 52%, #fff);
+    border-radius: 18px;
+    background: linear-gradient(155deg, #fffdf8, #f8f0df);
+    box-shadow: 0 18px 50px rgba(25,39,31,.22), inset 0 1px rgba(255,255,255,.85);
+    list-style: none;
+  }
+  .guest-page nav.sticky-nav .nav-links.is-open { display: grid !important; }
+  .guest-page nav.sticky-nav .nav-links li { min-width: 0; }
+  .guest-page nav.sticky-nav .nav-links a {
+    justify-content: flex-start;
+    min-height: 44px;
+    padding: .55rem .85rem;
+    border-radius: 12px;
+    font-size: .7rem;
+    letter-spacing: .1em;
+  }
+  .guest-page nav.sticky-nav .nav-links a:hover { background: rgba(204,177,111,.14); transform: none; }
+  .guest-page nav.sticky-nav .nav-links a::after { display: none; }
+  .guest-page nav.sticky-nav .controls { margin-left: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guest-page nav.sticky-nav .nav-links a,
+  .guest-page nav.sticky-nav .nav-links a::after { transition: none; }
+}

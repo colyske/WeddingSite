@@ -1688,11 +1688,16 @@
 
         let w = data.wedding;
         const launchFlag = new URLSearchParams(location.search).get("showPublishSuccess") === "1";
-        const firstPublishedAt = Date.parse(w.first_published_at || w.published_at || "");
-        const justPublished = Boolean(w.published_at) && Number.isFinite(firstPublishedAt) &&
-          Date.now() - firstPublishedAt < 15 * 60 * 1000;
-        const alreadyShown = sessionStorage.getItem(`ws-publish-success-shown:${w.id}`) === "1";
-        const showPublishSuccess = launchFlag || (justPublished && !alreadyShown);
+        const latestPublishedAt = Date.parse(w.published_at || w.first_published_at || "");
+        const now = Date.now();
+        const publishedRecently = Boolean(w.published_at) && Number.isFinite(latestPublishedAt) &&
+          now >= latestPublishedAt && now - latestPublishedAt < 15 * 60 * 1000;
+        const createdAt = Date.parse(w.created_at || "");
+        const recentQuickPublish = w.interactive_creation === true && Boolean(w.published_at) &&
+          Number.isFinite(createdAt) && now >= createdAt && now - createdAt < 24 * 60 * 60 * 1000;
+        let handoffPending = false;
+        try { handoffPending = sessionStorage.getItem(`ws-publish-success-pending:${w.id}`) === "1"; } catch {}
+        const showPublishSuccess = launchFlag || handoffPending || publishedRecently || recentQuickPublish;
         let publishRetryError = "";
         if (showPublishSuccess && !w.published_at) {
           try {
@@ -1929,10 +1934,7 @@
             $("publish-message").textContent = publishRetryError || "Your wedding is saved. Confirm publishing to make its link live.";
             $("publish-message").hidden = false;
           }
-          const cleanUrl = new URL(location.href);
-          cleanUrl.searchParams.delete("showPublishSuccess");
-          history.replaceState(history.state, "", cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
-          try { sessionStorage.setItem(`ws-publish-success-shown:${w.id}`, "1"); } catch {}
+          try { sessionStorage.removeItem(`ws-publish-success-pending:${w.id}`); } catch {}
         }
         if (!weddingGuide) {
           weddingGuide = WSGuidedSetup.create($("edit-form"), {

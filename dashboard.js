@@ -599,7 +599,11 @@
           : "Your draft is saved. Opening your wedding editor…", publicationIssue ? "bad" : "good");
       renderCreated();
       renderSubmit();
-      const publishPopup = (state.created.published || shouldPublishNow || quickStartDetails) ? "&showPublishSuccess=1" : "";
+      const shouldShowPublishPopup = state.created.published || shouldPublishNow || quickStartDetails;
+      const publishPopup = shouldShowPublishPopup ? "&showPublishSuccess=1" : "";
+      if (shouldShowPublishPopup) {
+        try { sessionStorage.setItem(`ws-publish-success-pending:${data.weddingId}`, "1"); } catch {}
+      }
       location.replace(`/wedding.html?id=${encodeURIComponent(data.weddingId)}${publishPopup}#step=couple`);
     } catch (error) {
       console.error("Create wedding failed:", error);
