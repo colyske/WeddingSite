@@ -462,3 +462,38 @@
 @media (max-width: 700px) {
   #create-section.gift-setup-card .quick-setup-field { gap: .8rem !important; }
 }
+
+
+/* compact-forms.js wraps labels and controls in .field-row. Stack those rows
+   inside the dashboard quick-start so controls use the full available width. */
+#create-section.gift-setup-card .quick-setup-field > .field-row {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: auto auto !important;
+  align-items: start !important;
+  gap: .75rem !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+#create-section.gift-setup-card .quick-setup-field > .field-row > .quick-setup-field-label {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  display: block !important;
+  width: max-content !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+}
+#create-section.gift-setup-card .quick-setup-field > .field-row > .quick-setup-field-value {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+@media (max-width: 700px) {
+  #create-section.gift-setup-card .quick-setup-field > .field-row { gap: .85rem !important; }
+}
