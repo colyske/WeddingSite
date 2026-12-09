@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#203a31"><link rel="icon" type="image/png" sizes="120x120" href="/assets/brand/icon-120.png"><link rel="apple-touch-icon" sizes="120x120" href="/assets/brand/icon-120.png">
   <meta name="description" content="Join Our Wedding helps couples and wedding committees plan and fund their big day with one shareable link, song bidding, sponsorship slots, VIP seats, and a clear contribution tracker.">
   <title>Join Our Wedding — The most fun way to make your dream wedding come true</title>
-  <link rel="stylesheet" href="/app-shell.css"><link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/editorial.css"><link rel="stylesheet" href="/landing.css?v=landing-gift-20261208-2"><link rel="stylesheet" href="/quick-start-visual.css?v=quick-start-gift-20261209-4"><link rel="stylesheet" href="/quick-start-label-fix.css?v=6"><script src="/ornaments.js" defer></script>
+  <link rel="stylesheet" href="/app-shell.css"><link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/editorial.css"><link rel="stylesheet" href="/landing.css?v=landing-gift-20261208-2"><link rel="stylesheet" href="/quick-setup-gift.css?v=landing-gift-20261209-5"><script src="/ornaments.js" defer></script>
   <script>document.documentElement.classList.add("lp-js");</script>
 </head>
 <body class="landing">
@@ -106,42 +106,25 @@
             <li class="lp-step lp-reveal"><span class="lp-icon"><svg aria-hidden="true"><use href="#i-user"/></svg></span><h3>2. Sign in</h3><p>Use Google or email. Your details will be waiting when you arrive.</p></li>
             <li class="lp-step lp-reveal"><span class="lp-icon"><svg aria-hidden="true"><use href="#i-share"/></svg></span><h3>3. Publish &amp; share</h3><p>Your editor opens with the gold Publish button ready. Add venues, photos and other details now or whenever you like.</p></li>
           </ol>
-          <form class="lp-quickstart lp-reveal quick-setup-window quick-setup-real" id="landing-quickstart" novalidate>
-            <div class="quick-setup-browserbar" aria-hidden="true"><span class="quick-setup-browser-dot"></span><span class="quick-setup-browser-dot"></span><span class="quick-setup-browser-dot"></span><span class="quick-setup-browser-address">joinourwedding.site / start</span></div>
-            <div class="quick-setup-screen">
-              <div class="quick-setup-screen-head">
-                <p class="quick-setup-eyebrow">A little beginning</p>
-                <h3>Let’s begin your wedding</h3>
-                <p class="quick-setup-screen-intro">Enter your names, date and Wedding Fund goal. We’ll prepare your page with a story, events and fundraising features already in place. You can change everything later.</p>
-              </div>
-              <div class="quick-setup-form-preview">
-                <div class="quick-setup-field">
-                  <label class="quick-setup-field-label" for="quickstart-names"><span class="quick-setup-index">01</span><span>Your names</span></label>
-                  <input class="quick-setup-field-value" id="quickstart-names" name="names" type="text" maxlength="120" placeholder="For example, Amina &amp; David" autocomplete="name" required>
+          <form class="lp-quickstart lp-reveal gift-setup-card" id="landing-quickstart" novalidate>
+            <p class="eyebrow">A little beginning</p>
+            <h3>Let’s begin your wedding</h3>
+            <p class="lp-quickstart-intro">Enter your names, date and Wedding Fund goal. We’ll prepare your page with a story, events and fundraising features already in place. You can change everything later.</p>
+            <div class="lp-quickstart-fields">
+              <label class="lp-quickstart-names" for="quickstart-names"><span>Your names</span><input id="quickstart-names" name="names" type="text" maxlength="120" placeholder="For example, Amina &amp; David" autocomplete="name" required></label>
+              <label for="quickstart-date"><span>Wedding date</span><input id="quickstart-date" name="weddingDate" type="date" required></label>
+              <fieldset class="lp-quickstart-fund">
+                <legend>Your Wedding Fund</legend>
+                <p>A starting goal is included in your page. Choose the goal guests will see; you can change it later.</p>
+                <div class="lp-quickstart-money">
+                  <label for="quickstart-currency"><span>Currency</span><select id="quickstart-currency" name="currency" required><option value="KES">KES – Kenyan shilling</option><option value="USD">USD – US dollar</option></select></label>
+                  <label class="lp-quickstart-goal-label" for="quickstart-goal"><span class="gift-field-title">Fund goal (<span id="quickstart-goal-currency">KES</span>)</span><input id="quickstart-goal" name="fundTarget" type="text" inputmode="decimal" maxlength="16" value="1,400,000" autocomplete="off" required></label>
                 </div>
-                <div class="quick-setup-field">
-                  <label class="quick-setup-field-label" for="quickstart-date"><span class="quick-setup-index">02</span><span>Wedding date</span></label>
-                  <input class="quick-setup-field-value" id="quickstart-date" name="weddingDate" type="date" required>
-                </div>
-                <fieldset class="quick-setup-fund-preview">
-                  <legend>03 Your Wedding Fund</legend>
-                  <p class="quick-setup-fund-copy">A starting goal is included in your page. Choose the goal guests will see; you can change it later.</p>
-                  <div class="quick-setup-fund-fields">
-                    <div class="quick-setup-field">
-                      <label class="quick-setup-field-label" for="quickstart-currency"><span class="quick-setup-label-pill">Currency</span></label>
-                      <select class="quick-setup-field-value quick-setup-select-value" id="quickstart-currency" name="currency" required><option value="KES">KES – Kenyan shilling</option><option value="USD">USD – US dollar</option></select>
-                    </div>
-                    <div class="quick-setup-field">
-                      <label class="quick-setup-field-label" for="quickstart-goal"><span class="quick-setup-label-pill">Fund goal (<span id="quickstart-goal-currency">KES</span>)</span></label>
-                      <input class="quick-setup-field-value quick-setup-goal-value" id="quickstart-goal" name="fundTarget" type="text" inputmode="decimal" value="1,400,000" required>
-                    </div>
-                  </div>
-                </fieldset>
-              </div>
-              <button class="quick-setup-continue" type="submit">Publish my wedding</button>
-              <p class="quick-setup-screen-foot">Next, sign in and confirm Publish in your editor. Your page stays private until then. You can update your names, date, goal, venues and all other details later.</p>
-              <p class="lp-quickstart-error" id="quickstart-error" role="status" aria-live="polite" hidden></p>
+              </fieldset>
             </div>
+            <button class="btn primary lp-quickstart-submit" type="submit">Publish my wedding</button>
+            <p class="lp-quickstart-note">Next, sign in and confirm Publish in your editor. Your page stays private until then. You can update your names, date, goal, venues and all other details later.</p>
+            <p class="lp-quickstart-error" id="quickstart-error" role="status" aria-live="polite" hidden></p>
           </form>
           <p class="lp-after">No need to finish every section before sharing. Your wedding link is ready as soon as you publish; identity checks are only needed before withdrawing funds.</p>
         </div>
