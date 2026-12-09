@@ -430,3 +430,35 @@
   #create-section.gift-setup-card > .quick-setup-screen { padding: 1.15rem !important; }
   #create-section.gift-setup-card .quick-setup-fund-fields { grid-template-columns: minmax(0,1fr); }
 }
+
+
+/* Keep dashboard labels and controls in separate, full-width rows. */
+#create-section.gift-setup-card .quick-setup-field {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: auto auto !important;
+  align-items: start !important;
+  gap: .7rem !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+#create-section.gift-setup-card .quick-setup-field-label {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  display: block !important;
+  width: max-content !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+}
+#create-section.gift-setup-card .quick-setup-field-value {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+@media (max-width: 700px) {
+  #create-section.gift-setup-card .quick-setup-field { gap: .8rem !important; }
+}
