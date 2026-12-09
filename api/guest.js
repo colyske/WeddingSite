@@ -422,6 +422,14 @@ export default async function handler(req, res) {
       return sendJson(res, 200, { count: count?.[0]?.count || 0 });
     }
 
+    if (action === "contribution-status") {
+      if (!methodOnly(req, res, "GET")) return;
+      const slug = String(req.query.slug || "").toLowerCase();
+      if (!/^[a-z0-9-]{3,80}$/.test(slug)) return sendJson(res, 404, { error: "Wedding not found." });
+      const progress = await rpc("get_public_celebration_progress", { p_slug: slug });
+      return sendJson(res, 200, { hasContribution: Number(progress?.raised_minor || 0) > 0 });
+    }
+
     if (action === "fundraising") {
       if (!methodOnly(req, res, "GET")) return;
       const slug = String(req.query.slug || "").toLowerCase();

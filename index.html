@@ -148,7 +148,7 @@
         <div class="lp-inner">
           <div class="showcase-pin lp-reveal">
             <div><p class="eyebrow">Try it first</p><h2 id="showcase-title">See how a finished wedding page looks.</h2>
-            <p>Take a quick look at sample couple Amara &amp; Kito to see pre-wedding events, song requests, sponsor spots, gifts, and how guests experience the site—or watch the setup reel to see how a page is built.</p>
+            <p>Take a quick look at the sample couple’s wedding page to see pre-wedding events, song requests, sponsor spots, gifts, and how guests experience the site—or watch the setup reel to see how a page is built.</p>
             <p class="fine">That is how fancy your wedding website will look like. You will love it!</p></div>
             <a class="btn primary" href="https://showcase-wedding.joinourwedding.site/">Open sample wedding</a>
             <a class="btn secondary" href="https://web.facebook.com/share/v/19nDTXtxKu/" target="_blank" rel="noopener noreferrer">▶ Watch setup video</a>
@@ -156,21 +156,23 @@
         </div>
       </section>
 
-      <section class="lp-section lp-weddings weddings-section" id="weddings" aria-labelledby="weddings-title">
+      <section class="lp-section lp-weddings weddings-section" id="weddings" aria-labelledby="weddings-title" hidden>
         <div class="lp-inner">
-          <div class="lp-head"><p class="eyebrow">Live on Join Our Wedding</p><h2 id="weddings-title">Upcoming weddings</h2><p>Every couple chooses their own colours and get a link in their names. Tap any celebration to view and support it.</p></div>
-          <div class="weddings-grid" id="weddings-grid" aria-live="polite">
-            <div class="empty-state"><p>Loading weddings...</p></div>
+          <div id="upcoming-section" hidden style="display:none">
+            <div class="lp-head"><p class="eyebrow">Live on Join Our Wedding</p><h2 id="weddings-title">Upcoming weddings</h2><p>Every couple chooses their own colours and get a link in their names. Tap any celebration to view and support it.</p></div>
+            <div class="weddings-grid" id="weddings-grid" aria-live="polite">
+              <div class="empty-state"><p>Loading weddings...</p></div>
+            </div>
+            <div class="pagination" id="pagination" hidden>
+              <button type="button" id="prev-btn">&larr; Previous</button>
+              <span id="page-info">Page 1</span>
+              <button type="button" id="next-btn">Next &rarr;</button>
+            </div>
           </div>
           <div id="past-section" hidden>
             <h2>Completed weddings</h2>
             <p class="section-sub">Celebrations that have already taken place.</p>
             <div class="weddings-grid" id="past-grid"></div>
-          </div>
-          <div class="pagination" id="pagination" hidden>
-            <button type="button" id="prev-btn">&larr; Previous</button>
-            <span id="page-info">Page 1</span>
-            <button type="button" id="next-btn">Next &rarr;</button>
           </div>
         </div>
       </section>
@@ -299,6 +301,64 @@
 
     const empty = (msg) => `<div class="empty-state">${window.WSOrn ? WSOrn.propRow("bouquet,ringsLine").outerHTML : ""}<p>${msg}</p></div>`;
 
+    let upcomingSectionReady = false;
+    let upcomingContributionScan = null;
+
+    async function hasFiveContributingUpcomingWeddings() {
+      const pageSize = 50;
+      let offset = 0;
+      let qualified = 0;
+
+      while (true) {
+        const response = await fetch(`/api/guest?action=browse&offset=${offset}&limit=${pageSize}`);
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Could not check upcoming weddings");
+        const weddings = payload.weddings || [];
+        const upcoming = weddings.filter(w => !w.is_past && w.slug);
+
+        for (let start = 0; start < upcoming.length; start += 5) {
+          const group = upcoming.slice(start, start + 5);
+          const results = await Promise.all(group.map(async wedding => {
+            try {
+              const check = await fetch(`/api/guest?action=contribution-status&slug=${encodeURIComponent(wedding.slug)}`);
+              if (!check.ok) return null;
+              const status = await check.json();
+              return status.hasContribution === true;
+            } catch {
+              return null;
+            }
+          }));
+          if (results.includes(null)) throw new Error("Could not verify wedding contributions");
+          qualified += results.filter(Boolean).length;
+          if (qualified >= 5) return true;
+        }
+
+        if (weddings.length < pageSize) return false;
+        offset += pageSize;
+      }
+    }
+
+    function updateWeddingSectionVisibility(pastCount) {
+      const upcomingSection = $("upcoming-section");
+      upcomingSection.hidden = !upcomingSectionReady;
+      upcomingSection.style.display = upcomingSectionReady ? "" : "none";
+      $("weddings").hidden = !upcomingSectionReady && pastCount === 0;
+    }
+
+    function checkUpcomingSection() {
+      if (upcomingContributionScan) return;
+      upcomingContributionScan = hasFiveContributingUpcomingWeddings()
+        .then(ready => {
+          upcomingSectionReady = ready;
+          updateWeddingSectionVisibility($("past-section").hidden ? 0 : 1);
+        })
+        .catch(error => {
+          console.warn("Upcoming wedding threshold check failed:", error);
+          upcomingContributionScan = null;
+          updateWeddingSectionVisibility($("past-section").hidden ? 0 : 1);
+        });
+    }
+
     async function loadWeddings(page = 0) {
       try {
         const res = await fetch(`/api/guest?action=browse&offset=${page * PER_PAGE}&limit=${PER_PAGE}`);
@@ -315,6 +375,8 @@
         $("page-info").textContent = `Page ${page + 1}`;
         $("prev-btn").disabled = page === 0;
         $("next-btn").disabled = weddings.length < PER_PAGE;
+        updateWeddingSectionVisibility(past.length);
+        checkUpcomingSection();
       } catch (err) {
         console.error("Load weddings failed:", err);
         $("weddings-grid").innerHTML = empty("We could not load weddings right now. Please refresh.");

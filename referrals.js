@@ -184,7 +184,7 @@
     try {
       await WSReferrals.request("consent", { optedIn: false, termsVersion: "client-referrals-v1" });
       await load();
-      notice("Your facilitator links are now paused. Past referrals remain saved.");
+      notice("Your facilitator links are paused. Past referrals remain saved.");
     } catch (error) { notice(error.message); $("referral-withdraw").disabled = false; }
   });
 
