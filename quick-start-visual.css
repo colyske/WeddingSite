@@ -341,3 +341,100 @@
   max-width: 100% !important;
   white-space: nowrap !important;
 }
+
+
+/* Animate the facilitator's static setup sample as a gentle, clearly framed demo. */
+@keyframes quick-setup-window-arrive {
+  from { opacity: .45; transform: translateY(18px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes quick-setup-field-attention {
+  0%, 100% { border-color: #d8cba9; box-shadow: inset 0 1px 2px rgba(60,45,20,.04); }
+  45%, 70% { border-color: #b58b35; box-shadow: 0 0 0 4px rgba(190,155,82,.2), inset 0 1px 2px rgba(60,45,20,.04); }
+}
+@keyframes quick-setup-text-reveal {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes quick-setup-caret-travel {
+  from { left: .8rem; opacity: 1; }
+  to { left: calc(.8rem + 11.5ch); opacity: 0; }
+}
+@keyframes quick-setup-date-reveal {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes quick-setup-publish-nudge {
+  0%, 100% { transform: translateY(0); box-shadow: 0 9px 21px rgba(145,111,47,.22); }
+  45% { transform: translateY(-2px); box-shadow: 0 13px 28px rgba(145,111,47,.32); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .facilitator-quick-start .quick-setup-visual.is-demo-playing .quick-setup-window {
+    animation: quick-setup-window-arrive .72s cubic-bezier(.2,.8,.2,1) both;
+    transform-origin: center 30%;
+  }
+  .facilitator-quick-start .quick-setup-visual.is-demo-playing .quick-setup-field:nth-child(1) .quick-setup-field-value {
+    animation: quick-setup-field-attention .85s ease 1s both;
+  }
+  .facilitator-quick-start .quick-setup-visual.is-demo-playing .quick-setup-field-value.is-placeholder {
+    position: relative;
+    color: transparent !important;
+  }
+  .facilitator-quick-start .quick-setup-visual.is-demo-playing .quick-setup-field-value.is-placeholder::before {
+    position: absolute;
+    top: 0;
+    left: .8rem;
+    display: flex;
+    width: max-content;
+    height: 100%;
+    align-items: center;
+    overflow: hidden;
+    color: #2f4339;
+    content: "Amina & David";
+    white-space: nowrap;
+    clip-path: inset(0 100% 0 0);
+    animation: quick-setup-text-reveal 1.2s steps(14, end) 1s both;
+  }
+  .facilitator-quick-start .quick-setup-visual.is-demo-playing .quick-setup-field-value.is-placeholder::after {
+    position: absolute;
+    top: 50%;
+    left: .8rem;
+    width: 2px;
+    height: 1.1em;
+    background: #a98237;
+    content: "";
+    opacity: 0;
+    transform: translateY(-50%);
+    animation: quick-setup-caret-travel 1.2s steps(14, end) 1s both;
+  }
+  .facilitator-quick-start .quick-setup-visual.is-demo-playing .quick-setup-date-value {
+    animation: quick-setup-field-attention .85s ease 2.45s both;
+  }
+  .facilitator-quick-start .quick-setup-visual.is-demo-playing .quick-setup-date-value > span:first-child {
+    position: relative;
+    overflow: hidden;
+    color: transparent;
+    font-size: 0;
+  }
+  .facilitator-quick-start .quick-setup-visual.is-demo-playing .quick-setup-date-value > span:first-child::after {
+    display: inline-block;
+    color: #2f4339;
+    content: "26/12/2026";
+    font-size: .94rem;
+    white-space: nowrap;
+    clip-path: inset(0 100% 0 0);
+    animation: quick-setup-date-reveal .8s steps(10, end) 2.55s both;
+  }
+  .facilitator-quick-start .quick-setup-visual.is-demo-playing .quick-setup-fund-fields > .quick-setup-field:nth-child(1) .quick-setup-field-value {
+    animation: quick-setup-field-attention .85s ease 3.65s both;
+  }
+  .facilitator-quick-start .quick-setup-visual.is-demo-playing .quick-setup-goal-value {
+    animation: quick-setup-field-attention .9s ease 4.55s both;
+  }
+  .facilitator-quick-start .quick-setup-visual.is-demo-playing .quick-setup-continue {
+    animation: quick-setup-publish-nudge .8s ease 5.55s both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .facilitator-quick-start .quick-setup-window { transform: none; }
+}
