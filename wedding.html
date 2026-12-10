@@ -1577,7 +1577,7 @@
       const kycPriority = $("publish-success-kyc-priority");
       if (kycPriority) kycPriority.hidden = w.kyc_complete === true;
       if (w.kyc_complete !== true) {
-        pending.push({ href: "#kyc-section", title: "Add both partners&rsquo; private identity details",
+        pending.push({ href: "#kyc-section", title: "Add both partners’ private identity details",
           detail: "Make this your first setup step. Identity checks are separate from publishing and are required before withdrawals." });
       }
       const venues = Array.isArray(w.venues) ? w.venues : [];
