@@ -78,6 +78,14 @@
       }
     }
   </style>
+  <style>
+    .publish-success-kyc-priority{margin:1rem 0 1.2rem;padding:1rem 1.15rem;border:1px solid #c6a75e;border-left:5px solid #b89446;border-radius:14px;background:linear-gradient(135deg,#fffaf0,#f4ead0);color:#203a31}
+    .publish-success-kyc-priority[hidden]{display:none}
+    .publish-success-kyc-eyebrow{display:block;margin-bottom:.3rem;color:#8b6a2d;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+    .publish-success-kyc-priority strong{display:block;font:600 1.18rem Georgia,serif}
+    .publish-success-kyc-priority p{margin:.4rem 0 .2rem;line-height:1.5}
+    .publish-success-kyc-button{margin:.8rem 0 0!important;border:1px solid #a98234!important;background:linear-gradient(135deg,#ead9a9,#c6a75e)!important;color:#203a31!important;font-weight:750}
+  </style>
 </head>
 <body>
   <div class="wrap">
@@ -455,6 +463,12 @@
       <div id="publish-success-state" hidden>
         <h2>Your wedding is live!</h2>
         <p>Copy or share your link here, then continue setting up the details whenever you&rsquo;re ready.</p>
+        <aside id="publish-success-kyc-priority" class="publish-success-kyc-priority">
+          <span class="publish-success-kyc-eyebrow">Your next helpful step</span>
+          <strong>Add both partners&rsquo; private identity details</strong>
+          <p>Do this before personalizing other sections. It isn&rsquo;t needed to publish, but identity checks are required before withdrawals.</p>
+          <button type="button" id="publish-success-kyc" class="publish-success-kyc-button">Add private details</button>
+        </aside>
         <div id="publish-success-share-panel" class="card"></div>
         <div class="row">
           <a id="publish-success-view" class="btn" target="_blank" rel="noopener noreferrer">View guest site</a>
@@ -475,8 +489,8 @@
       <div id="published-share-panel" class="card" hidden></div>
       <div class="row">
         <a id="view-guest-site" class="btn" target="_blank" rel="noopener noreferrer">View guest site</a>
+        <a href="#kyc-section" id="published-kyc-link" class="btn btn-secondary">Add private details (next step)</a>
         <a href="#edit-section" class="btn">Continue wedding setup</a>
-        <a href="#kyc-section" id="published-kyc-link" class="btn btn-secondary">Complete private identity details</a>
         <button type="button" id="published-unpublish-btn" class="btn btn-secondary" hidden>Unpublish wedding</button>
       </div>
     </div>
@@ -1560,6 +1574,12 @@
       const target = $("post-publish-guidance");
       if (!target) return;
       const pending = [];
+      const kycPriority = $("publish-success-kyc-priority");
+      if (kycPriority) kycPriority.hidden = w.kyc_complete === true;
+      if (w.kyc_complete !== true) {
+        pending.push({ href: "#kyc-section", title: "Add both partners&rsquo; private identity details",
+          detail: "Make this your first setup step. Identity checks are separate from publishing and are required before withdrawals." });
+      }
       const venues = Array.isArray(w.venues) ? w.venues : [];
       const weddingDay = venues.filter(venue => venue.kind !== "pre");
       const validEvent = venue => Boolean(
@@ -1582,10 +1602,6 @@
         pending.push({ href: "#step=money", title: "Set up guest payments",
           detail: "Choose an available payment option so guests can complete paid contributions." });
       }
-      if (w.kyc_complete === false) {
-        pending.push({ href: "#kyc-section", title: "Complete private identity details",
-          detail: "Add both partners&rsquo; details to prepare for payout requests." });
-      }
       target.hidden = !w.published_at || !pending.length;
       if (!target.hidden) {
         target.innerHTML = "<h3>Still to finish</h3>" +
@@ -1599,12 +1615,23 @@
         target.replaceChildren();
       }
     }
+    function openKycPriority() {
+      $("publish-section").hidden = true;
+      $("published-section").hidden = false;
+      $("edit-section").hidden = false;
+      const editorDialog = document.querySelector(".interactive-dialog[open]");
+      if (editorDialog) editorDialog.querySelector("[data-close-editor]")?.click();
+      requestAnimationFrame(() => {
+        $("wedding-workspace").open = true;
+        $("kyc-section").hidden = false;
+        $("kyc-section").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+    $("publish-success-kyc").addEventListener("click", openKycPriority);
     $("post-publish-guidance").addEventListener("click", event => {
       if (!event.target.closest("[data-post-publish-kyc]")) return;
       event.preventDefault();
-      $("wedding-workspace").open = true;
-      $("kyc-section").hidden = false;
-      requestAnimationFrame(() => $("kyc-section").scrollIntoView({ behavior: "smooth", block: "start" }));
+      openKycPriority();
     });
     function syncPublishControl() {
       const button = $("publish-btn");
@@ -1969,6 +1996,7 @@
               title: w.couple_names || "Our wedding", published: true
             });
             $("publish-success-view").href = liveUrl;
+            $("publish-success-kyc-priority").hidden = w.kyc_complete === true;
           } else {
             $("publish-confirmation-state").hidden = false;
             $("publish-success-state").hidden = true;
@@ -2353,6 +2381,10 @@
     });
 
     $("publish-continue-setup").addEventListener("click", () => {
+      if (window.__wedding?.kyc_complete !== true) {
+        openKycPriority();
+        return;
+      }
       $("publish-section").hidden = true;
       $("published-section").hidden = false;
       $("edit-section").hidden = false;
@@ -2374,9 +2406,7 @@
 
     $("published-kyc-link").addEventListener("click", event => {
       event.preventDefault();
-      $("wedding-workspace").open = true;
-      $("kyc-section").hidden = false;
-      requestAnimationFrame(() => $("kyc-section").scrollIntoView({ behavior: "smooth", block: "start" }));
+      openKycPriority();
     });
 
     $("confirm-publish").addEventListener("click", async () => {
