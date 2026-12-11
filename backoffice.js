@@ -249,13 +249,11 @@
         const value = BigInt(minor), absolute = value < 0n ? -value : value;
         return `${currency} ${value < 0n ? "-" : ""}${(absolute / 100n).toLocaleString()}.${String(absolute % 100n).padStart(2, "0")}`;
       };
-      el.innerHTML = `<h2>Client referrals: HELD estimates</h2>
-        <p><strong>Payable: zero. No operational earnings, funding unlock, withdrawals or transfers.</strong>
-        Verified platform settlement, full cost inventory and other commitments are not established.
-        Commissions would be funded only from available platform revenue, never from couple net or provider amounts.</p>
+      el.innerHTML = `<h2>Facilitator commission</h2>
+        <p>Commission earned is calculated using the communicated percentage recorded for each eligible contribution. These are actual earned amounts, not estimates; recorded refunds and disputes reduce the eligible net. Manual payout records reduce the available balance. Commission is never deducted from a couple's wedding balance, and transfers are handled manually.</p>
         <form id="referral-policy-form" data-revision="${esc(policy.revision)}"><fieldset${owner ? "" : " disabled"}>
           <legend>Owner-controlled prospective policy</legend>
-          <label><input type="checkbox" name="enabled"${policy.enabled ? " checked" : ""}> Enable held referral estimates</label>
+          <label><input type="checkbox" name="enabled"${policy.enabled ? " checked" : ""}> Enable commission on new eligible contributions</label>
           <label>Referral percentage (%)<input name="percent" type="number" min="0" max="100" step="0.01" value="${(policy.rate_basis_points / 100).toFixed(2)}" required></label>
           <p>Default OFF/0. A change affects newly admitted contributions only, including new contributions to eligible existing referred weddings. Old contributions are not repriced.
           Weddings created before first activation are permanently ineligible.</p>
@@ -263,10 +261,10 @@
           <button type="submit">${owner ? "Save referral policy" : "Owner access required"}</button></fieldset></form>
         <p>First effective time: ${esc(policy.first_effective_at || "Not activated")}. Terms ${esc(policy.terms_version)}.</p>
         <h3>Append-only policy history</h3>${table(["Time", "Old rate (basis points)", "New rate (basis points)", "Enabled"], history.map(h => `<tr><td>${esc(h.created_at)}</td><td>${esc(h.old_values.rate_basis_points)}</td><td>${esc(h.new_values.rate_basis_points)}</td><td>${esc(h.new_values.enabled)}</td></tr>`))}
-        <h3>Signed estimate journal (latest 100)</h3>${table(["ID", "Wedding reference", "Currency", "Estimate adjustment", "Net verified basis", "Hold reasons"], ledger.entries.map(l => `<tr><td>${esc(l.id)}</td><td>${esc(l.wedding_id)}</td><td>${esc(l.currency)}</td><td>${esc(format(l.estimate_delta_minor, l.currency))}</td><td>${esc(format(l.basis_minor, l.currency))}</td><td>${esc(l.hold_reasons.join(", "))}</td></tr>`))}
+        <h3>Commission journal (latest 100)</h3>${table(["ID", "Wedding reference", "Currency", "Commission change", "Net verified basis", "Hold reasons"], ledger.entries.map(l => `<tr><td>${esc(l.id)}</td><td>${esc(l.wedding_id)}</td><td>${esc(l.currency)}</td><td>${esc(format(l.estimate_delta_minor, l.currency))}</td><td>${esc(format(l.basis_minor, l.currency))}</td><td>${esc(l.hold_reasons.join(", "))}</td></tr>`))}
         ${ledger.entries.length === 100 ? `<button type="button" id="referral-older" data-before="${esc(ledger.entries.at(-1).id)}">Load older journal entries</button><pre id="referral-older-entries"></pre>` : ""}
         <p>Partner accounts are not explicitly linked on this schema. Self-referral checks use creator, owner and client-authority account IDs only, not email. Ordinary helper grants do not invalidate a referral.
-        Future payout blockers: verified platform revenue, commitments, eligibility/fraud controls, identity/KYC, tax review and separately approved payout authorization.</p>`;
+        Contribution-level rates are recorded when eligible contributions are admitted; policy changes apply prospectively. Manual facilitator payout requests and payment references are recorded in the Facilitator payouts panel.</p>`;
     },
     async overview(el) {
       const o = cache.overview || (cache.overview = await get("overview"));
@@ -814,7 +812,7 @@
             revision: form.dataset.revision, confirmed: form.elements.confirmed.checked
           });
           await show("referrals");
-          toast("Referral policy saved. All estimates remain held and unpayable.");
+          toast("Referral policy saved. It applies to newly admitted eligible contributions; existing contribution rates are unchanged.");
         } catch (error) { toast(error.message, true); button.disabled = false; }
         return;
       }
