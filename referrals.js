@@ -199,11 +199,11 @@
 
     if (!Array.isArray(summary.couple_basis_estimates)) {
       $("couple-basis-results").replaceChildren(
-        makeEmptyState("Net commission preview is currently unavailable.")
+        makeEmptyState("Your commission calculation is currently unavailable.")
       );
     } else if (summary.couple_basis_estimates.length === 0) {
       $("couple-basis-results").replaceChildren(
-        makeEmptyState("Your net commission breakdown will appear here once your first referred wedding starts receiving contributions.")
+        makeEmptyState("Commission earned will appear here once your first referred wedding receives eligible contributions.")
       );
     } else {
       $("couple-basis-results").replaceChildren(...summary.couple_basis_estimates.map(row => {
@@ -216,7 +216,7 @@
 
         const stats = [
           { label: "Net Eligible Contributions", value: WSReferrals.money(row.basis_minor, row.currency) },
-          { label: "Your Commission", value: WSReferrals.money(row.estimate_minor, row.currency), highlight: true }
+          { label: "Commission earned", value: WSReferrals.money(row.estimate_minor, row.currency), highlight: true }
         ];
 
         return makeMetricCard({ reference: row.reference, badgeText, badgeTone, stats });
