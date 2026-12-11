@@ -44,12 +44,14 @@ language sql stable security definer set search_path='' as $$
 $$;
 
 create function public.facilitator_commission_earned(p_user uuid, p_currency text) returns numeric
-language sql stable security definer set search_path='' as $$
-  select coalesce(sum(b.held_estimate_minor),0)::numeric
+language sql stable security definer set search_path='' as $
+  -- Preserve the rate set in platform settings when this contribution was admitted.
+  select coalesce(sum(floor(b.basis_minor::numeric * cp.rate_basis_points / 10000)),0)
   from public.referral_attributions a
   join public.referral_balances b on b.wedding_id=a.wedding_id
-  where a.referrer_id=p_user and b.currency=p_currency
-$$;
+  join public.referral_contribution_policy cp on cp.contribution_id=b.contribution_id
+  where a.referrer_id=p_user and b.currency=p_currency and cp.currency=p_currency
+$;
 
 create function public.facilitator_payout_submit(
   p_key uuid, p_user uuid, p_amount bigint, p_currency text, p_recipient_hash text, p_confirmed boolean
@@ -175,12 +177,13 @@ begin
         'currency',x.currency,'earned_minor',x.earned_minor::text,'paid_minor',x.paid_minor::text,
         'reserved_minor',x.reserved_minor::text,'available_minor',greatest(x.earned_minor-x.paid_minor-x.reserved_minor,0)::text)
         order by x.currency) from (
-          select b.currency::text currency,sum(b.held_estimate_minor)::numeric earned_minor,
+          select b.currency::text currency,sum(floor(b.basis_minor::numeric * cp.rate_basis_points / 10000))::numeric earned_minor,
             coalesce((select sum(r.amount_minor) from public.facilitator_payout_requests r
               where r.facilitator_id=a.user_id and r.currency=b.currency and public.facilitator_payout_state(r.id)='paid'),0)::numeric paid_minor,
             coalesce((select sum(r.amount_minor) from public.facilitator_payout_requests r
               where r.facilitator_id=a.user_id and r.currency=b.currency and public.facilitator_payout_state(r.id) in ('requested','processing','hold')),0)::numeric reserved_minor
           from public.referral_attributions at join public.referral_balances b on b.wedding_id=at.wedding_id
+          join public.referral_contribution_policy cp on cp.contribution_id=b.contribution_id and cp.currency=b.currency
           where at.referrer_id=a.user_id group by b.currency
         ) x),'[]'::jsonb),
       'payouts',coalesce((select jsonb_agg(jsonb_build_object(
@@ -204,12 +207,13 @@ begin
       'currency',x.currency,'earned_minor',x.earned_minor::text,'paid_minor',x.paid_minor::text,
       'reserved_minor',x.reserved_minor::text,'available_minor',greatest(x.earned_minor-x.paid_minor-x.reserved_minor,0)::text)
       order by x.currency) from (
-        select b.currency::text currency,sum(b.held_estimate_minor)::bigint earned_minor,
+        select b.currency::text currency,sum(floor(b.basis_minor::numeric * cp.rate_basis_points / 10000))::bigint earned_minor,
           coalesce((select sum(r.amount_minor) from public.facilitator_payout_requests r
             where r.facilitator_id=auth.uid() and r.currency=b.currency and public.facilitator_payout_state(r.id)='paid'),0)::bigint paid_minor,
           coalesce((select sum(r.amount_minor) from public.facilitator_payout_requests r
             where r.facilitator_id=auth.uid() and r.currency=b.currency and public.facilitator_payout_state(r.id) in ('requested','processing','hold')),0)::bigint reserved_minor
         from public.referral_attributions a join public.referral_balances b on b.wedding_id=a.wedding_id
+        join public.referral_contribution_policy cp on cp.contribution_id=b.contribution_id and cp.currency=b.currency
         where a.referrer_id=auth.uid() group by b.currency
       ) x),'[]'::jsonb),
     'payouts',coalesce((select jsonb_agg(jsonb_build_object('amount_minor',r.amount_minor::text,'currency',r.currency,
@@ -235,8 +239,10 @@ begin
   ), wedding_counts as (
     select a.referrer_id,count(distinct a.wedding_id)::bigint total from attributed a group by a.referrer_id
   ), earned_by_currency as (
-    select a.referrer_id,b.currency::text currency,sum(b.held_estimate_minor)::numeric earned_minor
+    select a.referrer_id,b.currency::text currency,
+      sum(floor(b.basis_minor::numeric * cp.rate_basis_points / 10000))::numeric earned_minor
     from attributed a join public.referral_balances b on b.wedding_id=a.wedding_id
+    join public.referral_contribution_policy cp on cp.contribution_id=b.contribution_id and cp.currency=b.currency
     group by a.referrer_id,b.currency
   ), paid_by_currency as (
     select r.facilitator_id,r.currency,sum(r.amount_minor)::numeric paid_minor
@@ -264,7 +270,7 @@ begin
     coalesce(wc.total,0)::bigint,coalesce(e.balances,'[]'::jsonb)
   from requested r left join accounts ac on ac.user_id=r.user_id
   left join wedding_counts wc on wc.referrer_id=r.user_id left join earnings e on e.referrer_id=r.user_id;
-end $function$;
+end; $function$;
 
 do $$
 declare f record;
