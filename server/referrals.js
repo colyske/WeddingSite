@@ -33,6 +33,10 @@ export default async function handler(req, res) {
       if (!methodOnly(req, res, "GET")) return;
       return sendJson(res, 200, await rpc(action === "summary" ? "referral_my_summary" : "referral_disclosure", session.token));
     }
+    if (action === "manual-payout-summary") {
+      if (!methodOnly(req, res, "GET")) return;
+      return sendJson(res, 200, await rpc("facilitator_manual_payout_summary", session.token));
+    }
     if (action === "facilitator-profile") {
       if (!["GET", "POST"].includes(req.method)) {
         res.setHeader("Allow", "GET, POST");
