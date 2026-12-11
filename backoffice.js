@@ -388,7 +388,7 @@
               : "—");
           return `<tr><td>${esc(u.email || "-")}</td><td>${esc(u.display_name || "-")}</td><td>${sel}</td>
             <td>${u.wedding_count ?? 0}</td><td>${esc(facilitatorStatus)}</td><td>${esc(referredCount)}</td>
-            <td title="Estimated facilitator share, grouped by wedding currency">${esc(earnings)}</td><td>${date(u.created_at)}</td></tr>`;
+            <td title="Earned facilitator commission, grouped by wedding currency">${esc(earnings)}</td><td>${date(u.created_at)}</td></tr>`;
         }
       });
     },
