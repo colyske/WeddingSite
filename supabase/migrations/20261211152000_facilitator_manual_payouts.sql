@@ -202,13 +202,60 @@ begin
   );
 end $$;
 
-do $$
+create or replace function public.admin_user_facilitator_metrics(p_user_ids uuid[])
+returns table (user_id uuid, facilitator_status text, referred_wedding_count bigint, facilitator_earnings jsonb)
+language plpgsql stable security definer set search_path='' set row_security=off as $function$
+begin
+  perform public.require_staff('admin');
+  if p_user_ids is null or cardinality(p_user_ids)>500 then raise exception 'Invalid user list.'; end if;
+  return query
+  with requested as (
+    select distinct x.user_id from unnest(p_user_ids) x(user_id) where x.user_id is not null
+  ), accounts as (
+    select ra.user_id,ra.opted_in from public.referral_accounts ra join requested r on r.user_id=ra.user_id
+  ), attributed as (
+    select a.referrer_id,a.wedding_id from public.referral_attributions a join requested r on r.user_id=a.referrer_id
+  ), wedding_counts as (
+    select a.referrer_id,count(distinct a.wedding_id)::bigint total from attributed a group by a.referrer_id
+  ), earned_by_currency as (
+    select a.referrer_id,b.currency::text currency,sum(b.held_estimate_minor)::numeric earned_minor
+    from attributed a join public.referral_balances b on b.wedding_id=a.wedding_id
+    group by a.referrer_id,b.currency
+  ), paid_by_currency as (
+    select r.facilitator_id,r.currency,sum(r.amount_minor)::numeric paid_minor
+    from public.facilitator_payout_requests r where public.facilitator_payout_state(r.id)='paid'
+    group by r.facilitator_id,r.currency
+  ), reserved_by_currency as (
+    select r.facilitator_id,r.currency,sum(r.amount_minor)::numeric reserved_minor
+    from public.facilitator_payout_requests r where public.facilitator_payout_state(r.id) in ('requested','processing','hold')
+    group by r.facilitator_id,r.currency
+  ), earnings as (
+    select e.referrer_id,jsonb_agg(jsonb_build_object(
+      'currency',e.currency,
+      'amount_minor',greatest(e.earned_minor-coalesce(p.paid_minor,0)-coalesce(r.reserved_minor,0),0)::text,
+      'earned_minor',e.earned_minor::text,
+      'paid_minor',coalesce(p.paid_minor,0)::text,
+      'reserved_minor',coalesce(r.reserved_minor,0)::text
+    ) order by e.currency) balances
+    from earned_by_currency e
+    left join paid_by_currency p on p.facilitator_id=e.referrer_id and p.currency=e.currency
+    left join reserved_by_currency r on r.facilitator_id=e.referrer_id and r.currency=e.currency
+    group by e.referrer_id
+  )
+  select r.user_id,
+    case when ac.user_id is null then 'No' when ac.opted_in then 'Active' else 'Paused' end,
+    coalesce(wc.total,0)::bigint,coalesce(e.balances,'[]'::jsonb)
+  from requested r left join accounts ac on ac.user_id=r.user_id
+  left join wedding_counts wc on wc.referrer_id=r.user_id left join earnings e on e.referrer_id=r.user_id;
+end $function$;
+
+do $
 declare f record;
 begin
   for f in select p.oid::regprocedure signature from pg_proc p join pg_namespace n on n.oid=p.pronamespace
     where n.nspname='public' and p.proname in ('facilitator_payout_state','facilitator_commission_earned',
       'facilitator_payout_submit','facilitator_payout_action','facilitator_manual_payout_workspace',
-      'facilitator_manual_payout_summary')
+      'facilitator_manual_payout_summary','admin_user_facilitator_metrics')
   loop
     execute format('revoke all on function %s from public, anon, authenticated, service_role',f.signature);
   end loop;
