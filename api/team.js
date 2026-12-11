@@ -4,7 +4,7 @@ import { requireAuth } from "../server/auth-middleware.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
-const ROLES = new Set(["checkin", "usher", "coordinator", "rsvp_support", "dj"]);
+const ROLES = new Set(["checkin", "usher", "coordinator", "rsvp_support", "dj", "site_manager"]);
 const emailOk = value => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value) && value.length <= 254;
 const hashToken = token => createHash("sha256").update(token).digest("hex");
 function expiryOptions(body) {
@@ -152,6 +152,51 @@ export default async function handler(req, res) {
       const accepted = await rpc("redeem_wedding_team_invite", { p_token_hash: hashToken(token) }, session.token);
       const result = Array.isArray(accepted) ? accepted[0] : accepted;
       return sendJson(res, 200, { accepted: result });
+    }
+
+    if (action === "site-content") {
+      const weddingId = String(req.method === "GET" ? req.query.weddingId || "" : body.weddingId || "");
+      if (!UUID.test(weddingId)) return sendJson(res, 400, { error: "Invalid wedding." });
+      if (req.method === "GET") {
+        const owned = await supabaseRequest(
+          `/rest/v1/weddings?id=eq.${encodeURIComponent(weddingId)}&client_owner_id=eq.${encodeURIComponent(session.user.id)}&select=couple_names,wedding_date,welcome_story,cover_image_url,guest_instructions,public_location,attire_notes,travel_info,faq,page_content`,
+          { token: session.token }
+        );
+        if (owned?.length) return sendJson(res, 200, { siteContent: owned[0] });
+        const workspace = await rpc("get_wedding_team_workspace", { p_wedding_id: weddingId }, session.token);
+        if (workspace?.can_manage_site !== true || !workspace.site_content) return sendJson(res, 403, { error: "Wedding website access denied." });
+        return sendJson(res, 200, { siteContent: workspace.site_content });
+      }
+      if (!methodOnly(req, res, "POST")) return;
+      const patch = body.patch;
+      const allowed = new Set(["welcome_story", "cover_image_url", "guest_instructions", "public_location", "attire_notes", "travel_info", "faq", "page_content"]);
+      if (!patch || typeof patch !== "object" || Array.isArray(patch) || !Object.keys(patch).length ||
+          Object.keys(patch).some(key => !allowed.has(key))) {
+        return sendJson(res, 400, { error: "Choose public website content to update." });
+      }
+      const limits = { welcome_story: 2000, guest_instructions: 1000, public_location: 120, attire_notes: 300, travel_info: 4000 };
+      for (const [key, limit] of Object.entries(limits)) {
+        if (Object.hasOwn(patch, key) && typeof patch[key] !== "string") return sendJson(res, 400, { error: "Check the website text and try again." });
+        if (typeof patch[key] === "string" && patch[key].length > limit) return sendJson(res, 400, { error: "One of the website text fields is too long." });
+      }
+      if (Object.hasOwn(patch, "cover_image_url")) {
+        if (typeof patch.cover_image_url !== "string") return sendJson(res, 400, { error: "Use a public HTTPS photo link." });
+        const value = patch.cover_image_url.trim();
+        if (value) {
+          let url;
+          try { url = new URL(value); } catch { return sendJson(res, 400, { error: "Use a public HTTPS photo link." }); }
+          if (url.protocol !== "https:" || url.username || url.password || value.length > 2048) return sendJson(res, 400, { error: "Use a public HTTPS photo link." });
+          patch.cover_image_url = url.toString();
+        } else patch.cover_image_url = null;
+      }
+      for (const key of ["faq", "page_content"]) {
+        if (!Object.hasOwn(patch, key)) continue;
+        if (patch[key] === null || typeof patch[key] !== "object" || JSON.stringify(patch[key]).length > (key === "faq" ? 12000 : 18000)) {
+          return sendJson(res, 400, { error: "Check the saved website content and try again." });
+        }
+      }
+      await rpc("save_wedding_manager_site_content", { p_wedding_id: weddingId, p_patch: patch }, session.token);
+      return sendJson(res, 200, { saved: true });
     }
 
     if (action === "workspace") {
