@@ -98,10 +98,16 @@ create function public.facilitator_payout_action(
   p_recipient_confirmed boolean, p_confirmed boolean
 ) returns jsonb
 language plpgsql security definer set search_path='' set row_security=off as $$
-declare r public.facilitator_payout_requests; current_state text; ref text:=upper(btrim(coalesce(p_reference,'')));
-  old public.facilitator_payout_events; collision boolean;
+declare
+  r public.facilitator_payout_requests;
+  current_state text;
+  ref text:=upper(btrim(coalesce(p_reference,'')));
+  old public.facilitator_payout_events;
+  collision boolean;
 begin
-  if public.current_platform_role() not in ('owner','superadmin') then raise exception 'FACILITATOR_PAYOUT: Leadership access required.'; end if;
+  if public.current_platform_role() not in ('owner','superadmin') then
+    raise exception 'FACILITATOR_PAYOUT: Leadership access required.';
+  end if;
   select * into strict r from public.facilitator_payout_requests where id=p_id for update;
   if p_key is null or p_confirmed is distinct from true or p_recipient_confirmed is null
     or p_action not in ('hold','processing','paid','cancelled')
@@ -109,26 +115,35 @@ begin
     or (p_action<>'hold' and p_reason is not null)
     or (p_action<>'paid' and p_reference is not null)
     or (p_action<>'paid' and p_recipient_confirmed) then
-    raise exception 'FACILITATOR_PAYOUT: Invalid confirmed action.'; end if;
+    raise exception 'FACILITATOR_PAYOUT: Invalid confirmed action.';
+  end if;
   select * into old from public.facilitator_payout_events where action_key=p_key;
   if found then
     if old.payout_id<>p_id or old.state<>p_action or old.reason is distinct from p_reason
-      or old.transaction_reference is distinct from case when p_action='paid' then ref else null end
-      or old.actor_id<>auth.uid() then raise exception 'FACILITATOR_PAYOUT: Action retry changed. Refresh history; do not resend.'; end if;
+      or old.transaction_reference is distinct from (case when p_action='paid' then ref else null end)
+      or old.actor_id<>auth.uid() then
+      raise exception 'FACILITATOR_PAYOUT: Action retry changed. Refresh history; do not resend.';
+    end if;
     return jsonb_build_object('state',public.facilitator_payout_state(p_id),'replayed',true);
   end if;
   current_state:=public.facilitator_payout_state(p_id);
-  if current_state in ('paid','cancelled') then raise exception 'FACILITATOR_PAYOUT: Terminal record cannot be changed.'; end if;
+  if current_state in ('paid','cancelled') then
+    raise exception 'FACILITATOR_PAYOUT: Terminal record cannot be changed.';
+  end if;
   if p_action='processing' then
     if current_state<>'requested' or p_recipient_confirmed is distinct from true then
-      raise exception 'FACILITATOR_PAYOUT: Confirm the unchanged facilitator name and M-Pesa number before processing.'; end if;
+      raise exception 'FACILITATOR_PAYOUT: Confirm the unchanged facilitator name and M-Pesa number before processing.';
+    end if;
     if exists(select 1 from public.referral_accounts a where a.user_id=r.facilitator_id
       and encode(extensions.digest(jsonb_build_object('name',a.facilitator_full_name,'phone',a.mpesa_number)::text,'sha256'),'hex') is distinct from r.recipient_hash) then
-      raise exception 'FACILITATOR_PAYOUT: Recipient profile changed. Cancel this request and create a new one after review.'; end if;
-  elsif p_action='paid' then
+      raise exception 'FACILITATOR_PAYOUT: Recipient profile changed. Cancel this request and create a new one after review.';
+    end if;
+  end if;
+  if p_action='paid' then
     if current_state not in ('processing','hold') or p_recipient_confirmed is distinct from true
       or ref !~ '^[A-Z0-9][A-Z0-9._:-]{0,119}$' then
-      raise exception 'FACILITATOR_PAYOUT: Confirm the completed transfer recipient and enter its actual M-Pesa transaction reference.'; end if;
+      raise exception 'FACILITATOR_PAYOUT: Confirm the completed transfer recipient and enter its actual M-Pesa transaction reference.';
+    end if;
     collision:=exists(select 1 from public.facilitator_payout_events where transaction_reference=ref)
       or exists(select 1 from public.simple_payout_receipts where provider='daraja' and transaction_reference=ref)
       or exists(select 1 from public.manual_payout_receipts where provider='daraja' and transaction_reference=ref)
@@ -139,8 +154,10 @@ begin
         values(p_id,p_key,'hold','outcome_uncertain',auth.uid());
       return jsonb_build_object('state','hold','conflict',true,'message','Reference already used; hold the record and verify the M-Pesa transaction. Do not resend.');
     end if;
-  elsif p_action='cancelled' and current_state<>'requested' then
-    raise exception 'FACILITATOR_PAYOUT: Only a request not yet in processing can be cancelled.'; end if;
+  end if;
+  if p_action='cancelled' and current_state<>'requested' then
+    raise exception 'FACILITATOR_PAYOUT: Only a request not yet in processing can be cancelled.';
+  end if;
   insert into public.facilitator_payout_events(payout_id,action_key,state,reason,transaction_reference,actor_id)
     values(p_id,p_key,p_action,p_reason,case when p_action='paid' then ref else null end,auth.uid());
   return jsonb_build_object('state',p_action,'recorded',true);
