@@ -574,6 +574,17 @@
       const simple = await import("./simple-payouts.js");
       try { await simple.mountAdmin(el.querySelector("#simple-payout-admin"), { api: WS.api, money: WS.money, esc, role }); }
       catch { el.querySelector("#simple-payout-admin").textContent = "Simple payout service unavailable. Refresh before making any transfer; old history remains available below."; }
+      if (["owner", "superadmin"].includes(role)) {
+        const facilitatorPanel = document.createElement("section");
+        facilitatorPanel.id = "facilitator-payout-admin";
+        el.appendChild(facilitatorPanel);
+        try {
+          const facilitatorPayouts = await import("./facilitator-payouts.js");
+          await facilitatorPayouts.mountAdmin(facilitatorPanel, { api: WS.api, money: WS.money, esc, role });
+        } catch {
+          facilitatorPanel.textContent = "Facilitator payout workspace unavailable. Refresh before recording any payment.";
+        }
+      }
     },
     async b2c(el) {
       await window.B2CBackoffice.mount(el, role === "owner");
