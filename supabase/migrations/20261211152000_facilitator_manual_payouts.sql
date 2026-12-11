@@ -44,14 +44,14 @@ language sql stable security definer set search_path='' as $$
 $$;
 
 create function public.facilitator_commission_earned(p_user uuid, p_currency text) returns numeric
-language sql stable security definer set search_path='' as $
+language sql stable security definer set search_path='' as $$
   -- Preserve the rate set in platform settings when this contribution was admitted.
   select coalesce(sum(floor(b.basis_minor::numeric * cp.rate_basis_points / 10000)),0)
   from public.referral_attributions a
   join public.referral_balances b on b.wedding_id=a.wedding_id
   join public.referral_contribution_policy cp on cp.contribution_id=b.contribution_id
   where a.referrer_id=p_user and b.currency=p_currency and cp.currency=p_currency
-$;
+$$;
 
 create function public.facilitator_payout_submit(
   p_key uuid, p_user uuid, p_amount bigint, p_currency text, p_recipient_hash text, p_confirmed boolean
