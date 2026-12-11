@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import updates from "../api/updates.js";
+import team from "../api/team.js";
 import guest from "../api/guest.js";
 
 const weddingId = "52000000-0000-4000-8000-000000000001";
@@ -38,7 +38,7 @@ test("wedding update editor list requires auth and uses the scoped database func
     throw new Error(`Unexpected request: ${url.pathname}`);
   });
   const res = makeResponse();
-  await updates({ method: "GET", query: { action: "list", weddingId }, headers: { authorization: "Bearer manager-token" } }, res);
+  await team({ method: "GET", query: { action: "updates-list", weddingId }, headers: { authorization: "Bearer manager-token" } }, res);
   assert.equal(res.statusCode, 200);
   assert.equal(res.body.updates[0].status, "draft");
   assert.equal(calls[1].body.p_wedding_id, weddingId);
@@ -55,7 +55,7 @@ test("wedding update saves are validated and sent through the authorization RPC"
   });
   const valid = { weddingId, id: updateId, title: "A date update", body: "The family lunch starts at noon.", category: "schedule", actionKey: "details", pinned: true, status: "published" };
   const res = makeResponse();
-  await updates({ method: "POST", query: { action: "save" }, headers: { authorization: "Bearer manager-token" }, body: valid }, res);
+  await team({ method: "POST", query: { action: "updates-save", weddingId }, headers: { authorization: "Bearer manager-token" }, body: valid }, res);
   assert.equal(res.statusCode, 200);
   assert.equal(res.body.id, updateId);
   assert.equal(calls[1].path, "/rest/v1/rpc/save_wedding_update");

@@ -91,7 +91,7 @@
   }
   let managerUpdates = [];
   async function loadManagerUpdates() {
-    const response = await WS.api(`/api/updates?action=list&weddingId=${encodeURIComponent(weddingId)}`, { cache: "no-store" });
+    const response = await WS.api(`/api/team?action=updates-list&weddingId=${encodeURIComponent(weddingId)}`, { cache: "no-store" });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Could not load wedding updates.");
     managerUpdates = data.updates || [];
@@ -116,7 +116,7 @@
     event.preventDefault(); const status = event.submitter?.dataset.updateStatus || "draft";
     const buttons = [...$("update-form").querySelectorAll("button[type=submit]")]; buttons.forEach(button => button.disabled = true);
     try {
-      const response = await WS.api("/api/updates?action=save", { method: "POST", body: JSON.stringify({
+      const response = await WS.api(`/api/team?action=updates-save&weddingId=${encodeURIComponent(weddingId)}`, { method: "POST", body: JSON.stringify({
         weddingId, id: $("update-id").value || null, title: $("update-title").value, body: $("update-body").value,
         category: $("update-category").value, actionKey: $("update-action").value, pinned: $("update-pinned").checked, status
       }) });
