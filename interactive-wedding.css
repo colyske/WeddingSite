@@ -143,3 +143,11 @@ body[data-interactive-editor] > .wrap > .orn-divider { display: none; }
 
 .workspace-action-status { margin:.9rem 0 0; padding:.75rem 1rem; border-left:3px solid #be9b52; border-radius:8px; background:#fff9e8; color:#4d5a50; }
 .workspace-action-status[hidden] { display:none; }
+
+.setup-priority-dialog { width:min(620px,calc(100vw - 2rem)); }
+.setup-priority-dialog > header [data-priority-close] { width:2.5rem; height:2.5rem; border:1px solid #d9c99d; border-radius:50%; background:#fffdf8; color:#244b3a; font-size:1.4rem; }
+.setup-priority-actions { display:flex; justify-content:flex-end; padding:.2rem 0 .4rem; }
+@media (max-width:560px) {
+ .setup-priority-dialog > header { align-items:flex-start; }
+ .setup-priority-dialog .review-kyc-priority { margin:.7rem 0 1rem; }
+}
