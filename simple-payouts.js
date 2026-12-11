@@ -24,7 +24,7 @@ async function json(api, url, body) {
 function history(rows, esc, money) {
   return rows.length ? rows.map(r => `<article class="card" style="overflow-wrap:anywhere;min-width:0" data-simple-id="${esc(r.id)}">
     <h4>${esc(money(r.amount_minor, r.currency))} · ${esc(labels[r.status] || "Review required")}</h4>
-    <p>Partner ${esc(r.partner_slot)} · ${esc(new Date(r.requested_at).toLocaleDateString())}
+    <p>Recipient ${esc(r.recipient?.expected_name || (r.partner_slot === 3 ? "Treasurer" : `Partner ${r.partner_slot}`))} · ${esc(new Date(r.requested_at).toLocaleDateString())}
       ${r.processing_fee_minor !== null && r.processing_fee_minor !== undefined ?
         ` · customer processing fee ${esc(money(r.processing_fee_minor, r.currency))} · total debit ${esc(money(r.amount_minor+r.processing_fee_minor, r.currency))} (fixed at request)` :
         r.fee_minor !== null && r.fee_minor !== undefined ? ` · historical transfer fee ${esc(money(r.fee_minor, r.currency))}` : " · historical fee contract; checked before Processing"}</p>
@@ -89,7 +89,7 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
       <label>Amount you receive (KES)<input name="amount" inputmode="decimal" pattern="[0-9]+(\\.[0-9]{1,2})?" required data-contact-allowed autocomplete="off"></label>
       <button type="button" data-drain-balance>Use full remaining balance after processing fee</button>
       <p data-withdrawal-quote></p>
-      <label>Send to<select name="partner" required><option value="">Choose your existing partner phone</option>
+      <label>Send to<select name="partner" required><option value="">Choose a payout recipient</option>
         ${(data.recipients || []).map(r => `<option value="${r.slot}">${esc(r.expected_name || r.label)} — ${esc(r.phone || "Phone unavailable")}</option>`).join("")}</select></label>
       <p data-selected-recipient></p>
       <label><input name="confirmed" type="checkbox" required> I confirm the displayed expected recipient name and full M-Pesa phone, amount I receive, customer processing fee and total balance debit, and consent to this destination. The fee is fixed at my request; no additional customer fee is added at Processing.</label>
@@ -100,7 +100,8 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
   const submit = form.querySelector('button[type="submit"]');
   const updateRecipient = () => {
     const r = data.recipients?.find(r => r.slot === Number(form.elements.partner.value));
-    const stale = pending && pending.recipientHash !== data.recipient_hash;
+    const currentHash = r?.recipient_hash || data.recipient_hash;
+    const stale = pending && pending.recipientHash !== currentHash;
     el.querySelector("[data-selected-recipient]").textContent = stale ?
       "The recipient version changed after your pending request. Never substitute edited details. Retry the original request unchanged to establish its outcome; a new request requires refreshed consent." :
       r?.expected_name && r?.phone ? `Expected recipient: ${r.expected_name}. Destination M-Pesa phone: ${r.phone}. This name is not provider-verified.` :
@@ -130,12 +131,14 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
     button.disabled = true;
     try {
       const fresh = await json(api, url);
+      const selected = Number(form.elements.partner.value);
+      const priorHash = data.recipients?.find(r => r.slot === selected)?.recipient_hash || data.recipient_hash;
+      const freshHash = fresh.recipients?.find(r => r.slot === selected)?.recipient_hash || fresh.recipient_hash;
       if (!pending && (data.policy_revision !== fresh.policy_revision ||
         data.withdrawal_processing_fee_minor !== fresh.withdrawal_processing_fee_minor ||
-        data.recipient_hash !== fresh.recipient_hash)) form.elements.confirmed.checked = false;
+        priorHash !== freshHash)) form.elements.confirmed.checked = false;
       data = fresh;
-      const selected = form.elements.partner.value;
-      form.elements.partner.innerHTML = '<option value="">Choose your existing partner phone</option>' +
+      form.elements.partner.innerHTML = '<option value="">Choose a payout recipient</option>' +
         (data.recipients || []).map(r => `<option value="${r.slot}">${esc(r.expected_name || r.label)} — ${esc(r.phone || "Phone unavailable")}</option>`).join("");
       form.elements.partner.value = selected;
       updateRecipient();
@@ -162,9 +165,9 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
     try {
       if (!pending) {
         const amountMinor = kesToMinor(form.elements.amount.value), partner = Number(form.elements.partner.value);
-        if (amountMinor<=0 || ![1, 2].includes(partner)) throw new Error("Choose a positive amount and an existing partner recipient.");
+        if (amountMinor<=0 || ![1, 2, 3].includes(partner)) throw new Error("Choose a positive amount and an available payout recipient.");
         const recipient = data.recipients?.find(r => r.slot === partner);
-        if (!recipient?.expected_name || !recipient?.phone || !data.recipient_hash)
+        if (!recipient?.expected_name || !recipient?.phone || !recipient?.recipient_hash)
           throw new Error("Refresh recipient details before confirming the expected name and phone.");
         const processingFeeMinor = data.withdrawal_processing_fee_minor ?? 0;
         const total = amountMinor+processingFeeMinor;
@@ -172,7 +175,7 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
         if (amountMinor<(data.min_payout_minor ?? 0) && total!==data.available_minor)
           throw new Error("A below-minimum amount must drain the full remaining balance including the processing fee.");
         if (data.max_payout_minor !== undefined && amountMinor>data.max_payout_minor) throw new Error("Amount exceeds the configured maximum payout.");
-        pending = { key: uuid(), amountMinor, partner, confirmed: true, recipientHash: data.recipient_hash,
+        pending = { key: uuid(), amountMinor, partner, confirmed: true, recipientHash: recipient.recipient_hash,
           ...(Number.isSafeInteger(data.policy_revision) ? { processingFeeMinor, policyRevision: data.policy_revision } : {}) };
         sessionStorage.setItem(storage, JSON.stringify(pending));
       }
