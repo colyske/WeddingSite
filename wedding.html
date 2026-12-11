@@ -523,6 +523,7 @@
           <a href="#withdrawals-section" data-workspace-section="payouts"><span>Finance</span><strong>Payouts &amp; balances</strong><small>Review availability and requests</small></a>
           <a href="#engage-section" data-workspace-section="engagement"><span>Insights</span><strong>Guest engagement</strong><small>Visits, referrals and guestbook</small></a>
         </nav>
+        <p id="workspace-action-status" class="workspace-action-status" role="status" aria-live="polite" hidden></p>
       </section>
     <!-- KYC -->
     <div id="kyc-section" class="card" hidden data-guide-step="kyc" data-guide-title="Private identity details">
@@ -2661,6 +2662,18 @@
       if (!panel) return;
       event.preventDefault();
       $("wedding-workspace").open = true;
+      const published = !!window.__wedding?.published_at && !window.__wedding?.archived_at;
+      if (id === "campaigns-section" && !published) {
+        location.hash = "#step=campaigns";
+        return;
+      }
+      if (!published && ["rsvps-section", "bids-section", "seating-section", "engage-section"].includes(id)) {
+        const status = $("workspace-action-status");
+        status.hidden = false;
+        status.textContent = "Guest activity will appear here as people use your published wedding site.";
+        status.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        return;
+      }
       panel.hidden = false;
       if (id === "kyc-section") {
         $("kyc-section").scrollIntoView({ behavior: "smooth", block: "start" });
