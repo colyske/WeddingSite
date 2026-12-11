@@ -43,9 +43,9 @@ language sql stable security definer set search_path='' as $$
   select state from public.facilitator_payout_events where payout_id=p_id order by id desc limit 1
 $$;
 
-create function public.facilitator_commission_earned(p_user uuid, p_currency text) returns bigint
-language sql stable security definer set search_path='' as $$
-  select coalesce(sum(b.held_estimate_minor),0)::bigint
+create function public.facilitator_commission_earned(p_user uuid, p_currency text) returns numeric
+language sql stable security definer set search_path='' as $
+  select coalesce(sum(b.held_estimate_minor),0)::numeric
   from public.referral_attributions a
   join public.referral_balances b on b.wedding_id=a.wedding_id
   where a.referrer_id=p_user and b.currency=p_currency
@@ -56,7 +56,7 @@ create function public.facilitator_payout_submit(
 ) returns uuid
 language plpgsql security definer set search_path='' set row_security=off as $$
 declare a public.referral_accounts; prior public.facilitator_payout_requests; result uuid;
-  current_hash text; earned bigint; committed bigint;
+  current_hash text; earned numeric; committed numeric;
 begin
   perform pg_advisory_xact_lock(71110001);
   if public.current_platform_role() not in ('owner','superadmin') then raise exception 'FACILITATOR_PAYOUT: Leadership access required.'; end if;
@@ -157,11 +157,11 @@ begin
         'currency',x.currency,'earned_minor',x.earned_minor::text,'paid_minor',x.paid_minor::text,
         'reserved_minor',x.reserved_minor::text,'available_minor',greatest(x.earned_minor-x.paid_minor-x.reserved_minor,0)::text)
         order by x.currency) from (
-          select b.currency::text currency,sum(b.held_estimate_minor)::bigint earned_minor,
+          select b.currency::text currency,sum(b.held_estimate_minor)::numeric earned_minor,
             coalesce((select sum(r.amount_minor) from public.facilitator_payout_requests r
-              where r.facilitator_id=a.user_id and r.currency=b.currency and public.facilitator_payout_state(r.id)='paid'),0)::bigint paid_minor,
+              where r.facilitator_id=a.user_id and r.currency=b.currency and public.facilitator_payout_state(r.id)='paid'),0)::numeric paid_minor,
             coalesce((select sum(r.amount_minor) from public.facilitator_payout_requests r
-              where r.facilitator_id=a.user_id and r.currency=b.currency and public.facilitator_payout_state(r.id) in ('requested','processing','hold')),0)::bigint reserved_minor
+              where r.facilitator_id=a.user_id and r.currency=b.currency and public.facilitator_payout_state(r.id) in ('requested','processing','hold')),0)::numeric reserved_minor
           from public.referral_attributions at join public.referral_balances b on b.wedding_id=at.wedding_id
           where at.referrer_id=a.user_id group by b.currency
         ) x),'[]'::jsonb),
