@@ -44,7 +44,7 @@ language sql stable security definer set search_path='' as $$
 $$;
 
 create function public.facilitator_commission_earned(p_user uuid, p_currency text) returns numeric
-language sql stable security definer set search_path='' as $
+language sql stable security definer set search_path='' as $$
   select coalesce(sum(b.held_estimate_minor),0)::numeric
   from public.referral_attributions a
   join public.referral_balances b on b.wedding_id=a.wedding_id
@@ -249,7 +249,7 @@ begin
   left join wedding_counts wc on wc.referrer_id=r.user_id left join earnings e on e.referrer_id=r.user_id;
 end $function$;
 
-do $
+do $$
 declare f record;
 begin
   for f in select p.oid::regprocedure signature from pg_proc p join pg_namespace n on n.oid=p.pronamespace
