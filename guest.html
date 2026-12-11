@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="app-shell.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="editorial.css"><script src="ornaments.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <link rel="stylesheet" href="sponsor-cards.css">
+  <link rel="stylesheet" href="wedding-updates.css">
   <style>
     .past-badge { display:inline-block; padding:.25rem .75rem; border-radius:999px; background:var(--green); color:#fff; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; }
     #toast { position:fixed; left:50%; bottom:1.5rem; transform:translateX(-50%); background:#203a31; color:#fff; padding:.75rem 1.25rem; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.25); z-index:1000; max-width:90vw; }
@@ -182,6 +183,7 @@
     <ul class="nav-links" id="wedding-nav-links">
       <li><a href="#story">Story</a></li>
       <li><a href="#details">Details</a></li>
+      <li id="updates-nav-item" hidden><a href="#updates">Updates</a></li>
       <li><a href="#rsvp">RSVP</a></li>
       <li><a href="#bids">DJ Bids</a></li>
       <li><a href="#ledger">Contributions</a></li>
@@ -256,6 +258,12 @@
       <p class="fine">Fundraisers, rehearsals and gatherings leading up to the day.</p>
       <div id="prewedding-display" style="display: flex; flex-direction: column; gap: 1.5rem;"></div>
       <div id="prewedding-display-pagination"></div>
+    </section>
+
+    <!-- Couple announcements -->
+    <section id="updates" class="card wedding-updates-section" hidden>
+      <h2>Wedding updates</h2><p class="fine">The latest notes from the couple and their wedding team.</p>
+      <div id="wedding-updates-list" class="wedding-updates-list"></div>
     </section>
 
     <!-- Fundraising campaigns -->
@@ -585,6 +593,7 @@
 
   const params = new URLSearchParams(location.search);
   const slug = window.WSGuestPreview ? "private-preview" : WSSite.currentSlug();
+window.WSCurrentWeddingSlug = slug;
   if (!slug) return notice("Wedding not found.", true);
 
   let wedding = null;
@@ -1731,7 +1740,8 @@ const payIntent = WSPaymentIntent.create({ name: slug });
     "sponsor-tiers": ["Sponsorship", "Stand with <em>us.</em>"],
     "vip-section": ["VIP seating", "Sit a little <em>closer.</em>"],
     sponsors: ["With gratitude", "Our <em>sponsors.</em>"],
-    ledger: ["With thanks", "Our generous <em>guests.</em>"]
+    ledger: ["With thanks", "Our generous <em>guests.</em>"],
+    updates: ["A note from us", "Wedding <em>updates.</em>"]
   };
   function run() {
     let n = 0;
@@ -1781,6 +1791,7 @@ const payIntent = WSPaymentIntent.create({ name: slug });
   document.addEventListener("DOMContentLoaded", run);
 })();
 </script>  <script src="i18n.js"></script>
+  <script src="wedding-updates-public.js"></script>
   <script src="guest-extras.js"></script>
   <script src="guest-celebration.js?v=section-order-20261206-v2"></script>
   <script src="footer.js"></script>

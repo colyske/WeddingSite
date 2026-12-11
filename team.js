@@ -7,7 +7,8 @@
     usher: "Usher",
     coordinator: "Committee coordinator",
     rsvp_support: "RSVP support",
-    dj: "DJ playlist operator"
+    dj: "DJ playlist operator",
+    site_manager: "Wedding Website Manager"
   };
   const notice = (message, bad = false) => {
     $("team-notice").hidden = !message;
@@ -22,6 +23,7 @@
   };
   const roleName = roleLabels;
   let canReviewCommittee = false;
+  let canManageWebsite = false;
   const expiryLabel = value => value ? new Date(value).toLocaleString() : "No expiry";
   function expiryFields(mode, input) {
     return { expiryMode: mode.value, ...(mode.value === "custom" ? { grantExpiresAt: new Date(input.value).toISOString() } : {}) };
@@ -44,18 +46,25 @@
       $("manage-panel").hidden = false;
       canReviewCommittee = true;
       renderManagement(team);
+      canManageWebsite = true;
       committeeAllowed = true;
     } catch (manageError) {
       try {
         const { workspace } = await api("workspace", { cache: "no-store" });
-        $("helper-panel").hidden = false;
+        $("helper-panel").hidden = !(workspace.can_manage_site === true && (workspace.roles || []).length === 1);
         renderWorkspace(workspace);
+        canManageWebsite = workspace.can_manage_site === true;
         $("back-link").href = "/dashboard.html";
         committeeAllowed = Array.isArray(workspace.roles) && workspace.roles.includes("coordinator");
       } catch (workspaceError) {
         notice(workspaceError.message || manageError.message || "You do not have access to this wedding team.", true);
         return;
       }
+    }
+    if (canManageWebsite) {
+      $("website-manager-panel").hidden = false;
+      try { await loadManagerTools(); }
+      catch (error) { notice(error.message || "Could not load website details.", true); }
     }
     if (committeeAllowed) {
       $("committee-panel").hidden = false;
@@ -69,6 +78,72 @@
     }
     notice("");
   }
+
+  async function loadManagerTools() {
+    const { siteContent } = await api("site-content", { cache: "no-store" });
+    $("manager-story").value = siteContent.welcome_story || "";
+    $("manager-location").value = siteContent.public_location || "";
+    $("manager-guest-instructions").value = siteContent.guest_instructions || "";
+    $("manager-attire").value = siteContent.attire_notes || "";
+    $("manager-travel").value = siteContent.travel_info || "";
+    $("manager-cover-image").value = siteContent.cover_image_url || "";
+    await loadManagerUpdates();
+  }
+  let managerUpdates = [];
+  async function loadManagerUpdates() {
+    const response = await WS.api(`/api/updates?action=list&weddingId=${encodeURIComponent(weddingId)}`, { cache: "no-store" });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Could not load wedding updates.");
+    managerUpdates = data.updates || [];
+    $("manager-update-list").innerHTML = managerUpdates.length ? managerUpdates.map(update => `
+      <article class="manager-update"><p class="status">${WS.esc(update.status)} · ${WS.esc(update.category.replaceAll("_"," "))}${update.is_pinned ? " · Pinned" : ""}</p>
+        <h4>${WS.esc(update.title)}</h4><p>${WS.esc(update.body)}</p><div class="manager-actions">
+          <button type="button" class="ghost" data-edit-update="${WS.esc(update.id)}">Edit</button>
+          <button type="button" class="ghost" data-toggle-update="${WS.esc(update.id)}" data-status="${update.status === "published" ? "draft" : "published"}">${update.status === "published" ? "Unpublish" : "Publish"}</button></div></article>`).join("") : "<p class='fine'>No updates yet. A published update will appear on the guest website.</p>";
+  }
+  $("manager-site-form").addEventListener("submit", async event => {
+    event.preventDefault(); const button = $("manager-site-form").querySelector("button[type=submit]"); button.disabled = true;
+    try {
+      await api("site-content", { method: "POST", body: JSON.stringify({ weddingId, patch: {
+        welcome_story: $("manager-story").value, public_location: $("manager-location").value,
+        guest_instructions: $("manager-guest-instructions").value, attire_notes: $("manager-attire").value,
+        travel_info: $("manager-travel").value, cover_image_url: $("manager-cover-image").value
+      } }) });
+      notice("Wedding website details saved.");
+    } catch (error) { notice(error.message || "Could not save website details.", true); } finally { button.disabled = false; }
+  });
+  $("update-form").addEventListener("submit", async event => {
+    event.preventDefault(); const status = event.submitter?.dataset.updateStatus || "draft";
+    const buttons = [...$("update-form").querySelectorAll("button[type=submit]")]; buttons.forEach(button => button.disabled = true);
+    try {
+      const response = await WS.api("/api/updates?action=save", { method: "POST", body: JSON.stringify({
+        weddingId, id: $("update-id").value || null, title: $("update-title").value, body: $("update-body").value,
+        category: $("update-category").value, actionKey: $("update-action").value, pinned: $("update-pinned").checked, status
+      }) });
+      const data = await response.json(); if (!response.ok) throw new Error(data.error || "Could not save the update.");
+      $("update-form").reset(); $("update-id").value = ""; $("update-cancel").hidden = true;
+      notice(status === "published" ? "Update published on the guest website." : "Draft saved. Guests cannot see it yet.");
+      await loadManagerUpdates();
+    } catch (error) { notice(error.message || "Could not save the update.", true); } finally { buttons.forEach(button => button.disabled = false); }
+  });
+  $("update-cancel").addEventListener("click", () => { $("update-form").reset(); $("update-id").value = ""; $("update-cancel").hidden = true; });
+  $("manager-update-list").addEventListener("click", async event => {
+    const edit = event.target.closest("[data-edit-update]")?.dataset.editUpdate;
+    if (edit) {
+      const update = managerUpdates.find(item => item.id === edit); if (!update) return;
+      $("update-id").value = update.id; $("update-title").value = update.title; $("update-body").value = update.body;
+      $("update-category").value = update.category; $("update-action").value = update.action_key;
+      $("update-pinned").checked = update.is_pinned === true; $("update-cancel").hidden = false; $("update-title").focus(); return;
+    }
+    const button = event.target.closest("[data-toggle-update]"); if (!button) return;
+    const update = managerUpdates.find(item => item.id === button.dataset.toggleUpdate); if (!update) return;
+    const response = await WS.api("/api/updates?action=save", { method: "POST", body: JSON.stringify({
+      weddingId, id: update.id, title: update.title, body: update.body, category: update.category,
+      actionKey: update.action_key, pinned: update.is_pinned, status: button.dataset.status
+    }) });
+    const data = await response.json(); if (!response.ok) return notice(data.error || "Could not change update visibility.", true);
+    notice("Update visibility changed."); await loadManagerUpdates();
+  });
 
   async function loadCommittee() {
     const { records } = await api("committee-list", { cache: "no-store" });

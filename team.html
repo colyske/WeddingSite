@@ -6,6 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#203a31">
   <title>Wedding team · Join Our Wedding</title>
+  <link rel="stylesheet" href="wedding-updates.css">
   <link rel="stylesheet" href="app-shell.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="editorial.css">
   <script src="ornaments.js" defer></script>
 </head>
@@ -30,6 +31,7 @@
           <option value="coordinator">Committee coordinator — guest roster, check-in and private committee records</option>
           <option value="rsvp_support">RSVP support — see guest contact details and RSVP status</option>
           <option value="dj">DJ — see the paid song playlist only</option>
+          <option value="site_manager">Wedding website manager — edit public website details and post guest updates</option>
         </select>
         <label for="invite-expiry-mode">When should their access end?</label>
         <select id="invite-expiry-mode">
@@ -51,6 +53,36 @@
       <h2>Current and expired helpers</h2>
       <div id="team-members" class="fine">Loading…</div>
       <p class="fine">Helpers cannot access payouts, payment settings, or wedding financial totals.</p>
+    </section>
+
+    <section id="website-manager-panel" class="manager-panel" hidden>
+      <h2>Wedding website</h2>
+      <p class="fine">Update the public story and guest information, then share timely wedding news. This access does not include payment, payout, fundraising totals, committee records or access management.</p>
+      <form id="manager-site-form" class="manager-form">
+        <label for="manager-story">Welcome story</label><textarea id="manager-story" maxlength="2000" rows="4"></textarea>
+        <label for="manager-location">Public location (optional)</label><input id="manager-location" maxlength="120">
+        <label for="manager-guest-instructions">A note for guests (optional)</label><textarea id="manager-guest-instructions" maxlength="1000" rows="3"></textarea>
+        <label for="manager-attire">What to wear (optional)</label><textarea id="manager-attire" maxlength="300" rows="2"></textarea>
+        <label for="manager-travel">Travel information (optional)</label><textarea id="manager-travel" maxlength="4000" rows="3"></textarea>
+        <label for="manager-cover-image">Public photo URL (HTTPS, optional)</label><input id="manager-cover-image" type="url" maxlength="2048" placeholder="https://…">
+        <button type="submit">Save website details</button>
+      </form><hr>
+      <h2>Wedding updates</h2>
+      <p class="fine">Share a schedule change, reminder, fundraising milestone or thank-you. Drafts stay private; only published updates appear on the guest website.</p>
+      <form id="update-form" class="manager-form">
+        <input id="update-id" type="hidden">
+        <label for="update-title">Update title</label><input id="update-title" maxlength="120" required>
+        <label for="update-category">Type of update</label><select id="update-category">
+          <option value="announcement">Announcement</option><option value="fundraising">Fundraising</option><option value="schedule">Schedule</option><option value="reminder">Reminder</option><option value="thank_you">Thank-you</option><option value="other">Other</option>
+        </select>
+        <label for="update-body">Message for guests</label><textarea id="update-body" maxlength="5000" rows="5" required></textarea>
+        <label for="update-action">Add a helpful link (optional)</label><select id="update-action">
+          <option value="none">No link</option><option value="fund">Wedding Fund</option><option value="registry">Gift Registry</option><option value="songs">Song Requests</option><option value="sponsors">Sponsors</option><option value="vip">VIP Seating</option><option value="rsvp">RSVP</option><option value="details">Wedding Details</option>
+        </select>
+        <label class="check-row"><input id="update-pinned" type="checkbox"> Keep this update at the top</label>
+        <div class="manager-actions"><button type="submit" data-update-status="draft">Save draft</button><button type="submit" data-update-status="published">Publish update</button><button type="button" class="ghost" id="update-cancel" hidden>Cancel edit</button></div>
+      </form>
+      <h3>Updates</h3><div id="manager-update-list" aria-live="polite">Loading updates…</div>
     </section>
 
     <section id="committee-panel" hidden>
