@@ -91,7 +91,7 @@ begin
   insert into public.facilitator_payout_events(payout_id,action_key,state,actor_id)
     values(result,p_key,'requested',auth.uid());
   return result;
-end $$;
+end; $;
 
 create function public.facilitator_payout_action(
   p_id uuid, p_key uuid, p_action text, p_reason text, p_reference text,
@@ -144,7 +144,7 @@ begin
   insert into public.facilitator_payout_events(payout_id,action_key,state,reason,transaction_reference,actor_id)
     values(p_id,p_key,p_action,p_reason,case when p_action='paid' then ref else null end,auth.uid());
   return jsonb_build_object('state',p_action,'recorded',true);
-end $$;
+end; $;
 
 create function public.facilitator_manual_payout_workspace() returns jsonb
 language plpgsql stable security definer set search_path='' set row_security=off as $$
@@ -176,7 +176,7 @@ begin
         order by r.requested_at desc) from public.facilitator_payout_requests r where r.facilitator_id=a.user_id),'[]'::jsonb)
     ) order by a.facilitator_full_name) from public.referral_accounts a),'[]'::jsonb)
   );
-end $$;
+end; $;
 
 create function public.facilitator_manual_payout_summary() returns jsonb
 language plpgsql stable security definer set search_path='' set row_security=off as $$
@@ -200,7 +200,7 @@ begin
       'transaction_reference',(select e.transaction_reference from public.facilitator_payout_events e where e.payout_id=r.id and e.state='paid' order by e.id desc limit 1))
       order by r.requested_at desc) from public.facilitator_payout_requests r where r.facilitator_id=auth.uid()),'[]'::jsonb)
   );
-end $$;
+end; $;
 
 create or replace function public.admin_user_facilitator_metrics(p_user_ids uuid[])
 returns table (user_id uuid, facilitator_status text, referred_wedding_count bigint, facilitator_earnings jsonb)
@@ -259,7 +259,7 @@ begin
   loop
     execute format('revoke all on function %s from public, anon, authenticated, service_role',f.signature);
   end loop;
-end $$;
+end; $;
 grant execute on function public.facilitator_payout_submit(uuid,uuid,bigint,text,text,boolean) to authenticated;
 grant execute on function public.facilitator_payout_action(uuid,uuid,text,text,text,boolean,boolean) to authenticated;
 grant execute on function public.facilitator_manual_payout_workspace() to authenticated;
@@ -301,7 +301,7 @@ begin
   return (select jsonb_build_object('full_name',p.full_name,'mpesa_phone',p.mpesa_phone)
     from public.wedding_treasurer_payout_profiles p
     where p.wedding_id=p_wedding_id and p.user_id=auth.uid());
-end $$;
+end; $;
 
 create function public.save_wedding_treasurer_payout_profile(
   p_wedding_id uuid,p_full_name text,p_mpesa_phone text,p_confirmed boolean
@@ -332,7 +332,7 @@ begin
     on conflict(wedding_id) do update set user_id=excluded.user_id,full_name=excluded.full_name,
       mpesa_phone=excluded.mpesa_phone,updated_at=clock_timestamp();
   return jsonb_build_object('full_name',v_name,'mpesa_phone',v_phone);
-end $$;
+end; $;
 
 create or replace function public.create_wedding_team_invite(
   p_wedding_id uuid,p_role text,p_invitee_email text,p_token_hash text,
@@ -370,7 +370,7 @@ begin
   insert into public.wedding_team_audit(wedding_id,actor_id,action,role,invite_id,expires_at)
     values(p_wedding_id,auth.uid(),'invite_created',p_role,v_id,v_grant_expiry);
   return v_id;
-end $$;
+end; $;
 
 create or replace function public.simple_payout_capture_recipient() returns trigger
 language plpgsql security definer set search_path='' as $$
@@ -401,7 +401,7 @@ begin
   insert into public.simple_payout_recipients(payout_id,expected_name,phone,kyc_hash,source)
     values(new.id,btrim(v_name),v_phone,new.kyc_hash,v_source);
   return new;
-end $$;
+end; $;
 
 create or replace function public.simple_payout_submit(
   p_key uuid,p_wedding uuid,p_amount bigint,p_partner integer,p_confirmed boolean,
@@ -469,7 +469,7 @@ begin
     returning id into result;
   insert into public.simple_payout_events(payout_id,action_key,state,actor_id) values(result,p_key,'requested',auth.uid());
   return result;
-end $$;
+end; $;
 
 create or replace function public.simple_payout_submit(
   p_key uuid,p_wedding uuid,p_amount bigint,p_partner integer,p_confirmed boolean,
@@ -500,7 +500,7 @@ begin
     raise exception 'SIMPLE_PAYOUT: Recipient changed. Refresh and explicitly reconfirm the expected name and phone.';
   end if;
   return public.simple_payout_submit(p_key,p_wedding,p_amount,p_partner,p_confirmed,p_processing_fee,p_policy_revision);
-end $$;
+end; $;
 
 create or replace function public.simple_payout_status(p_wedding uuid) returns jsonb
 language plpgsql stable security definer set search_path='' as $$
@@ -544,7 +544,7 @@ begin
     ) x),'[]'::jsonb)) into result
     from public.weddings w left join public.wedding_kyc k on k.wedding_id=w.id where w.id=p_wedding;
   return result||public.simple_payout_balance_details(p_wedding);
-end $$;
+end; $;
 
 do $$
 declare f record;
@@ -552,6 +552,6 @@ begin
   for f in select p.oid::regprocedure signature from pg_proc p join pg_namespace n on n.oid=p.pronamespace
     where n.nspname='public' and p.proname in ('get_wedding_treasurer_payout_profile','save_wedding_treasurer_payout_profile')
   loop execute format('revoke all on function %s from public, anon, authenticated, service_role',f.signature); end loop;
-end $$;
+end; $;
 grant execute on function public.get_wedding_treasurer_payout_profile(uuid) to authenticated;
 grant execute on function public.save_wedding_treasurer_payout_profile(uuid,text,text,boolean) to authenticated;
