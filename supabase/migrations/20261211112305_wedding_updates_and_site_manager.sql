@@ -35,6 +35,26 @@ create table if not exists public.wedding_update_audit (
   action text not null check (action in ('created','edited','published','unpublished')),
   created_at timestamptz not null default now()
 );
+-- Extend the existing role allowlists so the new role can be invited,
+-- redeemed, and recorded in the existing audit trail.
+alter table public.wedding_team_members
+  drop constraint if exists wedding_team_members_role_check;
+alter table public.wedding_team_members
+  add constraint wedding_team_members_role_check
+  check (role in ('checkin','usher','coordinator','rsvp_support','dj','site_manager'));
+
+alter table public.wedding_team_invites
+  drop constraint if exists wedding_team_invites_role_check;
+alter table public.wedding_team_invites
+  add constraint wedding_team_invites_role_check
+  check (role in ('checkin','usher','coordinator','rsvp_support','dj','site_manager'));
+
+alter table public.wedding_team_audit
+  drop constraint if exists wedding_team_audit_role_check;
+alter table public.wedding_team_audit
+  add constraint wedding_team_audit_role_check
+  check (role is null or role in ('checkin','usher','coordinator','rsvp_support','dj','site_manager'));
+
 create index if not exists wedding_update_audit_wedding_idx
   on public.wedding_update_audit (wedding_id, created_at desc);
 

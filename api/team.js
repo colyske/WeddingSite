@@ -4,7 +4,9 @@ import { requireAuth } from "../server/auth-middleware.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
-const ROLES = new Set(["checkin", "usher", "coordinator", "rsvp_support", "dj", "site_manager"]);\nconst UPDATE_CATEGORIES = new Set(["announcement", "fundraising", "schedule", "reminder", "thank_you", "other"]);\nconst UPDATE_ACTIONS = new Set(["none", "fund", "registry", "songs", "sponsors", "vip", "rsvp", "details"]);
+const ROLES = new Set(["checkin", "usher", "coordinator", "rsvp_support", "dj", "site_manager"]);
+const UPDATE_CATEGORIES = new Set(["announcement", "fundraising", "schedule", "reminder", "thank_you", "other"]);
+const UPDATE_ACTIONS = new Set(["none", "fund", "registry", "songs", "sponsors", "vip", "rsvp", "details"]);
 const emailOk = value => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value) && value.length <= 254;
 const hashToken = token => createHash("sha256").update(token).digest("hex");
 function expiryOptions(body) {
