@@ -137,7 +137,7 @@
         const stats = row.currency
           ? [
               { label: "Total Funds Raised", value: WSReferrals.money(row.verified_basis_minor, row.currency) },
-              { label: "Estimated Commission", value: WSReferrals.money(row.held_estimate_minor, row.currency), highlight: true }
+              { label: "Commission earned", value: WSReferrals.money(row.held_estimate_minor, row.currency), highlight: true }
             ]
           : [
               { label: "Contributions", value: "Waiting for first contribution" }
