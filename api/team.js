@@ -4,7 +4,7 @@ import { requireAuth } from "../server/auth-middleware.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
-const ROLES = new Set(["checkin", "usher", "coordinator", "rsvp_support", "dj", "site_manager"]);
+const ROLES = new Set(["checkin", "usher", "coordinator", "rsvp_support", "dj", "site_manager", "treasurer"]);
 const UPDATE_CATEGORIES = new Set(["announcement", "fundraising", "schedule", "reminder", "thank_you", "other"]);
 const UPDATE_ACTIONS = new Set(["none", "fund", "registry", "songs", "sponsors", "vip", "rsvp", "details"]);
 const emailOk = value => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value) && value.length <= 254;
@@ -98,6 +98,28 @@ export default async function handler(req, res) {
           ? { p_wedding_id: weddingId, p_record_id: recordId, p_done: body.done }
           : { p_wedding_id: weddingId, p_record_id: recordId, p_status: body.status }, session.token);
       return sendJson(res, 200, { updated: true });
+    }
+
+    if (action === "treasurer-profile") {
+      const weddingId = String(req.method === "GET" ? req.query.weddingId || "" : body.weddingId || "");
+      if (!UUID.test(weddingId)) return sendJson(res, 400, { error: "Invalid wedding." });
+      if (req.method === "GET") {
+        if (!methodOnly(req, res, "GET")) return;
+        const profile = await rpc("get_wedding_treasurer_payout_profile", { p_wedding_id: weddingId }, session.token);
+        return sendJson(res, 200, { profile: profile || null });
+      }
+      if (!methodOnly(req, res, "POST")) return;
+      if (Object.keys(body).some(key => !["weddingId", "fullName", "mpesaNumber", "confirmed"].includes(key)) ||
+          typeof body.fullName !== "string" || body.fullName.trim().length < 2 || body.fullName.trim().length > 120 ||
+          typeof body.mpesaNumber !== "string" || body.mpesaNumber.trim().length < 9 || body.mpesaNumber.trim().length > 24 ||
+          body.confirmed !== true) {
+        return sendJson(res, 400, { error: "Enter your full name and M-Pesa number, then confirm the details." });
+      }
+      const profile = await rpc("save_wedding_treasurer_payout_profile", {
+        p_wedding_id: weddingId, p_full_name: body.fullName.trim(),
+        p_mpesa_phone: body.mpesaNumber.trim(), p_confirmed: true
+      }, session.token);
+      return sendJson(res, 200, { profile });
     }
 
     if (action === "manage") {
