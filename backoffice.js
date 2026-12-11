@@ -382,7 +382,7 @@
           const referredCount = u.facilitator_metrics_available === false ? "Unavailable" : String(u.referred_wedding_count ?? 0);
           const earnings = u.facilitator_metrics_available === false ? "Unavailable" :
             (u.facilitator_earnings?.length
-              ? "Est. " + u.facilitator_earnings.map(item => WS.money(Number(item.amount_minor), item.currency, false)).join(" · ")
+              ? "Available " + u.facilitator_earnings.map(item => WS.money(Number(item.amount_minor), item.currency, false)).join(" · ")
               : "—");
           return `<tr><td>${esc(u.email || "-")}</td><td>${esc(u.display_name || "-")}</td><td>${sel}</td>
             <td>${u.wedding_count ?? 0}</td><td>${esc(facilitatorStatus)}</td><td>${esc(referredCount)}</td>
