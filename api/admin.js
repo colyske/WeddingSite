@@ -61,6 +61,7 @@ const GET_ACTIONS = {
   "manual-payouts": async t => rpc("manual_payout_overview", t),
   "manual-payout-workspace": async t => rpc("manual_payout_workspace", t),
   "manual-payout-simple": async t => rpc("simple_payout_workspace", t),
+  "facilitator-payout-workspace": async t => rpc("facilitator_manual_payout_workspace", t),
   "referral-policy": async t => ({ policy: await rpc("referral_admin_policy", t) }),
   "referral-history": async t => ({ history: await rpc("referral_admin_history", t) }),
   "referral-ledger": async (t, q) => {
@@ -155,7 +156,7 @@ export default async function handler(req, res) {
   const role = session.profile.platform_role;
   const action = String(req.query?.action || "role");
   const token = session.token;
-  if (action.startsWith("manual-payout-") && !["owner", "superadmin"].includes(role)) {
+  if ((action.startsWith("manual-payout-") || action.startsWith("facilitator-payout-")) && !["owner", "superadmin"].includes(role)) {
     return sendJson(res, 403, { error: "Leadership access required." });
   }
   if ((["referral-policy", "referral-history", "referral-ledger"].includes(action) && !["owner", "superadmin"].includes(role)) ||
@@ -179,6 +180,34 @@ export default async function handler(req, res) {
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
     const invalidContent = contentError(body);
     if (invalidContent) return sendJson(res, 400, { error: invalidContent });
+    if (action === "facilitator-payout-create") {
+      if (!UUID.test(String(body.facilitatorId || "")) || !UUID.test(String(body.key || "")) ||
+          !Number.isSafeInteger(body.amountMinor) || body.amountMinor < 1 || body.confirmed !== true ||
+          !/^[0-9a-f]{64}$/i.test(String(body.recipientHash || ""))) {
+        return sendJson(res, 400, { error: "Confirm a valid amount and the displayed facilitator recipient." });
+      }
+      const payoutId = await rpc("facilitator_payout_submit", token, {
+        p_key: body.key, p_user: body.facilitatorId, p_amount: body.amountMinor,
+        p_currency: "KES", p_recipient_hash: body.recipientHash.toLowerCase(), p_confirmed: true
+      });
+      return sendJson(res, 201, { payoutId, recorded: true });
+    }
+    if (action === "facilitator-payout-action") {
+      if (!UUID.test(String(body.payoutId || "")) || !UUID.test(String(body.key || "")) ||
+          !["hold", "processing", "paid", "cancelled"].includes(body.action) || body.confirmed !== true ||
+          (body.action === "paid" && typeof body.reference !== "string") ||
+          (body.action === "hold" && typeof body.reason !== "string")) {
+        return sendJson(res, 400, { error: "Confirm a valid manual payout action." });
+      }
+      const result = await rpc("facilitator_payout_action", token, {
+        p_id: body.payoutId, p_key: body.key, p_action: body.action,
+        p_reason: body.action === "hold" ? body.reason : null,
+        p_reference: body.action === "paid" ? body.reference.trim() : null,
+        p_recipient_confirmed: body.recipientConfirmed === true, p_confirmed: true
+      });
+      if (result?.conflict) return sendJson(res, 409, { ...result, error: result.message });
+      return sendJson(res, 200, { ok: true, result });
+    }
     if (action.startsWith("manual-payout-")) {
       const command = manualPayoutCommand(action.slice("manual-payout-".length), body, role);
       if (command.error) return sendJson(res, command.status, { error: command.error });
@@ -372,6 +401,9 @@ export default async function handler(req, res) {
   } catch (error) {
     if (action.startsWith("manual-payout")) console.error("manual payout action failed", action, error?.status || "database_rejection");
     else console.error("admin endpoint failed", action, String(error?.message || "").slice(0, 300));
+    if (action.startsWith("facilitator-payout-") && error.message?.includes("FACILITATOR_PAYOUT:")) {
+      return sendJson(res, 409, { error: error.message.split("FACILITATOR_PAYOUT:")[1].trim().slice(0, 400) });
+    }
     if (action === "payout-status" && error.message?.includes("PAYOUT_KYC_REQUIRED")) {
       return sendJson(res, 409, { error: "Complete KYC to receive your payout.", kycRequired: true });
     }
