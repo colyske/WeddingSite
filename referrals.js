@@ -75,6 +75,51 @@
   let currentDirectLink = "";
   let currentSampleLink = "";
 
+  function renderFacilitatorPayoutSummary(data) {
+    const host = $("facilitator-payout-summary");
+    host.replaceChildren();
+    const balances = Array.isArray(data?.balances) ? data.balances : [];
+    const payouts = Array.isArray(data?.payouts) ? data.payouts : [];
+    if (!balances.length && !payouts.length) {
+      host.textContent = "Your commission will appear here as eligible contributions are confirmed.";
+      return;
+    }
+    for (const balance of balances) {
+      const card = document.createElement("div");
+      card.style.cssText = "padding:.85rem 1rem;margin:.65rem 0;border:1px solid #e6dcc3;border-radius:10px;background:#fffdf8;";
+      const title = document.createElement("strong");
+      title.textContent = balance.currency + " commission";
+      card.appendChild(title);
+      const grid = document.createElement("div");
+      grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:.65rem;margin-top:.65rem;";
+      for (const [label, key] of [["Earned", "earned_minor"], ["Paid", "paid_minor"], ["In progress", "reserved_minor"], ["Available", "available_minor"]]) {
+        const item = document.createElement("div");
+        const name = document.createElement("small");
+        name.textContent = label;
+        const value = document.createElement("div");
+        value.style.fontWeight = "700";
+        value.textContent = WSReferrals.money(balance[key] || "0", balance.currency);
+        item.append(name, value);
+        grid.appendChild(item);
+      }
+      card.appendChild(grid);
+      host.appendChild(card);
+    }
+    if (payouts.length) {
+      const heading = document.createElement("h4");
+      heading.textContent = "Manual payout activity";
+      host.appendChild(heading);
+      for (const payout of payouts) {
+        const row = document.createElement("p");
+        const amount = WSReferrals.money(payout.amount_minor, payout.currency);
+        const status = String(payout.status || "requested").replaceAll("_", " ");
+        row.textContent = `${formatDate(payout.requested_at)} · ${amount} · ${status}`;
+        row.style.cssText = "margin:.4rem 0;padding:.55rem .7rem;border-radius:8px;background:#fbf8f2;";
+        host.appendChild(row);
+      }
+    }
+  }
+
   async function load() {
     const summary = await WSReferrals.request("summary");
     const account = summary.account;
@@ -84,6 +129,11 @@
     $("facilitator-tips").hidden = account?.opted_in !== true;
 
     if (account) {
+      try {
+        renderFacilitatorPayoutSummary(await WSReferrals.request("manual-payout-summary"));
+      } catch (error) {
+        $("facilitator-payout-summary").textContent = error.message || "Payout information could not be loaded.";
+      }
       $("referral-consent-status").textContent = account.opted_in
         ? `Active since ${formatDate(account.consent_at)}`
         : "Paused";
