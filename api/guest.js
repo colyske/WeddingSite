@@ -143,6 +143,11 @@ export default async function handler(req, res) {
     }
     if (sample && action === "site") return sendJson(res, 200, { wedding: currentShowcase() });
     if (sample && action === "leaderboard") return sendJson(res, 200, { bids: showcaseBids });
+    if (sample && action === "updates") return sendJson(res, 200, { updates: [
+      { id: "showcase-update-1", title: "A little update from us", body: "Thank you for helping us bring our celebration together. We’re looking forward to welcoming you.", category: "announcement", is_pinned: true, action_key: "fund", published_at: "2026-11-01T09:00:00Z" },
+      { id: "showcase-update-2", title: "The song list is growing", body: "Keep sharing the songs you would love to hear on our wedding day.", category: "fundraising", is_pinned: false, action_key: "songs", published_at: "2026-10-20T09:00:00Z" },
+      { id: "showcase-update-3", title: "Please remember to RSVP", body: "Let us know if you can join us so we can plan a warm welcome for everyone.", category: "reminder", is_pinned: false, action_key: "rsvp", published_at: "2026-10-10T09:00:00Z" }
+    ] });
     if (sample && action === "ledger") {
       const offset = Math.max(0, parseInt(req.query.offset || "0") || 0);
       const limit = Math.min(50, Math.max(1, parseInt(req.query.limit || "50") || 50));
@@ -153,6 +158,13 @@ export default async function handler(req, res) {
     if (sample && action === "fundraising") return sendJson(res, 200, showcaseFundraising);
     if (sample && action === "extras") return sendJson(res, 200, showcaseExtras);
     if (sample && action === "rsvp-count") return sendJson(res, 200, { count: 126 });
+    if (action === "updates") {
+      if (!methodOnly(req, res, "GET")) return;
+      const slug = String(req.query.slug || "").toLowerCase();
+      if (!/^[a-z0-9-]{3,80}$/.test(slug)) return sendJson(res, 404, { error: "Wedding not found." });
+      const updates = await rpc("get_public_wedding_updates", { p_slug: slug });
+      return sendJson(res, 200, { updates: Array.isArray(updates) ? updates : [] });
+    }
     if (action === "site") {
       if (!methodOnly(req, res, "GET")) return;
       const slug = String(req.query.slug || "").toLowerCase();
