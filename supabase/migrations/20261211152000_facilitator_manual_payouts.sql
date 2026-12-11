@@ -264,3 +264,5 @@ grant execute on function public.facilitator_payout_submit(uuid,uuid,bigint,text
 grant execute on function public.facilitator_payout_action(uuid,uuid,text,text,text,boolean,boolean) to authenticated;
 grant execute on function public.facilitator_manual_payout_workspace() to authenticated;
 grant execute on function public.facilitator_manual_payout_summary() to authenticated;
+
+grant execute on function public.admin_user_facilitator_metrics(uuid[]) to authenticated;
