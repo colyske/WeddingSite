@@ -76,6 +76,14 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
   const url = `/api/weddings?action=simple-payout-status&weddingId=${encodeURIComponent(weddingId)}`;
   const storage = `simple-payout-request:${weddingId}`;
   let data = await json(api, url);
+  let treasurer = null;
+  let treasurerError = "";
+  try {
+    const response = await api(`/api/team?action=treasurer-profile&weddingId=${encodeURIComponent(weddingId)}`);
+    const profile = await response.json();
+    if (!response.ok) throw new Error(profile.error || "Could not load Treasurer details.");
+    treasurer = profile.profile;
+  } catch (error) { treasurerError = error.message; }
   let pending = JSON.parse(sessionStorage.getItem(storage) || "null");
   el.innerHTML = `<h3>Request a payout</h3>
     <p data-simple-deficit role="alert"></p>
@@ -85,6 +93,16 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
     <p>Request → Hold or Processing → Paid. We do not send money automatically. Paid means the operator reports sending it and records the transaction ID.</p>
     ${!data.supported ? '<p role="alert">This simple path currently supports KES/M-Pesa only. Contact support for other receiving methods. Do not enter bank details here.</p>' : ""}
     ${!data.kyc_complete ? '<p role="alert">Complete both partners’ <a href="#kyc-section">private identity details and consent</a> before requesting.</p>' : ""}
+    <details data-treasurer-settings><summary>Treasurer payout number</summary>
+      <p>Enter the Treasurer’s name and M-Pesa number once. You can choose the Treasurer as the recipient when requesting a payout. No account invitation is needed.</p>
+      ${treasurerError ? `<p role="alert">${esc(treasurerError)}</p>` : ""}
+      <form data-treasurer-profile>
+        <label>Treasurer’s full name<input name="fullName" autocomplete="name" maxlength="120" required value="${esc(treasurer?.full_name || "")}"></label>
+        <label>Treasurer’s M-Pesa number<input name="mpesaNumber" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="07… or 2547…" required value="${esc(treasurer?.mpesa_phone || "")}"></label>
+        <label><input name="confirmed" type="checkbox" required> I confirm these are the Treasurer’s details and they agree to receive wedding payouts at this number.</label>
+        <button type="submit">Save Treasurer details</button><p data-treasurer-result role="status" aria-live="polite"></p>
+      </form>
+    </details>
     <form data-simple-request>
       <label>Amount you receive (KES)<input name="amount" inputmode="decimal" pattern="[0-9]+(\\.[0-9]{1,2})?" required data-contact-allowed autocomplete="off"></label>
       <button type="button" data-drain-balance>Use full remaining balance after processing fee</button>
@@ -96,7 +114,32 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
       <button type="submit"${!data.supported || !data.kyc_complete || data.deficit_recorded ? " disabled" : ""}>Request payout</button>
     </form><p data-simple-result role="status" aria-live="polite"></p>
     <h3>Your payout requests</h3><div data-simple-history>${history(data.requests || [], esc, money)}</div>`;
-  const form = el.querySelector("form"), result = el.querySelector("[data-simple-result]");
+  const form = el.querySelector("form[data-simple-request]"), result = el.querySelector("[data-simple-result]");
+  const treasurerForm = el.querySelector("[data-treasurer-profile]");
+  treasurerForm.onsubmit = async event => {
+    event.preventDefault();
+    const button = treasurerForm.querySelector('button[type="submit"]');
+    const output = treasurerForm.querySelector("[data-treasurer-result]");
+    if (button.disabled || !treasurerForm.elements.confirmed.checked) return;
+    button.disabled = true;
+    try {
+      const saved = await json(api, "/api/team?action=treasurer-profile", {
+        weddingId, fullName: treasurerForm.elements.fullName.value.trim(),
+        mpesaNumber: treasurerForm.elements.mpesaNumber.value.trim(), confirmed: true
+      });
+      treasurer = saved.profile;
+      data = await json(api, url);
+      form.elements.partner.innerHTML = '<option value="">Choose a payout recipient</option>' +
+        (data.recipients || []).map(r => `<option value="${r.slot}">${esc(r.expected_name || r.label)} — ${esc(r.phone || "Phone unavailable")}</option>`).join("");
+      form.elements.partner.value = "3";
+      form.elements.confirmed.checked = false;
+      updateRecipient();
+      updateQuote();
+      updateCoupleBalance(el, data, money);
+      output.textContent = "Saved. You can now choose the Treasurer for this or a future payout.";
+    } catch (error) { output.textContent = error.message; }
+    finally { button.disabled = false; }
+  };
   const submit = form.querySelector('button[type="submit"]');
   const updateRecipient = () => {
     const r = data.recipients?.find(r => r.slot === Number(form.elements.partner.value));
