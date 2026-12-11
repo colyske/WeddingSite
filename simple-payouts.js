@@ -93,7 +93,7 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
     <p>Request → Hold or Processing → Paid. We do not send money automatically. Paid means the operator reports sending it and records the transaction ID.</p>
     ${!data.supported ? '<p role="alert">This simple path currently supports KES/M-Pesa only. Contact support for other receiving methods. Do not enter bank details here.</p>' : ""}
     ${!data.kyc_complete ? '<p role="alert">Complete both partners’ <a href="#kyc-section">private identity details and consent</a> before requesting.</p>' : ""}
-    <details data-treasurer-settings><summary>Treasurer payout number</summary>
+    <details data-treasurer-settings open><summary>Treasurer payout number</summary>
       <p>Enter the Treasurer’s name and M-Pesa number once. You can choose the Treasurer as the recipient when requesting a payout. No account invitation is needed.</p>
       ${treasurerError ? `<p role="alert">${esc(treasurerError)}</p>` : ""}
       <form data-treasurer-profile>
