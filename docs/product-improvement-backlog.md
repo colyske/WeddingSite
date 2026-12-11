@@ -24,6 +24,10 @@ This backlog records useful next steps verified against current source. Prioriti
 3. A dedicated owner view for multiple weddings managed by one trusted person, if usage data shows demand.
 4. Safer committee task and budget workflows that distinguish private committee notes from guest-facing website content.
 
+## Future — Treasurer payout option
+
+Let a couple appoint a **Treasurer** as a distinct wedding committee role, separate from a website manager. If the couple chooses, allow payouts to go to the Treasurer’s M-Pesa number. Before implementation, define owner authorization and change/revocation controls, recipient phone verification and consent, any identity/KYC requirements, payout eligibility and audit records. Keep the couple in control of the payout destination, and present the option as a way to work with the committee’s existing treasurer rather than replace their role. This is a future financial workflow and is not part of the current site-manager release.
+
 ## P3 — Guest and facilitator experience
 
 1. More contextual help at the point a couple configures payment methods, fundraising choices and guest visibility.
