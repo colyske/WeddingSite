@@ -445,8 +445,44 @@
         $(id).disabled = true;
       }
       refresh();
-      if (!wedding.couple_names?.trim()) open("couple");
-      else if (location.hash && location.hash !== "#step=couple") fromLocation();
+      if (!wedding.couple_names?.trim()) {
+        open("couple");
+      } else if (!location.hash || location.hash === "#step=couple") {
+        // Dashboard Edit wedding opens the private setup panel first; couples can
+        // continue editing immediately and publishing remains independent of KYC.
+        document.body.dataset.finishing = "true";
+        open("review");
+      } else {
+        fromLocation();
+      }
+      const kycPriority = $("review-kyc-priority");
+      const kycStatus = $("kyc-notice-status");
+      const syncKycPriority = () => {
+        if (!kycPriority || !kycStatus) return;
+        const complete = window.__wedding?.kyc_complete === true;
+        $("review-kyc-state").textContent = complete
+          ? "Private details are saved. A separate review may still be needed before withdrawals."
+          : kycStatus.textContent.startsWith("Unavailable")
+            ? "Could not check the saved details. Refresh before adding sensitive information."
+            : "Add both partners’ private details early so payout checks are less likely to delay a future withdrawal.";
+        $("review-open-kyc").textContent = complete ? "Review private details" : "Add private details";
+      };
+      if (kycStatus) new MutationObserver(syncKycPriority).observe(kycStatus, { childList: true, characterData: true, subtree: true });
+      syncKycPriority();
+      $("review-open-kyc")?.addEventListener("click", () => {
+        if (guide.isSaving() || hasUnsavedChanges()) {
+          dialog.querySelector("[data-close-warning]").textContent = "Save or cancel your current edits before opening private details.";
+          dialog.querySelector("[data-close-warning]").hidden = false;
+          return;
+        }
+        const workspace = $("wedding-workspace");
+        if (workspace) workspace.open = true;
+        $("kyc-section").hidden = false;
+        dismissDialog(() => {
+          $("kyc-section").scrollIntoView({ behavior: "smooth", block: "start" });
+          $("kyc-section").querySelector("input:not([type=checkbox])")?.focus({ preventScroll: true });
+        });
+      });
     }
   };
 })();
