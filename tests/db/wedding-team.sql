@@ -16,7 +16,8 @@ insert into auth.users(id, email, email_confirmed_at) values
   ('51000000-0000-4000-8000-000000000015', 'dj@example.test', now()),
   ('51000000-0000-4000-8000-000000000016', 'expired@example.test', now()),
   ('51000000-0000-4000-8000-000000000017', 'wrong-email@example.test', now()),
-  ('51000000-0000-4000-8000-000000000018', 'platform-admin@example.test', now());
+  ('51000000-0000-4000-8000-000000000018', 'platform-admin@example.test', now()),
+  ('51000000-0000-4000-8000-000000000019', 'website-manager@example.test', now());
 
 insert into public.profiles(id, display_name)
   select id, email from auth.users where id::text like '51000000-%'
@@ -35,6 +36,7 @@ insert into team_actors(kind, id, email) select 'dj', id, email from auth.users 
 insert into team_actors(kind, id, email) select 'expired', id, email from auth.users where email='expired@example.test';
 insert into team_actors(kind, id, email) select 'wrong_email', id, email from auth.users where email='wrong-email@example.test';
 insert into team_actors(kind, id, email) select 'platform_admin', id, email from auth.users where email='platform-admin@example.test';
+insert into team_actors(kind, id, email) select 'site_manager', id, email from auth.users where email='website-manager@example.test';
 
 insert into public.weddings(id, client_owner_id, couple_names, welcome_story, cover_image_url, guest_instructions, wedding_date)
 values
@@ -96,6 +98,7 @@ declare
   coordinator_id uuid := '51000000-0000-4000-8000-000000000013';
   support_id uuid := '51000000-0000-4000-8000-000000000014';
   dj_id uuid := '51000000-0000-4000-8000-000000000015';
+  site_manager_id uuid := '51000000-0000-4000-8000-000000000019';
   wid uuid := '52000000-0000-4000-8000-000000000001';
   second_wid uuid := '52000000-0000-4000-8000-000000000002';
   invite_id uuid;
@@ -113,6 +116,7 @@ begin
     ('coordinator', public.create_wedding_team_invite(wid, 'coordinator', 'coordinator@example.test', repeat('3', 64), 7)),
     ('support', public.create_wedding_team_invite(wid, 'rsvp_support', 'support@example.test', repeat('4', 64), 7, null, true)),
     ('dj', public.create_wedding_team_invite(wid, 'dj', 'dj@example.test', repeat('5', 64), 7, now() + interval '5 days')),
+    ('site-manager', public.create_wedding_team_invite(wid, 'site_manager', 'website-manager@example.test', repeat('m', 64), 7, null, true)),
     ('checkin-usher', public.create_wedding_team_invite(wid, 'usher', 'checkin@example.test', repeat('a', 64), 7));
 
   perform set_config('request.jwt.claim.sub', '51000000-0000-4000-8000-000000000002', true);
@@ -234,6 +238,52 @@ begin
   exception when insufficient_privilege then null;
   end;
   if changed <> 0 then raise exception 'A DJ must not change bid amounts or mark requests paid.'; end if;
+
+  perform set_config('request.jwt.claim.sub', site_manager_id::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', site_manager_id, 'email', 'website-manager@example.test', 'role', 'authenticated')::text, true);
+  perform public.redeem_wedding_team_invite(repeat('m', 64));
+  workspace := public.get_wedding_team_workspace(wid);
+  if workspace->>'can_manage_site' <> 'true'
+     or workspace->'site_content'->>'couple_names' <> 'Couple One'
+     or workspace->'guests' <> '[]'::jsonb or workspace->'rsvp_support' <> '[]'::jsonb
+     or workspace->'playlist' <> '[]'::jsonb
+     or workspace::text like '%currency%' or workspace::text like '%payout%' or workspace::text like '%bid_amount_minor%' then
+    raise exception 'Website manager must receive public content only, never payment, guest or playlist data: %', workspace;
+  end if;
+  perform public.save_wedding_manager_site_content(wid, jsonb_build_object('welcome_story', 'A manager updated the story.'));
+  if (select welcome_story from public.weddings where id=wid) <> 'A manager updated the story.' then
+    raise exception 'Website manager should be able to update approved public copy.';
+  end if;
+  blocked := false;
+  begin perform public.save_wedding_manager_site_content(wid, jsonb_build_object('currency', 'USD'));
+  exception when others then blocked := true; end;
+  if not blocked then raise exception 'Website manager must not change wedding currency or financial settings.'; end if;
+  blocked := false;
+  begin perform public.revoke_wedding_team_member(wid, dj_id);
+  exception when others then blocked := true; end;
+  if not blocked then raise exception 'Website manager must not invite or revoke other helpers.'; end if;
+
+  invite_id := public.save_wedding_update(wid, null, 'A private draft', 'Guests should not see this yet.', 'announcement', 'draft', false, 'none');
+  if jsonb_array_length(public.get_public_wedding_updates('team-couple-one')) <> 0 then
+    raise exception 'Draft updates must remain private.';
+  end if;
+  perform public.save_wedding_update(wid, invite_id, 'A private draft', 'Guests should not see this yet.', 'announcement', 'published', true, 'rsvp');
+  workspace := public.get_wedding_updates_for_editor(wid);
+  if not exists (select 1 from jsonb_array_elements(workspace) u where u->>'id'=invite_id::text and u->>'status'='published') then
+    raise exception 'Website manager must be able to manage wedding updates.';
+  end if;
+  if jsonb_array_length(public.get_public_wedding_updates('team-couple-one')) <> 1 then
+    raise exception 'Published updates should appear on the public guest feed.';
+  end if;
+  perform public.save_wedding_update(wid, invite_id, 'A private draft', 'Guests should not see this yet.', 'announcement', 'draft', false, 'none');
+  if jsonb_array_length(public.get_public_wedding_updates('team-couple-one')) <> 0 then
+    raise exception 'Unpublished updates must disappear from the public feed.';
+  end if;
+  if has_table_privilege('anon', 'public.wedding_updates', 'SELECT')
+     or has_table_privilege('authenticated', 'public.wedding_updates', 'SELECT') then
+    raise exception 'Wedding update rows must only be exposed through scoped functions.';
+  end if;
+
 
   perform set_config('request.jwt.claim.sub', owner_id::text, true);
   workspace := public.get_wedding_team(wid);
