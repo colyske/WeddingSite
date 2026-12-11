@@ -438,6 +438,13 @@
           </div>
         </section>
         <section data-guide-step="review" data-guide-title="Does everything look right?">
+          <aside id="review-kyc-priority" class="review-kyc-priority">
+            <span class="review-kyc-kicker">A helpful first step</span>
+            <h3>Prepare your private details for payout review</h3>
+            <p id="review-kyc-state" role="status" aria-live="polite">Checking your saved details…</p>
+            <button type="button" id="review-open-kyc" class="review-kyc-action">Add private details</button>
+            <small>These details are private and are not needed to publish. Saving them does not itself verify identity or authorize a payout.</small>
+          </aside>
           <p>Take a final look at your saved answers. You can return to any section whenever your plans change. A ready guest-payment option does not mean payouts are ready.</p>
           <p class="fine">Give guests more ways to support your celebration: a complete page, clear goals and fundraising options can help you work towards your wedding budget. There are no guaranteed results.</p>
           <div data-guide-review></div>
@@ -496,8 +503,27 @@
       </div>
     </div>
 
-    <details id="wedding-workspace" class="wedding-workspace">
+    <details id="wedding-workspace" class="wedding-workspace" open>
       <summary><span>Your wedding workspace</span> <small>Guest responses, gifts, seating, identity &amp; payouts</small></summary>
+      <section id="workspace-overview" class="workspace-overview" aria-labelledby="workspace-overview-title">
+        <div class="workspace-overview-heading">
+          <div><p class="workspace-kicker">YOUR WEDDING AT A GLANCE</p><h2 id="workspace-overview-title">Workspace overview</h2>
+            <p class="fine">Keep an eye on guest activity and jump straight to the details that need your attention.</p></div>
+          <a class="workspace-site-link" href="#published-section">Wedding site &amp; sharing</a>
+        </div>
+        <div id="analytics-grid" class="workspace-analytics" aria-live="polite">
+          <div class="workspace-empty">Your wedding activity will appear here as guests take part.</div>
+        </div>
+        <nav class="workspace-controls" aria-label="Wedding workspace controls">
+          <a href="#kyc-section" data-workspace-section="kyc"><span>Private setup</span><strong>Identity details</strong><small>Prepare for payout review</small></a>
+          <a href="#rsvps-section" data-workspace-section="rsvps"><span>Guests</span><strong>RSVPs &amp; meals</strong><small>See responses and guest needs</small></a>
+          <a href="#campaigns-section" data-workspace-section="campaigns"><span>Fundraising</span><strong>Funds &amp; contributions</strong><small>Review goals and activity</small></a>
+          <a href="#bids-section" data-workspace-section="bids"><span>Celebration</span><strong>Song requests</strong><small>See the DJ playlist activity</small></a>
+          <a href="#seating-section" data-workspace-section="seating"><span>Planning</span><strong>Guest list &amp; seating</strong><small>Organize tables and helpers</small></a>
+          <a href="#withdrawals-section" data-workspace-section="payouts"><span>Finance</span><strong>Payouts &amp; balances</strong><small>Review availability and requests</small></a>
+          <a href="#engage-section" data-workspace-section="engagement"><span>Insights</span><strong>Guest engagement</strong><small>Visits, referrals and guestbook</small></a>
+        </nav>
+      </section>
     <!-- KYC -->
     <div id="kyc-section" class="card" hidden data-guide-step="kyc" data-guide-title="Private identity details">
       <h3>Couple identity &mdash; private</h3>
@@ -534,7 +560,6 @@
     </div>
     <div id="engage-section" class="card" hidden>
       <h2>Guest engagement</h2>
-      <div id="analytics-grid" class="fine" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem"></div>
       <h3>Guests who invited others</h3>
       <p class="fine">Each guest gets a personal share link (a random short code, no personal details in the URL). Visits are counted once per visitor per day using a salted hash; raw IP addresses are never stored. Only you and platform admins can see this.</p>
       <div id="referral-list" class="fine">No data yet.</div>
@@ -2628,6 +2653,24 @@
         await loadKyc();
         await refreshSetupProgress();
       } catch (err) { notice(err.message, true); }
+    });
+    document.querySelector(".workspace-controls")?.addEventListener("click", event => {
+      const link = event.target.closest("[data-workspace-section]");
+      if (!link) return;
+      const id = link.hash.slice(1), panel = $(id);
+      if (!panel) return;
+      event.preventDefault();
+      $("wedding-workspace").open = true;
+      panel.hidden = false;
+      if (id === "kyc-section") {
+        $("kyc-section").scrollIntoView({ behavior: "smooth", block: "start" });
+        $("kyc-section").querySelector("input:not([type=checkbox])")?.focus({ preventScroll: true });
+      } else {
+        if (id === "campaigns-section") loadCampaigns();
+        if (id === "engage-section") loadEngagement();
+        panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      history.replaceState(history.state, "", location.pathname + location.search + "#" + id);
     });
     loadKyc();
     // Engagement: analytics, referrals, guestbook, FAQ
