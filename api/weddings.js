@@ -964,8 +964,8 @@ export default async function handler(req, res) {
           ((body.processingFeeMinor !== undefined || body.policyRevision !== undefined) &&
             (!Number.isSafeInteger(body.processingFeeMinor) || body.processingFeeMinor<0 ||
              !Number.isSafeInteger(body.policyRevision) || body.policyRevision<0)) ||
-          ![1, 2].includes(body.partner) || body.confirmed!==true) {
-          return sendJson(res, 400, { error: "Confirm a valid amount and one existing partner recipient. No bank details or notes are accepted." });
+          ![1, 2, 3].includes(body.partner) || body.confirmed!==true) {
+          return sendJson(res, 400, { error: "Confirm a valid amount and an available wedding payout recipient. No bank details or notes are accepted." });
         }
         const id = await supabaseRequest("/rest/v1/rpc/simple_payout_submit", {
           ...opts, method: "POST", body: { p_key: body.key, p_wedding: weddingId, p_amount: body.amountMinor,
