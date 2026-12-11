@@ -514,6 +514,14 @@
         <div id="analytics-grid" class="workspace-analytics" aria-live="polite">
           <div class="workspace-empty">Your wedding activity will appear here as guests take part.</div>
         </div>
+        <section class="workspace-fund-glance" aria-labelledby="workspace-fund-title">
+          <div><p class="workspace-kicker">FUNDRAISING PROGRESS</p><h3 id="workspace-fund-title">Your Wedding Fund</h3>
+            <strong id="workspace-fund-raised">Checking contributions…</strong>
+            <p id="workspace-fund-goal" class="fine">The current total and goal will appear here.</p>
+            <progress id="workspace-fund-progress" max="100" value="0" aria-label="Wedding Fund progress"></progress>
+          </div>
+          <a href="#campaigns-section" data-workspace-section="campaigns">View contribution history</a>
+        </section>
         <nav class="workspace-controls" aria-label="Wedding workspace controls">
           <a href="#kyc-section" data-workspace-section="kyc"><span>Private setup</span><strong>Identity details</strong><small>Prepare for payout review</small></a>
           <a href="#rsvps-section" data-workspace-section="rsvps"><span>Guests</span><strong>RSVPs &amp; meals</strong><small>See responses and guest needs</small></a>
@@ -2739,6 +2747,15 @@
         campaignsDirty = false;
         const sum = d.summary || [];
         $("campaign-summary").innerHTML = sum.length ? sum.map(s => `<strong>${WS.esc(s.name)}</strong>: ${WS.money(s.raised_minor, campaignCurrency, true)} of ${WS.money(s.goal_minor, campaignCurrency, true)} · ${s.pledges} gift${s.pledges === 1 ? "" : "s"}${s.enabled ? "" : " (hidden)"}`).join("<br>") : "No campaigns yet.";
+        const totalRaised = sum.reduce((total, item) => total + Number(item.raised_minor || 0), 0);
+        const totalGoal = sum.reduce((total, item) => total + Number(item.goal_minor || 0), 0);
+        $("workspace-fund-raised").textContent = sum.length ? WS.money(totalRaised, campaignCurrency, true) + " raised" : "No contributions yet";
+        $("workspace-fund-goal").textContent = sum.length
+          ? `Toward a combined goal of ${WS.money(totalGoal, campaignCurrency, true)}`
+          : "Your Wedding Fund progress will appear here as gifts arrive.";
+        const progress = totalGoal > 0 ? Math.min(100, Math.round(totalRaised / totalGoal * 100)) : 0;
+        $("workspace-fund-progress").value = progress;
+        $("workspace-fund-progress").setAttribute("aria-label", `${progress}% of the Wedding Fund goal`);
         const rows = d.rows || [];
         $("campaign-ledger").innerHTML = rows.length ? '<table><thead><tr><th>Guest</th><th>Amount</th><th>Campaign</th><th>Milestone</th><th>Status</th><th>Date</th></tr></thead><tbody>' + rows.map(x => `<tr><td>${WS.esc(x.guest)}</td><td>${WS.money(x.amount_minor, campaignCurrency, true)}</td><td>${WS.esc(x.campaign)}</td><td>${WS.esc(x.milestone || "—")}</td><td>${WS.esc(x.status)}${x.provider === "test-simulator" ? " (test payment)" : ""}</td><td>${WS.esc(String(x.created_at).slice(0, 10))}</td></tr>`).join("") + "</tbody></table>" : "No gifts yet.";
         campaignsLoaded = true;
