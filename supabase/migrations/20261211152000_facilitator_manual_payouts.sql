@@ -153,6 +153,7 @@ begin
   return jsonb_build_object(
     'facilitators',coalesce((select jsonb_agg(jsonb_build_object(
       'user_id',a.user_id,'full_name',a.facilitator_full_name,'mpesa_number',a.mpesa_number,'opted_in',a.opted_in,
+      'recipient_hash',encode(extensions.digest(jsonb_build_object('name',a.facilitator_full_name,'phone',a.mpesa_number)::text,'sha256'),'hex'),
       'balances',coalesce((select jsonb_agg(jsonb_build_object(
         'currency',x.currency,'earned_minor',x.earned_minor::text,'paid_minor',x.paid_minor::text,
         'reserved_minor',x.reserved_minor::text,'available_minor',greatest(x.earned_minor-x.paid_minor-x.reserved_minor,0)::text)
