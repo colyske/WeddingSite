@@ -420,6 +420,7 @@
         ${wedding.couple_names?.trim() ? WSShare.panelHTML(WSShare.guestUrl(wedding.slug), { title: wedding.couple_names, published: !!wedding.published_at }) : ""}
         <div class="row" style="margin-top:1.25rem">
           <a class="btn" href="/wedding.html?id=${encodeURIComponent(wedding.id)}#step=couple">Edit wedding</a>
+          <a class="btn btn-secondary" href="/wedding.html?id=${encodeURIComponent(wedding.id)}#wedding-workspace">Open wedding workspace</a>
           ${wedding.published_at && !wedding.archived_at ? `<button class="btn btn-secondary" type="button" data-unpublish-wedding="${esc(wedding.id)}">Unpublish wedding</button>` : ""}
         </div>
       </div>`).join("");
