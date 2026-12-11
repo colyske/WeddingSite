@@ -132,22 +132,17 @@ returns boolean language plpgsql security definer
 set search_path = '' set row_security = off as $function$
 declare v_is_owner boolean; item record;
 begin
-  if auth.uid() is null or jsonb_typeof(p_patch) is distinct from 'object' then raise exception 'Invalid website update.'; end if;
+  if auth.uid() is null or jsonb_typeof(p_patch) is distinct from 'object' or octet_length(p_patch::text) > 24000 then raise exception 'Invalid website update.'; end if;
+  if p_patch ? 'cover_image_url' and nullif(btrim(p_patch->>'cover_image_url'), '') is not null
+     and left(lower(btrim(p_patch->>'cover_image_url')), 8) <> 'https://' then
+    raise exception 'Wedding photos must use a public HTTPS URL.';
+  end if;
   select exists(select 1 from public.weddings w where w.id = p_wedding_id and w.client_owner_id = auth.uid()) into v_is_owner;
   if not v_is_owner and not public.has_active_wedding_team_role(p_wedding_id, array['site_manager']) then
     raise exception 'Wedding website access denied.';
   end if;
-  if p_patch - array['welcome_story','cover_image_url','guest_instructions','public_location','attire_notes','travel_info','faq','page_content']::text[] <> '{}'::jsonb then
+  if p_patch - array['welcome_story','cover_image_url','guest_instructions','public_location','attire_notes','travel_info']::text[] <> '{}'::jsonb then
     raise exception 'This role cannot change that wedding setting.';
-  end if;
-  if p_patch ? 'page_content' then
-    if jsonb_typeof(p_patch->'page_content') is distinct from 'object' then raise exception 'Invalid page wording.'; end if;
-    for item in select * from jsonb_each(p_patch->'page_content') loop
-      if split_part(item.key,':',1) <> all(array['welcome','story','details','venues','prewedding','campaigns','registry','rsvp','bids','ledger','sponsor-tiers','vip-section','sponsors','info-section','guestbook','updates'])
-         or item.key !~ '^[a-z-]+:[0-2]$' or jsonb_typeof(item.value) <> 'string' or length(item.value #>> '{}') > 2000 then
-        raise exception 'Invalid page wording.';
-      end if;
-    end loop;
   end if;
   update public.weddings set
     welcome_story = case when p_patch ? 'welcome_story' then left(coalesce(p_patch->>'welcome_story',''), 2000) else welcome_story end,
@@ -156,8 +151,6 @@ begin
     public_location = case when p_patch ? 'public_location' then nullif(left(p_patch->>'public_location',120),'') else public_location end,
     attire_notes = case when p_patch ? 'attire_notes' then nullif(left(p_patch->>'attire_notes',300),'') else attire_notes end,
     travel_info = case when p_patch ? 'travel_info' then nullif(left(p_patch->>'travel_info',4000),'') else travel_info end,
-    faq = case when p_patch ? 'faq' then p_patch->'faq' else faq end,
-    page_content = case when p_patch ? 'page_content' then p_patch->'page_content' else page_content end,
     updated_at = now()
   where id = p_wedding_id;
   return true;

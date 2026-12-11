@@ -189,12 +189,6 @@ export default async function handler(req, res) {
           patch.cover_image_url = url.toString();
         } else patch.cover_image_url = null;
       }
-      for (const key of ["faq", "page_content"]) {
-        if (!Object.hasOwn(patch, key)) continue;
-        if (patch[key] === null || typeof patch[key] !== "object" || JSON.stringify(patch[key]).length > (key === "faq" ? 12000 : 18000)) {
-          return sendJson(res, 400, { error: "Check the saved website content and try again." });
-        }
-      }
       await rpc("save_wedding_manager_site_content", { p_wedding_id: weddingId, p_patch: patch }, session.token);
       return sendJson(res, 200, { saved: true });
     }
