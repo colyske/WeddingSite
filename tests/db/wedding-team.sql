@@ -116,7 +116,7 @@ begin
     ('coordinator', public.create_wedding_team_invite(wid, 'coordinator', 'coordinator@example.test', repeat('3', 64), 7)),
     ('support', public.create_wedding_team_invite(wid, 'rsvp_support', 'support@example.test', repeat('4', 64), 7, null, true)),
     ('dj', public.create_wedding_team_invite(wid, 'dj', 'dj@example.test', repeat('5', 64), 7, now() + interval '5 days')),
-    ('site-manager', public.create_wedding_team_invite(wid, 'site_manager', 'website-manager@example.test', repeat('m', 64), 7, null, true)),
+    ('site-manager', public.create_wedding_team_invite(wid, 'site_manager', 'website-manager@example.test', repeat('b', 64), 7, null, true)),
     ('checkin-usher', public.create_wedding_team_invite(wid, 'usher', 'checkin@example.test', repeat('a', 64), 7));
 
   perform set_config('request.jwt.claim.sub', '51000000-0000-4000-8000-000000000002', true);

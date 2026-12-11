@@ -137,7 +137,7 @@
     }
     const button = event.target.closest("[data-toggle-update]"); if (!button) return;
     const update = managerUpdates.find(item => item.id === button.dataset.toggleUpdate); if (!update) return;
-    const response = await WS.api("/api/updates?action=save", { method: "POST", body: JSON.stringify({
+    const response = await WS.api(`/api/team?action=updates-save&weddingId=${encodeURIComponent(weddingId)}`, { method: "POST", body: JSON.stringify({
       weddingId, id: update.id, title: update.title, body: update.body, category: update.category,
       actionKey: update.action_key, pinned: update.is_pinned, status: button.dataset.status
     }) });
