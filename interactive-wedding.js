@@ -3,10 +3,50 @@
   let mounted = false;
   window.WSInteractiveWedding = {
     mount(guide, weddingId, wedding) {
-      if (mounted || wedding.interactive_creation !== true) return;
+      if (mounted) return;
       mounted = true;
-      document.body.dataset.interactiveEditor = "true";
       const $ = id => document.getElementById(id);
+      if (wedding.interactive_creation !== true) {
+        // Legacy weddings use the in-page editor, but still get the same private
+        // payout-readiness welcome when opened from the dashboard.
+        if (!location.hash || location.hash === "#step=couple") {
+          const dialog = document.createElement("dialog");
+          dialog.className = "interactive-dialog setup-priority-dialog";
+          dialog.setAttribute("aria-labelledby", "setup-priority-title");
+          dialog.innerHTML = `<header><h2 id="setup-priority-title">Finish setup &amp; private details</h2><button type="button" data-priority-close aria-label="Continue to wedding site">×</button></header>
+            <aside class="review-kyc-priority">
+              <span class="review-kyc-kicker">A helpful first step</span>
+              <h3>Prepare your private details for payout review</h3>
+              <p data-priority-state role="status" aria-live="polite">Add both partners’ private details early so payout checks are less likely to delay a future withdrawal.</p>
+              <button type="button" class="review-kyc-action" data-priority-kyc>Add private details</button>
+              <small>These details are private and are not needed to publish. Saving them does not itself verify identity or authorize a payout.</small>
+            </aside>
+            <div class="setup-priority-actions"><button type="button" class="ghost" data-priority-continue>Continue editing your wedding</button></div>`;
+          document.body.append(dialog);
+          const status = $("kyc-notice-status");
+          const sync = () => {
+            if (window.__wedding?.kyc_complete === true) {
+              dialog.querySelector("[data-priority-state]").textContent = "Private details are saved. A separate review may still be needed before withdrawals.";
+              dialog.querySelector("[data-priority-kyc]").textContent = "Review private details";
+            }
+          };
+          if (status) new MutationObserver(sync).observe(status, { childList: true, characterData: true, subtree: true });
+          sync();
+          const close = () => dialog.close();
+          dialog.querySelector("[data-priority-close]").addEventListener("click", close);
+          dialog.querySelector("[data-priority-continue]").addEventListener("click", close);
+          dialog.querySelector("[data-priority-kyc]").addEventListener("click", () => {
+            $("wedding-workspace").open = true;
+            $("kyc-section").hidden = false;
+            dialog.close();
+            $("kyc-section").scrollIntoView({ behavior: "smooth", block: "start" });
+            $("kyc-section").querySelector("input:not([type=checkbox])")?.focus({ preventScroll: true });
+          });
+          dialog.showModal();
+        }
+        return;
+      }
+      document.body.dataset.interactiveEditor = "true";
       const surface = document.createElement("section");
       surface.className = "interactive-surface";
       surface.innerHTML = `<div class="interactive-toolbar">
