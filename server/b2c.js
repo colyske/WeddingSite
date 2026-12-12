@@ -17,8 +17,10 @@ export async function dispatchB2c(payoutId, key, {
   const token = randomBytes(32).toString("hex");
   const hash = capabilityHash(token);
   const dispatch = await rpc("b2c_claim", {
-    p_id: payoutId, p_key: key, p_callback_hash: hash, p_shortcode: env.DARAJA_B2C_SHORTCODE,
-    p_command: env.DARAJA_B2C_COMMAND_ID, p_auto: env.DARAJA_B2C_AUTO_APPROVAL_ENABLED === "true"
+    p_id: payoutId, p_key: key, p_callback_hash: hash,
+    p_shortcode: env.DARAJA_B2C_SHORTCODE || env.DARAJA_SHORTCODE,
+    p_command: env.DARAJA_B2C_COMMAND_ID || "BusinessPayment",
+    p_auto: env.DARAJA_B2C_AUTO_APPROVAL_ENABLED === "true"
   }, undefined, true);
   if (!dispatch?.claimed) return { dispatched: false, state: dispatch?.state, alreadyClaimed: true };
   const record = (kind, evidence) => rpc("b2c_event", {
