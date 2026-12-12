@@ -194,6 +194,26 @@
       }
     }
 
+    /* Keep the mobile menu at the top left, with sign-in on the right. */
+    @media (max-width: 860px) {
+      header.facilitator-header { gap: 0.5rem; }
+      header.facilitator-header .facilitator-menu-toggle { order: 0; flex-shrink: 0; }
+      header.facilitator-header a.brand-logo { order: 1; flex: 1 1 0; min-width: 0; }
+      header.facilitator-header .facilitator-header-right { order: 2; margin-left: auto; }
+      header.facilitator-header nav.facilitator-nav { order: 3; }
+    }
+    @media (max-width: 460px) {
+      header.facilitator-header { padding-inline: 0.65rem; }
+      .facilitator-brand-title { font-size: 0.85rem; }
+      header.facilitator-header a.brand-logo { gap: 0.35rem; }
+    }
+    #facilitator-couple-preview-caption {
+      text-align: left;
+      font-size: 1rem;
+      line-height: 1.65;
+      margin: 0 0 1rem;
+    }
+
     /* Flowing narrative & collapsed conversation pitch */
     .story-flow {
       max-width: 72ch;
@@ -311,6 +331,7 @@
 </head>
 <body class="facilitator-page">
   <header class="facilitator-header">
+    <button type="button" class="facilitator-menu-toggle" id="facilitator-menu-toggle" aria-expanded="false" aria-controls="facilitator-main-nav"><span aria-hidden="true">☰</span> Menu</button>
     <a class="brand brand-logo" href="/" aria-label="Join Our Wedding home">
       <img src="/assets/brand/logo-320.jpg" srcset="/assets/brand/logo-160.jpg 160w, /assets/brand/logo-320.jpg 320w, /assets/brand/logo-640.jpg 640w" sizes="112px" width="320" height="276" alt="Join Our Wedding">
       <span class="facilitator-brand-text">
@@ -320,7 +341,6 @@
     </a>
     <div class="facilitator-header-right">
       <a class="facilitator-nav-cta" href="/signin.html?next=%2Freferrals.html">Sign in</a>
-      <button type="button" class="facilitator-menu-toggle" id="facilitator-menu-toggle" aria-expanded="false" aria-controls="facilitator-main-nav">Menu <span aria-hidden="true">▾</span></button>
     </div>
     <nav class="facilitator-nav" id="facilitator-main-nav" aria-label="Main navigation">
       <a href="/">Home</a>
@@ -397,7 +417,7 @@
           <ul class="story-math-list">
             <li><strong>Wedding Fund:</strong> Give money towards the wedding. A progress bar shows how much has been raised towards the goal.</li>
             <li><strong>Fundraising campaigns:</strong> Help pay for particular expenses, such as catering or transport.</li>
-            <li><strong>Song bidding:</strong> Support your favourite songs for the wedding DJ by contributing money.</li>
+            <li><strong>Song bidding:</strong> Make fundraising fun! Guests can bid for their favourite songs and have a say in which songs will be played on the wedding day, while contributing towards the wedding.</li>
             <li><strong>Wedding gifts:</strong> Choose an item from the couple's gift list.</li>
             <li><strong>Sponsorship:</strong> Businesses and well-wishers can support the wedding through available sponsor spaces.</li>
             <li><strong>VIP seats:</strong> Reserve available special seats while supporting the wedding.</li>
@@ -494,7 +514,7 @@
           <p>There is nothing to build or design. Just help the couple fill in their names, wedding date and how much they want to raise. They sign in and publish when ready. Our system creates their wedding page automatically. They can add more details later.</p>
         </div>
         <figure class="quick-setup-visual" aria-labelledby="facilitator-couple-preview-caption">
-          <figcaption id="facilitator-couple-preview-caption">What the couple’s starting screen looks like when you sit with them.</figcaption>
+          <figcaption id="facilitator-couple-preview-caption"><strong>This is all you need to help the couple fill in when you sit with them:</strong> their names, wedding date and how much they hope to raise. Once they sign in and publish their page, your main job is done. Anything else you choose to do is extra — you can help them make their harambee a great success, which can also increase your earnings.</figcaption>
           <div class="quick-setup-layout">
             <div class="quick-setup-window" role="img" aria-label="A sample of the form that the couple completes with the facilitator's help. This is not an interactive form.">
               <div class="quick-setup-browserbar" aria-hidden="true"><span class="quick-setup-browser-dot"></span><span class="quick-setup-browser-dot"></span><span class="quick-setup-browser-dot"></span><span class="quick-setup-browser-address">joinourwedding.site / start</span></div>
@@ -551,7 +571,7 @@
           <ul class="story-math-list">
             <li>Encourage committee members to share the wedding link in their WhatsApp groups.</li>
             <li>Show them how to raise money for specific expenses.</li>
-            <li>Encourage friends of the bride and groom to support their favourite songs.</li>
+            <li>Encourage friends of the bride and groom to have fun bidding for the songs they want to hear on the wedding day.</li>
             <li>Introduce local businesses to sponsorship opportunities.</li>
             <li>Encourage the couple to share fundraising progress and keep their website updated.</li>
           </ul>
