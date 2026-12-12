@@ -12,6 +12,169 @@
   <link rel="stylesheet" href="/editorial.css">
   <link rel="stylesheet" href="/facilitator.css"><link rel="stylesheet" href="/quick-start-visual.css?v=quick-start-demo-20261209-2">
   <style>
+    /* Elegant wedding-editorial header & Sign in button */
+    .facilitator-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      padding: 0.85rem clamp(1.25rem, 4vw, 3rem);
+      background: rgba(255, 253, 248, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(190, 161, 92, 0.35);
+      box-shadow: 0 4px 20px rgba(32, 58, 49, 0.05);
+    }
+    .facilitator-header .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--green, #203a31);
+      flex-shrink: 0;
+    }
+    .facilitator-header .brand-logo img {
+      display: block;
+      width: auto;
+      height: 46px;
+      border-radius: 6px;
+    }
+    .facilitator-brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+    .facilitator-brand-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.08rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--green, #203a31);
+    }
+    .facilitator-brand-sub {
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #8a6a2b;
+      margin-top: 0.15rem;
+    }
+    .facilitator-nav {
+      display: flex;
+      align-items: center;
+      gap: clamp(1rem, 2.4vw, 2rem);
+    }
+    .facilitator-nav a:not(.facilitator-nav-cta) {
+      position: relative;
+      text-decoration: none;
+      color: var(--green, #203a31);
+      font-size: 0.92rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      padding: 0.35rem 0;
+      white-space: nowrap;
+      transition: color 0.2s ease;
+    }
+    .facilitator-nav a:not(.facilitator-nav-cta)::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1.5px;
+      background: var(--gold, #bea15c);
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 0.22s ease;
+    }
+    .facilitator-nav a:not(.facilitator-nav-cta):hover {
+      color: #8a6a2b;
+    }
+    .facilitator-nav a:not(.facilitator-nav-cta):hover::after {
+      transform: scaleX(1);
+    }
+    .facilitator-header .facilitator-nav a.facilitator-nav-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.58rem 1.35rem;
+      min-height: 40px;
+      border-radius: 999px;
+      background: #203a31;
+      color: #fffdf8 !important;
+      border: 1.5px solid #bea15c;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-decoration: none;
+      white-space: nowrap;
+      line-height: 1;
+      box-shadow: 0 3px 10px rgba(32, 58, 49, 0.14);
+      transition: background-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+    }
+    .facilitator-header .facilitator-nav a.facilitator-nav-cta:hover {
+      background: #2c4f43;
+      color: #fffdf8 !important;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(32, 58, 49, 0.2);
+    }
+    .facilitator-header .facilitator-nav a.facilitator-nav-cta:focus-visible {
+      outline: 3px solid #bea15c;
+      outline-offset: 2px;
+    }
+    .facilitator-menu-toggle {
+      display: none;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.48rem 0.95rem;
+      border-radius: 999px;
+      border: 1px solid rgba(190, 161, 92, 0.65);
+      background: #fffdf8;
+      color: #203a31;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    @media (max-width: 820px) {
+      .facilitator-header {
+        flex-wrap: wrap;
+        padding: 0.75rem 1.1rem;
+      }
+      .facilitator-menu-toggle {
+        display: inline-flex;
+      }
+      .facilitator-nav {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.25rem;
+        padding-top: 0.75rem;
+        margin-top: 0.5rem;
+        border-top: 1px solid rgba(190, 161, 92, 0.28);
+      }
+      .facilitator-nav.is-open {
+        display: flex;
+      }
+      .facilitator-nav a:not(.facilitator-nav-cta) {
+        padding: 0.6rem 0.25rem;
+      }
+      .facilitator-header .facilitator-nav a.facilitator-nav-cta {
+        margin-top: 0.4rem;
+        width: 100%;
+      }
+    }
+    @media (max-width: 440px) {
+      .facilitator-brand-sub {
+        display: none;
+      }
+    }
+
+    /* Flowing narrative & conversation card */
     .story-flow {
       max-width: 72ch;
       font-size: 1.04rem;
@@ -22,15 +185,63 @@
     }
     .story-callout {
       margin: 1.5rem 0;
-      padding: 1.1rem 1.35rem;
+      padding: 1.15rem 1.4rem;
       border-left: 3px solid var(--gold, #bea15c);
-      background: rgba(255, 253, 248, 0.72);
-      border-radius: 0 10px 10px 0;
+      background: rgba(255, 253, 248, 0.78);
+      border-radius: 0 12px 12px 0;
     }
     .story-callout strong {
       display: block;
       margin-bottom: 0.35rem;
       color: var(--green, #203a31);
+    }
+    .conversation-script {
+      margin: 2rem 0 0.5rem;
+      padding: 1.5rem clamp(1.25rem, 3vw, 2rem);
+      background: #fffdf8;
+      border: 1px solid rgba(190, 161, 92, 0.45);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(32, 58, 49, 0.05);
+    }
+    .conversation-script-head {
+      margin-bottom: 1.15rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid rgba(190, 161, 92, 0.28);
+    }
+    .conversation-script-head .facilitator-eyebrow {
+      margin-bottom: 0.25rem;
+    }
+    .conversation-script-head h3 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.28rem;
+      color: #203a31;
+    }
+    .conversation-turn + .conversation-turn {
+      margin-top: 1.2rem;
+    }
+    .conversation-turn-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #8a6a2b;
+      margin-bottom: 0.35rem;
+    }
+    .conversation-quote {
+      margin: 0.35rem 0;
+      padding: 0.75rem 1.05rem;
+      background: #f6f3ea;
+      border-left: 3px solid #203a31;
+      border-radius: 0 10px 10px 0;
+      font-style: italic;
+      color: #203a31;
+    }
+    .conversation-branch {
+      margin-top: 0.6rem;
+      font-size: 0.94rem;
+      color: #4f5f56;
     }
     .story-math-list {
       margin: 1.1rem 0 1.35rem;
@@ -63,12 +274,17 @@
   <header class="facilitator-header">
     <a class="brand brand-logo" href="/" aria-label="Join Our Wedding home">
       <img src="/assets/brand/logo-320.jpg" srcset="/assets/brand/logo-160.jpg 160w, /assets/brand/logo-320.jpg 320w, /assets/brand/logo-640.jpg 640w" sizes="112px" width="320" height="276" alt="Join Our Wedding">
+      <span class="facilitator-brand-text">
+        <span class="facilitator-brand-title">Join Our Wedding</span>
+        <span class="facilitator-brand-sub">Facilitator Programme</span>
+      </span>
     </a>
-    <nav aria-label="Main navigation">
+    <button type="button" class="facilitator-menu-toggle" id="facilitator-menu-toggle" aria-expanded="false" aria-controls="facilitator-main-nav">Menu <span aria-hidden="true">▾</span></button>
+    <nav class="facilitator-nav" id="facilitator-main-nav" aria-label="Main navigation">
       <a href="/">Home</a>
       <a href="/guide.html">Wedding guide</a>
       <a href="/referrals.html">Facilitator Dashboard</a>
-      <a class="facilitator-nav-cta" href="/signin.html?next=%2Freferrals.html">Sign in</a>
+      <a class="facilitator-nav-cta" href="/signin.html?next=%2Freferrals.html">Sign in <span aria-hidden="true">→</span></a>
     </nav>
   </header>
 
@@ -150,6 +366,33 @@
         <div class="story-flow">
           <p>Point to the parts of the showcase page that solve their immediate needs—such as event details, fundraising choices, RSVP, or guest features—and show how a couple starts with just their names, wedding date, and a starting Wedding Fund goal. Because the page comes ready with a story, events, and features they can personalize later, they do not have to finish everything up front—they can publish when ready, share their link, and keep adding details as plans take shape.</p>
           <p>Let the couple enter their own details and sign in using their own account, show them their editor and where next steps are listed, and keep the first conversation focused on starting rather than touring every setting. You can offer help later if they ask about venues, guest lists, or payment setup, and follow up with care to remind them to add details, share their link, and see if they need help—always letting the couple stay in control of their account and decisions.</p>
+
+          <aside class="conversation-script" aria-labelledby="conversation-example-title">
+            <div class="conversation-script-head">
+              <p class="facilitator-eyebrow">In their words</p>
+              <h3 id="conversation-example-title">How a natural first conversation sounds</h3>
+            </div>
+            <div class="conversation-turn">
+              <span class="conversation-turn-label">1. Start by listening to what is already on their plate</span>
+              <blockquote class="conversation-quote">“Congratulations on the wedding plans! Out of curiosity, how are you currently sharing venue details, programmes, and contribution updates with guests—is everything still running through WhatsApp messages?”</blockquote>
+            </div>
+            <div class="conversation-turn">
+              <span class="conversation-turn-label">2. Match what they say to the showcase wedding on your phone</span>
+              <p class="conversation-branch">If they mention repeating directions, programmes, or RSVP details:</p>
+              <blockquote class="conversation-quote">“That’s actually why I wanted to show you this. Look at this sample wedding page—guests open one link and see the story, schedule, venue directions, and RSVP in one spot, while you still keep your WhatsApp group for normal chat.”</blockquote>
+              <p class="conversation-branch">If they mention tracking contributions or getting people involved:</p>
+              <blockquote class="conversation-quote">“Look at how guests can participate right from the same page—there’s a live Wedding Fund progress bar, song requests where guests can bid for their favourite tracks, a gift registry, and even sponsor spots for local businesses or well-wishers. You decide which ones to turn on.”</blockquote>
+            </div>
+            <div class="conversation-turn">
+              <span class="conversation-turn-label">3. Show how fast they can start—without overpromising</span>
+              <blockquote class="conversation-quote">“You don’t have to set up everything tonight. You literally start with three things on your own phone: your names, the wedding date, and a starting Wedding Fund goal. The rest of the page is already laid out for you, so you can publish whenever you’re ready, share the link, and fill in the other details bit by bit. How much gets raised always depends on your own circle and the payment options you configure, so there’s no pressure—just one clean home for your wedding.”</blockquote>
+            </div>
+            <div class="conversation-turn">
+              <span class="conversation-turn-label">4. Offer a simple handoff where they stay in control</span>
+              <blockquote class="conversation-quote">“If you’d like to try it, I can send you my link right now so you can sign in with your own account and test it out. You stay completely in charge of your page and settings, and if you ever need a hand adding venues or sharing the link later, just reach out.”</blockquote>
+            </div>
+          </aside>
+
           <div class="story-callout">
             <strong>Clear boundaries: referral tracking is not workspace or money control</strong>
             Your referral link connects a new couple to the platform so your Facilitator Dashboard can track referred weddings and your estimated share under the programme terms—it is not a wedding editor and does not give you website-manager access or access to their workspace unless the couple separately appoints you. Couples keep control of their account, payout setup, and decisions, and fundraising outcomes are never guaranteed because they depend on each wedding’s community, setup, currency, and available payment methods.
@@ -271,6 +514,25 @@
       </div>
     </section>
   </main>
+  <script>
+    (function () {
+      const toggle = document.getElementById("facilitator-menu-toggle");
+      const nav = document.getElementById("facilitator-main-nav");
+      if (!toggle || !nav) return;
+      toggle.addEventListener("click", () => {
+        const open = toggle.getAttribute("aria-expanded") !== "true";
+        toggle.setAttribute("aria-expanded", String(open));
+        nav.classList.toggle("is-open", open);
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && nav.classList.contains("is-open")) {
+          toggle.setAttribute("aria-expanded", "false");
+          nav.classList.remove("is-open");
+          toggle.focus();
+        }
+      });
+    })();
+  </script>
   <script src="/facilitator.js?v=5"></script>
   <script src="/quick-start-demo.js?v=quick-start-demo-20261209-2"></script>
   <script src="/footer.js"></script>
