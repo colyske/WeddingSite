@@ -11,6 +11,52 @@
   <link rel="stylesheet" href="/theme.css">
   <link rel="stylesheet" href="/editorial.css">
   <link rel="stylesheet" href="/facilitator.css"><link rel="stylesheet" href="/quick-start-visual.css?v=quick-start-demo-20261209-2">
+  <style>
+    .story-flow {
+      max-width: 72ch;
+      font-size: 1.04rem;
+      line-height: 1.78;
+    }
+    .story-flow p + p {
+      margin-top: 1.1rem;
+    }
+    .story-callout {
+      margin: 1.5rem 0;
+      padding: 1.1rem 1.35rem;
+      border-left: 3px solid var(--gold, #bea15c);
+      background: rgba(255, 253, 248, 0.72);
+      border-radius: 0 10px 10px 0;
+    }
+    .story-callout strong {
+      display: block;
+      margin-bottom: 0.35rem;
+      color: var(--green, #203a31);
+    }
+    .story-math-list {
+      margin: 1.1rem 0 1.35rem;
+      padding-left: 1.25rem;
+    }
+    .story-math-list li {
+      margin-bottom: 0.55rem;
+    }
+    .story-step-block {
+      margin-top: 1.4rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid rgba(32, 58, 49, 0.12);
+    }
+    .story-step-block:first-child {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
+    .story-step-block h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1.15rem;
+    }
+    .story-step-block p {
+      margin: 0 0 0.5rem;
+    }
+  </style>
   <script src="/ornaments.js" defer></script>
 </head>
 <body class="facilitator-page">
@@ -32,7 +78,7 @@
         <div class="facilitator-hero-copy">
           <p class="facilitator-eyebrow">Side hustle for connectors &amp; wedding helpers</p>
           <h1 id="facilitator-title">Turn Evening Wedding Meetings Into a Rewarding Side Hustle</h1>
-          <p class="facilitator-lead"><span id="facilitator-earning-lead">Visit local wedding committees or engaged couples, show our sample wedding site, help them launch in about 2 minutes, and track your estimated <span data-referral-rate>2%</span> share on funds raised through their page.</span><span id="facilitator-general-lead" hidden>Visit local wedding committees or engaged couples, show our sample wedding site, and help them launch in about 2 minutes.</span></p>
+          <p class="facilitator-lead"><span id="facilitator-earning-lead">Picture this: you walk into an evening wedding committee meeting or chat with an engaged couple, show them a working sample wedding website on your phone, help them get their own page live in about two minutes, and earn an estimated <span data-referral-rate>2%</span> share on eligible funds raised through their page.</span><span id="facilitator-general-lead" hidden>Picture this: you walk into an evening wedding committee meeting or chat with an engaged couple, show them a working sample wedding website on your phone, and help them get their own page live in about two minutes.</span></p>
           <div class="facilitator-reward" id="facilitator-reward" hidden>
             <span class="facilitator-reward-rate" data-referral-rate>2%</span>
             <div><strong>estimated share of eligible funds raised</strong><p>Free to join &middot; Work on your own schedule &middot; No targets.</p></div>
@@ -80,18 +126,16 @@
     <section class="facilitator-section facilitator-showcase-section" aria-labelledby="website-title">
       <div class="facilitator-container">
         <div class="facilitator-section-heading">
-          <p class="facilitator-eyebrow">The platform</p>
-          <h2 id="website-title">First, what is Join Our Wedding?</h2>
-          <p>Planning a wedding is expensive, and chasing contributions across WhatsApp groups is exhausting.</p>
-          <p><strong>Join Our Wedding</strong> gives couples a <strong>free, smart wedding website</strong> (like <code>lucy-weds-joseph.joinourwedding.site</code>) to share with friends, family, workmates, and their committee.</p>
+          <p class="facilitator-eyebrow">The big picture</p>
+          <h2 id="website-title">First, what is Join Our Wedding, and why do couples want it?</h2>
         </div>
-        <div class="facilitator-feature-grid">
-          <article><span aria-hidden="true">01</span><h3>One shareable page</h3><p>Couples bring their schedule, venue details, and announcements together in one place for guests.</p></article>
-          <article><span aria-hidden="true">02</span><h3>Fundraising guests enjoy</h3><p>Guests contribute toward the goal with cash gifts, DJ song bids, and a live progress bar.</p></article>
-          <article><span aria-hidden="true">03</span><h3>Supporters get a spotlight</h3><p>Local businesses, leaders, and guests can support the wedding through sponsor spaces and VIP seating.</p></article>
+        <div class="story-flow">
+          <p>Anyone who has helped plan a wedding knows how quickly things get messy. A couple might have their venue details in one message, their budget in a notebook, and pledges scattered across three different WhatsApp groups where nobody is quite sure who has paid and who is still coming.</p>
+          <p><strong>Join Our Wedding</strong> gives the couple one clean, shareable wedding website on its own link—for example, <code>lucy-weds-joseph.joinourwedding.site</code>—that they can drop into WhatsApp groups, send to friends abroad, or print on cards. Instead of answering the same questions over and over, guests can check event details in one place, see how the fundraising goal is moving on a live progress bar, request or bid on songs for the DJ, reserve VIP seats, or sponsor part of the celebration as a local business or supporter.</p>
+          <p>We also do what we can to help couples work toward their Wedding Fund goal with clear progress tracking, multiple ways for supporters to chip in, and practical guidance along the way.</p>
         </div>
         <div class="facilitator-demo-link">
-          <div><strong>Tap here to explore a live sample wedding</strong></div>
+          <div><strong>Want to see what a finished page looks like before explaining it to anyone?</strong></div>
           <a class="facilitator-button facilitator-button-outline" href="https://showcase-wedding.joinourwedding.site/" target="_blank" rel="noopener noreferrer">Open sample wedding <span aria-hidden="true">↗</span></a>
         </div>
       </div>
@@ -100,43 +144,47 @@
     <section class="facilitator-section" aria-labelledby="role-title">
       <div class="facilitator-container">
         <div class="facilitator-section-heading">
-          <p class="facilitator-eyebrow">What the role looks like</p>
-          <h2 id="role-title">What Does a Facilitator Actually Do?</h2>
-          <p>Every evening across towns and cities, wedding committees meet at hotels, restaurants, and halls while engaged couples plan with friends and family. You step in where weddings are already being planned.</p>
+          <p class="facilitator-eyebrow">How you fit in</p>
+          <h2 id="role-title">What does a Facilitator actually do in real life?</h2>
         </div>
-        <div class="facilitator-role-grid">
-          <article class="facilitator-role-card"><span class="facilitator-card-number">01</span><h3>Spot &amp; connect</h3><p>Visit evening wedding committee meetings in your area, or talk with engaged friends, MCs, DJs, and planners.</p></article>
-          <article class="facilitator-role-card"><span class="facilitator-card-number">02</span><h3>Show the sample</h3><p>Open the sample wedding on your phone so they see the live contribution bar, song bidding, and sponsor spots firsthand.</p></article>
-          <article class="facilitator-role-card"><span class="facilitator-card-number">03</span><h3>Help them launch in ~2 minutes</h3><p>Send your link, sit with them as they enter their names, date, and fund goal on their own phone, and publish.</p></article>
-          <article class="facilitator-role-card" data-referral-active hidden><span class="facilitator-card-number">04</span><h3>Earn as funds come in</h3><p>Earn <span data-referral-rate>2%</span> on eligible verified contributions raised through their published page.</p></article>
+        <div class="story-flow">
+          <p>Every evening across towns and cities, wedding committees gather at hotels, restaurants, and halls while engaged couples plan alongside friends, family, MCs, DJs, and planners. You are not trying to invent demand from scratch—you are simply showing up where weddings are already being planned and offering a tool that makes their life easier.</p>
+          <p>When you meet a couple or sit in on a committee conversation, you pull up the sample wedding on your phone so they can see the live contribution bar, song bidding, and sponsor spaces with their own eyes. If they like it, you send them your facilitator link and sit with them for roughly two minutes on their own phone while they type in their names, wedding date, and Wedding Fund target and hit publish.</p>
+          <div class="story-callout">
+            <strong>Important boundary: you guide, you do not handle their money</strong>
+            You never collect cash or pledges from guests or couples, and couples always use their own M-Pesa and payout details. Your role is simply to introduce the platform, help them get started cleanly, and keep track of your referrals from your dashboard.
+          </div>
+          <p data-referral-active hidden>Whenever a couple you onboard raises eligible verified contributions through their published wedding page, you earn an estimated <span data-referral-rate>2%</span> share—with no joining fee, no fixed hours, and no monthly quotas.</p>
         </div>
-        <p class="facilitator-note">You never collect money from guests or couples, and couples always use their own M-Pesa details—you simply help them get started and stay in the loop.</p>
-        <p class="facilitator-note">We will do what we can to help couples work toward their Wedding Fund target with clear progress tracking, several ways to raise funds and practical guidance.</p>
       </div>
     </section>
 
     <section class="facilitator-section facilitator-example-section" id="facilitator-example-section" aria-labelledby="examples-title">
       <div class="facilitator-container">
         <div class="facilitator-section-heading">
-          <p class="facilitator-eyebrow">Potential earnings</p>
-          <h2 id="examples-title">What Your Earnings Can Look Like</h2>
-          <p>At <span data-referral-rate>2%</span> on eligible verified contributions, here is what the math looks like as the weddings you onboard raise funds:</p>
+          <p class="facilitator-eyebrow">Putting numbers to the idea</p>
+          <h2 id="examples-title">What can that look like over time?</h2>
         </div>
-        <div class="facilitator-earnings-grid" id="facilitator-earnings">
-          <article><span>Medium Wedding Fundraiser</span><p>Wedding raises KES 500,000 → You earn</p><strong data-referral-amount="500000">KES 10,000</strong><small>from a single wedding page</small></article>
-          <article><span>Large Wedding Fundraiser</span><p>Wedding raises KES 2,000,000 → You earn</p><strong data-referral-amount="2000000">KES 40,000</strong><small>for a quick setup session</small></article>
-          <article class="facilitator-earnings-month"><span>Part-Time Monthly Pace</span><p>Help just 3 couples a week (12 weddings a month) averaging KES 500,000 each (KES 6,000,000 total raised):</p><strong data-referral-amount="6000000">KES 120,000 / month</strong><small>working flexible evening or weekend hours</small></article>
+        <div class="story-flow" id="facilitator-earnings">
+          <p>Because your share is tied to eligible verified contributions raised on the pages you help launch, the numbers scale naturally with how much the couple and their committee raise. At <span data-referral-rate>2%</span>, here is how those amounts add up in plain terms:</p>
+          <ul class="story-math-list">
+            <li><strong>A medium wedding fundraiser</strong> that raises KES 500,000 works out to <strong data-referral-amount="500000">KES 10,000</strong> from that single wedding page.</li>
+            <li><strong>A larger wedding fundraiser</strong> that raises KES 2,000,000 works out to <strong data-referral-amount="2000000">KES 40,000</strong> from a quick setup session that took only a couple of minutes.</li>
+            <li><strong>At a steady part-time pace</strong>—say helping just 3 couples a week (12 weddings in a month) that average KES 500,000 each, or KES 6,000,000 combined—that comes to <strong data-referral-amount="6000000">KES 120,000 / month</strong> in flexible evening or weekend hours.</li>
+          </ul>
+          <p class="facilitator-note" id="facilitator-earnings-note">These figures are illustrative estimates based on eligible verified contributions, not a guarantee. You can watch your referrals and estimated share inside your Facilitator Dashboard.</p>
         </div>
-        <p class="facilitator-note" id="facilitator-earnings-note">Examples show estimated facilitator commissions on eligible verified contributions. Your Facilitator Dashboard tracks your estimated share from referred wedding contributions.</p>
       </div>
     </section>
 
     <section class="facilitator-section facilitator-quick-start" aria-labelledby="quick-start-title">
       <div class="facilitator-container">
         <div class="facilitator-section-heading">
-          <p class="facilitator-eyebrow">A simple moment together</p>
-          <h2 id="quick-start-title">Set them up, then enjoy your evening.</h2>
-          <p>Sit with the couple as they enter three quick details—their names, wedding date, and Wedding Fund goal—then sign in, publish, and share their ready-made page. They can personalize the rest on their own while you head to your next meeting or enjoy your evening. Below is how the couple’s setup screen looks.</p>
+          <p class="facilitator-eyebrow">What the couple sees</p>
+          <h2 id="quick-start-title">Setting them up takes about two minutes—then you can move on.</h2>
+        </div>
+        <div class="story-flow">
+          <p>A common worry is that setting up a website will hold up a busy committee meeting or turn into a long technical chore. In reality, the heavy lifting is already done. You sit with the couple as they fill in just three basics—their names, their wedding date, and their starting Wedding Fund goal—then sign in, publish, and share their link. They can add photos, venues, and extra details later on their own while you head to your next stop or enjoy the rest of your evening.</p>
         </div>
         <figure class="quick-setup-visual" aria-labelledby="facilitator-couple-preview-caption">
           <div class="quick-setup-layout">
@@ -183,7 +231,7 @@
               </div>
             </aside>
           </div>
-          <figcaption id="facilitator-couple-preview-caption">This is how simple the process is.</figcaption>
+          <figcaption id="facilitator-couple-preview-caption">What the couple’s starting screen looks like when you sit with them.</figcaption>
         </figure>
         <figure class="facilitator-process-figure" aria-labelledby="quick-start-caption">
           <div class="facilitator-process-grid">
@@ -262,36 +310,26 @@
     <section class="facilitator-section facilitator-steps-section" aria-labelledby="steps-title">
       <div class="facilitator-container">
         <div class="facilitator-section-heading">
-          <p class="facilitator-eyebrow">A simple first referral</p>
-          <h2 id="steps-title">How to Start (Step-by-Step)</h2>
-          <p>Get your tracking links once, then onboard couples in minutes.</p>
+          <p class="facilitator-eyebrow">Getting started</p>
+          <h2 id="steps-title">How to take your first step today</h2>
         </div>
-        <ol class="facilitator-steps">
-          <li>
-            <span class="facilitator-step-count">01</span>
-            <div>
-              <h3>Activate your facilitator links (One-time setup)</h3>
-              <p>Sign in, go to Facilitator Dashboard, and opt in. Your personal links and ready-made WhatsApp message will appear in your dashboard.</p>
-              <a href="/signin.html?next=%2Freferrals.html">Open the Facilitator Dashboard →</a>
-            </div>
-          </li>
-          <li>
-            <span class="facilitator-step-count">02</span>
-            <div>
-              <h3>Show couples the sample wedding</h3>
-              <p>Walk them through the live sample page so they can see song bidding, sponsor spaces, and the progress bar in action.</p>
-              <a href="https://showcase-wedding.joinourwedding.site/" target="_blank" rel="noopener noreferrer">See how the sample wedding looks →</a>
-            </div>
-          </li>
-          <li>
-            <span class="facilitator-step-count">03</span>
-            <div>
-              <h3>Help them log in and publish</h3>
-              <p>Send them your pre-filled WhatsApp message. Have them log in, enter their names, wedding date, and fund goal, and click <strong>Publish</strong>—it only takes about 2 minutes!</p>
-              <a href="/signin.html?next=%2Freferrals.html">Go to your dashboard →</a>
-            </div>
-          </li>
-        </ol>
+        <div class="story-flow">
+          <div class="story-step-block">
+            <h3>1. Turn on your facilitator links once</h3>
+            <p>Sign in, open your Facilitator Dashboard, and opt in. Once that is done once, your personal referral links and a ready-to-send WhatsApp message sit right there whenever you need them.</p>
+            <a href="/signin.html?next=%2Freferrals.html">Open the Facilitator Dashboard →</a>
+          </div>
+          <div class="story-step-block">
+            <h3>2. Let the sample wedding do the explaining</h3>
+            <p>Instead of giving a long speech, open the showcase wedding on your phone and show them the progress bar, DJ song bids, and sponsor spaces live. People get it right away when they see a real example.</p>
+            <a href="https://showcase-wedding.joinourwedding.site/" target="_blank" rel="noopener noreferrer">See how the sample wedding looks →</a>
+          </div>
+          <div class="story-step-block">
+            <h3>3. Send your link and help them publish in about two minutes</h3>
+            <p>Share your pre-filled WhatsApp message, help the couple sign in, enter their names, wedding date, and fund goal, and tap <strong>Publish</strong>. After that, their page is live and any qualifying contributions they raise are tracked back to you.</p>
+            <a href="/signin.html?next=%2Freferrals.html">Go to your dashboard →</a>
+          </div>
+        </div>
       </div>
     </section>
 
