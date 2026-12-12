@@ -110,7 +110,9 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
       <label>Send to<select name="partner" required><option value="">Choose a payout recipient</option>
         ${(data.recipients || []).map(r => `<option value="${r.slot}">${esc(r.expected_name || r.label)} — ${esc(r.phone || "Phone unavailable")}</option>`).join("")}</select></label>
       <p data-selected-recipient></p>
-      <label><input name="confirmed" type="checkbox" required> I confirm the displayed expected recipient name and full M-Pesa phone, amount I receive, customer processing fee and total balance debit, and consent to this destination. The fee is fixed at my request; no additional customer fee is added at Processing.</label>
+      <button type="button" data-lookup-recipient>Check registered name with Safaricom</button>
+      <p data-lookup-result role="status" aria-live="polite">Check the registered name before requesting a payout.</p>
+      <label><input name="confirmed" type="checkbox" required> I confirm Safaricom’s checked recipient name matches the person I intend to pay, the full phone and amount are correct, and I consent to this destination. I understand the customer processing fee and total balance debit.</label>
       <button type="submit"${!data.supported || !data.kyc_complete || data.deficit_recorded ? " disabled" : ""}>Request payout</button>
     </form><p data-simple-result role="status" aria-live="polite"></p>
     <h3>Your payout requests</h3><div data-simple-history>${history(data.requests || [], esc, money)}</div>`;
@@ -141,13 +143,21 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
     finally { button.disabled = false; }
   };
   const submit = form.querySelector('button[type="submit"]');
+  const lookupButton = form.querySelector("[data-lookup-recipient]");
+  const lookupResult = form.querySelector("[data-lookup-result]");
+  let verifiedRecipient = null;
   const updateRecipient = () => {
     const r = data.recipients?.find(r => r.slot === Number(form.elements.partner.value));
     const currentHash = r?.recipient_hash || data.recipient_hash;
     const stale = pending && pending.recipientHash !== currentHash;
+    if (!r || verifiedRecipient?.slot !== r.slot || verifiedRecipient?.hash !== currentHash) {
+      verifiedRecipient = null;
+      lookupResult.textContent = "Check the registered name before requesting a payout.";
+    }
+    lookupButton.disabled = !r?.phone || !r?.expected_name || Boolean(pending?.maskedRecipientName);
     el.querySelector("[data-selected-recipient]").textContent = stale ?
       "The recipient version changed after your pending request. Never substitute edited details. Retry the original request unchanged to establish its outcome; a new request requires refreshed consent." :
-      r?.expected_name && r?.phone ? `Expected recipient: ${r.expected_name}. Destination M-Pesa phone: ${r.phone}. This name is not provider-verified.` :
+      r?.expected_name && r?.phone ? `Intended recipient: ${r.expected_name}. Destination M-Pesa phone: ${r.phone}.` :
       "Select a recipient with an established expected name and full phone.";
   };
   const updateQuote = () => {
@@ -159,7 +169,36 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
       `Total balance debit: ${amount === null ? "Enter an amount" : money(amount+fee, data.currency)}. Provider costs are company overhead.`;
   };
   form.elements.amount.oninput = () => { form.elements.confirmed.checked = false; updateQuote(); };
-  form.elements.partner.onchange = () => { form.elements.confirmed.checked = false; updateRecipient(); };
+  form.elements.partner.onchange = () => { form.elements.confirmed.checked = false; verifiedRecipient = null; updateRecipient(); };
+  lookupButton.onclick = async () => {
+    const slot = Number(form.elements.partner.value);
+    const recipient = data.recipients?.find(item => item.slot === slot);
+    if (!recipient || lookupButton.disabled) return;
+    lookupButton.disabled = true;
+    lookupResult.textContent = "Checking the number with Safaricom…";
+    try {
+      const checked = await json(api, "/api/admin?b2c=1&action=lookup-recipient", {
+        weddingId, partnerSlot: slot, confirmed: true
+      });
+      const current = data.recipients?.find(item => item.slot === slot);
+      if (!current || current.recipient_hash !== recipient.recipient_hash) throw new Error("Recipient details changed during the check. Refresh and check again.");
+      if (checked.nameMatches !== true) {
+        verifiedRecipient = null;
+        lookupResult.textContent = `Safaricom’s registered name is ${checked.maskedName}, which does not match the saved recipient name. Update the wedding recipient details before requesting a payout.`;
+        return;
+      }
+      verifiedRecipient = { slot, hash: current.recipient_hash, maskedName: checked.maskedName };
+      if (pending) {
+        pending.maskedRecipientName = checked.maskedName;
+        sessionStorage.setItem(storage, JSON.stringify(pending));
+      }
+      form.elements.confirmed.checked = false;
+      lookupResult.textContent = `Safaricom’s registered name: ${checked.maskedName}. Compare it with the intended recipient, then confirm below.`;
+    } catch (error) {
+      verifiedRecipient = null;
+      lookupResult.textContent = error.message || "Safaricom could not verify this number. Check that it is registered and try again.";
+    } finally { updateRecipient(); }
+  };
   el.querySelector("[data-drain-balance]").onclick = () => {
     if (pending) return;
     const amount = data.available_minor-(data.withdrawal_processing_fee_minor ?? 0);
@@ -181,6 +220,8 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
         data.withdrawal_processing_fee_minor !== fresh.withdrawal_processing_fee_minor ||
         priorHash !== freshHash)) form.elements.confirmed.checked = false;
       data = fresh;
+      verifiedRecipient = null;
+      form.elements.confirmed.checked = false;
       form.elements.partner.innerHTML = '<option value="">Choose a payout recipient</option>' +
         (data.recipients || []).map(r => `<option value="${r.slot}">${esc(r.expected_name || r.label)} — ${esc(r.phone || "Phone unavailable")}</option>`).join("");
       form.elements.partner.value = selected;
@@ -196,10 +237,16 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
   if (pending) {
     form.elements.amount.value = minorToKes(pending.amountMinor);
     form.elements.partner.value = String(pending.partner);
+    const savedRecipient = data.recipients?.find(r => r.slot === pending.partner);
+    if (pending.maskedRecipientName && savedRecipient?.recipient_hash === pending.recipientHash) {
+      verifiedRecipient = { slot: pending.partner, hash: pending.recipientHash, maskedName: pending.maskedRecipientName };
+      lookupResult.textContent = `Safaricom’s registered name checked: ${pending.maskedRecipientName}. Confirm the details below to retry unchanged.`;
+    }
     form.elements.amount.readOnly = true;
     form.elements.partner.disabled = true;
     result.textContent = "A previous request needs confirmation. Retry unchanged; the same key prevents a duplicate.";
   }
+  updateRecipient();
   updateQuote();
   form.onsubmit = async event => {
     event.preventDefault();
@@ -212,6 +259,8 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
         const recipient = data.recipients?.find(r => r.slot === partner);
         if (!recipient?.expected_name || !recipient?.phone || !recipient?.recipient_hash)
           throw new Error("Refresh recipient details before confirming the expected name and phone.");
+        if (!verifiedRecipient || verifiedRecipient.slot !== partner || verifiedRecipient.hash !== recipient.recipient_hash)
+          throw new Error("Check the saved number with Safaricom and confirm its registered name before requesting this payout.");
         const processingFeeMinor = data.withdrawal_processing_fee_minor ?? 0;
         const total = amountMinor+processingFeeMinor;
         if (!Number.isSafeInteger(total) || total>data.available_minor) throw new Error("Amount plus processing fee exceeds your available balance.");
@@ -219,6 +268,7 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
           throw new Error("A below-minimum amount must drain the full remaining balance including the processing fee.");
         if (data.max_payout_minor !== undefined && amountMinor>data.max_payout_minor) throw new Error("Amount exceeds the configured maximum payout.");
         pending = { key: uuid(), amountMinor, partner, confirmed: true, recipientHash: recipient.recipient_hash,
+          maskedRecipientName: verifiedRecipient.maskedName,
           ...(Number.isSafeInteger(data.policy_revision) ? { processingFeeMinor, policyRevision: data.policy_revision } : {}) };
         sessionStorage.setItem(storage, JSON.stringify(pending));
       }

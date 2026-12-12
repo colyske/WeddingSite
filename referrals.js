@@ -239,11 +239,27 @@
       $("facilitator-full-name").value = result.fullName || "";
       $("facilitator-mpesa-number").value = result.mpesaNumber || "";
       status.textContent = "Your facilitator details are saved.";
+      $("facilitator-name-check-status").textContent = "Save your number, then check the registered name with Safaricom.";
     } catch (error) {
       status.textContent = error.message || "Your details could not be saved. Please try again.";
     } finally {
       button.disabled = false;
     }
+  });
+
+  $("facilitator-name-check").addEventListener("click", async event => {
+    const button = event.currentTarget;
+    const status = $("facilitator-name-check-status");
+    button.disabled = true;
+    status.textContent = "Checking your saved M-Pesa number with Safaricom…";
+    try {
+      const result = await WSReferrals.request("facilitator-name-lookup", { confirmed: true });
+      status.textContent = result.nameMatches === true
+        ? `Safaricom’s registered name is ${result.maskedName} and matches your saved name.`
+        : `Safaricom’s registered name is ${result.maskedName}, which does not match your saved name. Update the details before using this payout number.`;
+    } catch (error) {
+      status.textContent = error.message || "Safaricom could not confirm this number. Check that it is registered on M-Pesa.";
+    } finally { button.disabled = false; }
   });
 
   $("referral-consent-form").addEventListener("submit", async event => {

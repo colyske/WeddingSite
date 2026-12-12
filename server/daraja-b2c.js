@@ -1,4 +1,4 @@
-import { constants, publicEncrypt, X509Certificate } from "node:crypto";
+import { constants, publicEncrypt, randomUUID, X509Certificate } from "node:crypto";
 
 export const B2C_CONTRACT = "safaricom-b2c-v1";
 const HOST = "https://api.safaricom.co.ke";
@@ -93,6 +93,84 @@ export async function oauthToken({ env = process.env, fetcher = fetch } = {}) {
     throw new Error("B2C: OAuth response did not contain a valid access token.");
   }
   return result.access_token;
+}
+
+function findMaskedRecipientName(value) {
+  const accepted = new Set(["fullname", "customername", "recipientname", "registeredname", "receivername", "subscribername", "accountname", "name"]);
+  const parts = { first: "", middle: "", last: "" };
+  const visit = (node, depth = 0) => {
+    if (!node || typeof node !== "object" || depth > 5) return;
+    if (Array.isArray(node)) { for (const item of node) visit(item, depth + 1); return; }
+    for (const [key, raw] of Object.entries(node)) {
+      const normalized = key.toLowerCase().replace(/[^a-z]/g, "");
+      if (typeof raw === "string" && accepted.has(normalized) && raw.trim()) return raw.trim();
+      if (typeof raw === "string" && ["firstname", "middlename", "lastname"].includes(normalized)) {
+        parts[normalized.replace("name", "")] = raw.trim();
+      }
+    }
+    for (const raw of Object.values(node)) if (raw && typeof raw === "object") {
+      const found = visit(raw, depth + 1);
+      if (found) return found;
+    }
+  };
+  const direct = visit(value);
+  const name = direct || Object.values(parts).filter(Boolean).join(" ");
+  if (!name) return "";
+  return name.split(/\s+/).map((part, index) => {
+    if (part.includes("*") || index === 0 || part.length < 2) return part;
+    return `${part[0]}${"*".repeat(Math.min(part.length - 1, 8))}`;
+  }).join(" ");
+}
+
+function findHakikishaCode(value, depth = 0) {
+  if (!value || typeof value !== "object" || depth > 5) return "";
+  if (Array.isArray(value)) {
+    for (const item of value) { const code = findHakikishaCode(item, depth + 1); if (code) return code; }
+    return "";
+  }
+  for (const [key, raw] of Object.entries(value)) {
+    if (["responsecode", "statuscode", "resultcode"].includes(key.toLowerCase().replace(/[^a-z]/g, "")) &&
+        (typeof raw === "string" || typeof raw === "number")) return String(raw);
+  }
+  for (const raw of Object.values(value)) { const code = findHakikishaCode(raw, depth + 1); if (code) return code; }
+  return "";
+}
+
+export function maskedNameMatches(expectedName, providerName) {
+  const normalize = value => String(value || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().split(/[^a-z0-9*]+/).filter(Boolean);
+  const expected = normalize(expectedName), actual = normalize(providerName);
+  if (!expected.length || expected.length !== actual.length) return false;
+  return actual.every((part, index) => {
+    const known = expected[index];
+    if (!part.includes("*")) return part === known;
+    const prefix = part.split("*")[0];
+    return Boolean(prefix) && known.startsWith(prefix) && known.length > prefix.length;
+  });
+}
+
+export async function lookupB2cRecipient(msisdn, { env = process.env, fetcher = fetch, expectedName = "" } = {}) {
+  const normalized = String(msisdn || "").replace(/\D/g, "");
+  const code = shortcode(env);
+  if (!/^254[17]\d{8}$/.test(normalized) || !/^\d{5,7}$/.test(code) ||
+      env.DARAJA_ENVIRONMENT !== "production" || !env.DARAJA_CONSUMER_KEY || !env.DARAJA_CONSUMER_SECRET) {
+    throw new Error("B2C: Safaricom recipient lookup is not configured for this number.");
+  }
+  const token = await oauthToken({ env, fetcher });
+  const result = await jsonResponse(fetcher, `${HOST}/mpesa/b2c/hakikisha/v1/hakikisha`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      header: { requestID: randomUUID(), timestamp: String(Math.floor(Date.now() / 1000)) },
+      body: { msisdn: normalized, shortcode: code }
+    })
+  });
+  const responseCode = findHakikishaCode(result);
+  const name = findMaskedRecipientName(result);
+  if (!["0", "200"].includes(responseCode) || !name || name.length > 160) {
+    throw new Error("B2C: Safaricom could not confirm a registered recipient name for this number.");
+  }
+  return { maskedName: name, verified: true, nameMatches: expectedName ? maskedNameMatches(expectedName, name) : null, network: "safaricom" };
 }
 
 export async function submitPayment(request, accessToken, { env = process.env, fetcher = fetch } = {}) {

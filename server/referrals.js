@@ -2,6 +2,7 @@ import { methodOnly, sendJson, supabaseRequest } from "./supabase.js";
 import { requireAuth } from "./auth-middleware.js";
 import { referralError } from "./referral-errors.js";
 import { normalizePhone } from "./phone.js";
+import { lookupB2cRecipient } from "./daraja-b2c.js";
 
 const LEGACY_CODE = /^[a-f0-9]{32}$/i;
 const SHORT_CODE = /^[a-hjkmnp-z2-9]{4,32}$/i;
@@ -62,6 +63,20 @@ export default async function handler(req, res) {
         body: { facilitator_full_name: fullName, mpesa_number: mpesaNumber }
       });
       return sendJson(res, 200, { ok: true, fullName, mpesaNumber });
+    }
+    if (action === "facilitator-name-lookup") {
+      if (!methodOnly(req, res, "POST")) return;
+      let body;
+      try { body = typeof req.body === "string" ? JSON.parse(req.body) : req.body; }
+      catch { return sendJson(res, 400, { error: "Save your facilitator details before checking the number." }); }
+      if (body?.confirmed !== true) return sendJson(res, 400, { error: "Confirm that you want Safaricom to check your saved M-Pesa number." });
+      const userId = encodeURIComponent(session.user.id);
+      const rows = await supabaseRequest(`/rest/v1/referral_accounts?user_id=eq.${userId}&select=facilitator_full_name,mpesa_number`, { service: true });
+      const account = rows?.[0];
+      const mpesaNumber = normalizePhone(account?.mpesa_number);
+      if (!account || !mpesaNumber) return sendJson(res, 409, { error: "Save a valid M-Pesa number before checking it." });
+      const result = await lookupB2cRecipient(mpesaNumber, { expectedName: account.facilitator_full_name || "" });
+      return sendJson(res, 200, { ...result, expectedName: account.facilitator_full_name || "" });
     }
     if (!["consent", "capture"].includes(action)) return sendJson(res, 404, { error: "Unknown referral action." });
     if (!methodOnly(req, res, "POST")) return;

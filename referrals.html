@@ -291,7 +291,7 @@
         <div class="ref-block-head">
           <h3>Your facilitator details</h3>
         </div>
-        <p class="ref-hint">Add your full name and M-Pesa number to your private facilitator profile.</p>
+        <p class="ref-hint">Add your full name and M-Pesa number to your private facilitator profile. The payout number must be registered on M-Pesa.</p>
         <div class="facilitator-profile-fields">
           <label for="facilitator-full-name">Full name
             <input id="facilitator-full-name" name="fullName" type="text" maxlength="120" autocomplete="name" required>
@@ -302,8 +302,10 @@
         </div>
         <div class="facilitator-profile-actions">
           <button id="facilitator-profile-save" type="submit">Save details</button>
+          <button id="facilitator-name-check" type="button">Check registered name</button>
           <p id="facilitator-profile-status" role="status" aria-live="polite"></p>
         </div>
+        <p id="facilitator-name-check-status" class="ref-hint" role="status" aria-live="polite">Save your number, then check the registered name with Safaricom.</p>
       </form>
 
       <section class="ref-block featured">

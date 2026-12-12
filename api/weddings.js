@@ -10,6 +10,7 @@ import { interactiveStarter } from "../server/interactive-starter.js";
 import "../wedding-content.js";
 import { contentError } from "../server/content-policy.js";
 import { handlePublicationPayment } from "../server/publication-payments.js";
+import { lookupB2cRecipient } from "../server/daraja-b2c.js";
 import { publicationQuote } from "../server/publication-fx.js";
 import { collectionCapabilities } from "../server/collection-capabilities.js";
 import { platformDefaultCurrencyStatus } from "../server/platform-currency.js";
@@ -958,14 +959,29 @@ export default async function handler(req, res) {
       }
       if (action === "simple-payout-request") {
         if (!methodOnly(req, res, "POST")) return;
-        if (Object.keys(body).some(k => !["key", "amountMinor", "partner", "confirmed", "weddingId", "processingFeeMinor", "policyRevision", "recipientHash"].includes(k)) ||
+        if (Object.keys(body).some(k => !["key", "amountMinor", "partner", "confirmed", "weddingId", "processingFeeMinor", "policyRevision", "recipientHash", "maskedRecipientName"].includes(k)) ||
           !/^[0-9a-f]{64}$/.test(body.recipientHash || "") ||
+          typeof body.maskedRecipientName !== "string" || body.maskedRecipientName.trim().length < 2 || body.maskedRecipientName.length > 160 ||
           !UUID.test(String(body.key || "")) || !Number.isSafeInteger(body.amountMinor) || body.amountMinor<=0 ||
           ((body.processingFeeMinor !== undefined || body.policyRevision !== undefined) &&
             (!Number.isSafeInteger(body.processingFeeMinor) || body.processingFeeMinor<0 ||
              !Number.isSafeInteger(body.policyRevision) || body.policyRevision<0)) ||
           ![1, 2, 3].includes(body.partner) || body.confirmed!==true) {
           return sendJson(res, 400, { error: "Confirm a valid amount and an available wedding payout recipient. No bank details or notes are accepted." });
+        }
+        const payoutContext = await supabaseRequest("/rest/v1/rpc/simple_payout_status", {
+          ...opts, method: "POST", body: { p_wedding: weddingId }
+        });
+        const savedRecipient = payoutContext?.recipients?.find(item => item.slot === body.partner);
+        if (!savedRecipient?.phone || savedRecipient.recipient_hash !== body.recipientHash) {
+          return sendJson(res, 409, { error: "The payout recipient changed. Refresh details and check the current number again." });
+        }
+        const providerCheck = await lookupB2cRecipient(savedRecipient.phone, { expectedName: savedRecipient.expected_name });
+        if (providerCheck.maskedName !== body.maskedRecipientName.trim()) {
+          return sendJson(res, 409, { error: "Safaricom’s registered name changed since the check. Check the current name and confirm again." });
+        }
+        if (providerCheck.nameMatches !== true) {
+          return sendJson(res, 409, { error: "The name on the saved wedding details does not match Safaricom’s registered name. Correct the saved recipient details before requesting a payout." });
         }
         const id = await supabaseRequest("/rest/v1/rpc/simple_payout_submit", {
           ...opts, method: "POST", body: { p_key: body.key, p_wedding: weddingId, p_amount: body.amountMinor,

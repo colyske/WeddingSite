@@ -1,6 +1,7 @@
 import { authenticatedUser, methodOnly, sendJson, supabaseConfig, supabaseRequest } from "./supabase.js";
 import { timingSafeEqual } from "node:crypto";
 import { b2cReadiness, dispatchB2c, receiveB2cCallback, runB2cWorker } from "./b2c.js";
+import { lookupB2cRecipient } from "./daraja-b2c.js";
 
 const uuid = value => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value || ""));
 const rpc = (name, token, body = {}) => supabaseRequest(`/rest/v1/rpc/${name}`, { method: "POST", token, body });
@@ -56,6 +57,18 @@ export default async function handler(req, res) {
     const body = req.body;
     if (!body || typeof body !== "object" || Array.isArray(body) || body.confirmed !== true ||
       Buffer.byteLength(JSON.stringify(body)) > 16000) return sendJson(res, 400, { error: "Explicit confirmation and structured fields required." });
+    if (action === "lookup-recipient") {
+      if (!uuid(body.weddingId) || ![1, 2, 3].includes(body.partnerSlot)) {
+        return sendJson(res, 400, { error: "Choose a saved wedding payout recipient first." });
+      }
+      const payoutStatus = await rpc("simple_payout_status", session.token, { p_wedding: body.weddingId });
+      const recipient = payoutStatus?.recipients?.find(item => item.slot === body.partnerSlot);
+      if (!recipient?.phone || !recipient?.expected_name) {
+        return sendJson(res, 409, { error: "This saved recipient has no complete name and phone to check." });
+      }
+      const result = await lookupB2cRecipient(recipient.phone, { expectedName: recipient.expected_name });
+      return sendJson(res, 200, { ...result, expectedName: recipient.expected_name });
+    }
     if (action === "policy-save") {
       if (!Number.isSafeInteger(body.revision) || body.revision < 1) return sendJson(res, 400, { error: "Current policy revision required." });
       return sendJson(res, 200, { policy: await rpc("owner_update_b2c_policy", session.token,
