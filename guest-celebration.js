@@ -20,7 +20,7 @@
     registry: "gifts", rsvp: "letter", bids: "music", ledger: "ribbon",
     "sponsor-tiers": "ribbon", "vip-section": "garden", sponsors: "bouquet",
     seating: "ribbon", "share-section": "balloons", "info-section": "garden",
-    guestbook: "letter", ecard: "letter"
+    guestbook: "letter", ecard: "letter", updates: "letter"
   };
   function decorate() {
     for (const [id, name] of Object.entries(artFor)) {
@@ -39,7 +39,8 @@
     const order = [
       "welcome", "countdown-band", "past-banner", "story", "campaigns", "registry", "bids",
       "details", "venues", "prewedding", "sponsors", "sponsor-tiers", "ledger",
-      "rsvp", "vip-section", "ecard", "seating", "guestbook", "info-section", "share-section"
+      "rsvp", "vip-section", "ecard", "seating", "guestbook", "info-section", "share-section",
+      "updates"
     ];
     const sections = order.map(id => document.getElementById(id))
       .filter(section => section?.parentElement === main);
@@ -118,4 +119,3 @@
   document.addEventListener("ws:wedding", showcaseCta);
   showcaseCta();
 })();
-
