@@ -943,6 +943,37 @@ export default async function handler(req, res) {
       }
     }
 
+    if (action === "payout-destination") {
+      if (!["GET", "POST"].includes(req.method)) {
+        res.setHeader("Allow", "GET, POST");
+        return sendJson(res, 405, { error: "Method not allowed." });
+      }
+      const weddingId = String(req.query.weddingId || "");
+      if (!UUID.test(weddingId)) return sendJson(res, 400, { error: "Invalid wedding." });
+      const params = { p_wedding: weddingId };
+      if (req.method === "POST") {
+        if (Object.keys(body).some(key => !["partner", "recipientRevision", "phoneFirst", "phoneSecond", "riskAccepted"].includes(key)) ||
+            ![1, 2].includes(body.partner) || !/^[0-9a-f]{64}$/.test(body.recipientRevision || "") ||
+            body.riskAccepted !== true || !validNumberConfirmation(body.phoneFirst, body.phoneSecond, body.phoneFirst)) {
+          return sendJson(res, 400, { error: PAYOUT_NUMBER_FORMAT_MESSAGE + " Confirm the risk notice too." });
+        }
+        Object.assign(params, { p_partner: body.partner, p_revision: body.recipientRevision,
+          p_international: body.phoneFirst, p_local: body.phoneSecond, p_risk_accepted: true });
+      }
+      let destination;
+      try {
+        const rpc = req.method === "POST" ? "save_wedding_payout_destination" : "wedding_payout_destination";
+        destination = await supabaseRequest(`/rest/v1/rpc/${rpc}`, { ...opts, method: "POST", body: params });
+      } catch (error) {
+        const msg = String(error.message || "").match(/DESTINATION:\s*(.{1,200})/);
+        if (msg) return sendJson(res, msg[1].includes("owner access") ? 404 : 409, { error: msg[1] });
+        console.error("Wedding payout destination unavailable");
+        return sendJson(res, 503, { error: "Could not load or save your payout destination. Try again." });
+      }
+      if (!destination) return sendJson(res, 404, { error: "Wedding not found." });
+      return sendJson(res, 200, { destination, transferSent: false });
+    }
+
     if (["simple-payout-status", "simple-payout-request", "balance", "withdraw", "withdrawals", "manual-payout-intent", "guests-import", "guests-list", "fundraising", "fundraising-save", "campaigns", "campaigns-save", "sponsor-enquiries", "sponsor-enquiry-review"].includes(action)) {
       const weddingId = String(req.query.weddingId || body.weddingId || "");
       if (!UUID.test(weddingId)) return sendJson(res, 400, { error: "Invalid wedding." });

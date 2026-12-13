@@ -74,6 +74,85 @@ function updateCoupleBalance(el, data, money) {
     legacy.querySelector("#payout-availability-detail").textContent = balanceDetail(data, money);
   }
 }
+async function mountPayoutDestination(el, { weddingId, api, esc, data }) {
+  const region = el.querySelector("[data-payout-destination]");
+  if (!data.supported || !data.kyc_complete || !region) return;
+  const url = `/api/weddings?action=payout-destination&weddingId=${encodeURIComponent(weddingId)}`;
+  let summary;
+  try { ({ destination: summary } = await json(api, url)); }
+  catch (error) {
+    if (error.status !== 404) {
+      region.hidden = false;
+      region.textContent = "Payout destination settings couldn’t load. Refresh to try again.";
+    }
+    return;
+  }
+  if (!summary) return;
+  const partners = (data.recipients || []).filter(r =>
+    [1, 2].includes(r.slot) && r.expected_name && displayKenyanNumber(r.phone) && /^[0-9a-f]{64}$/.test(r.recipient_hash || "")
+  );
+  if (!partners.length) return;
+  region.hidden = false;
+  region.innerHTML = `<h3>Save your M-Pesa payout number</h3>
+    <p>Choose who should receive wedding payouts. Saving this number does not request or send a transfer. Automatic transfers are not active yet.</p>
+    <p data-destination-saved role="status" aria-live="polite"></p>
+    <form data-destination-form>
+      <label>Receive wedding payouts at<select name="destinationPartner" required>
+        <option value="">Choose a partner</option>
+        ${partners.map(r => `<option value="${r.slot}">${esc(r.expected_name)} (${esc(displayKenyanNumber(r.phone))})</option>`).join("")}
+      </select></label>
+      <label>M-Pesa number (+254)<input name="destinationInternational" type="tel" inputmode="tel" pattern="\\+254[17][0-9]{8}" maxlength="13" required autocomplete="off" data-contact-allowed></label>
+      <label>M-Pesa number again (07 or 01)<input name="destinationLocal" type="tel" inputmode="tel" pattern="0[17][0-9]{8}" maxlength="10" required autocomplete="off" data-contact-allowed></label>
+      <label><input name="destinationConsent" type="checkbox" required> ${esc(PAYOUT_NUMBER_RISK_NOTICE)}</label>
+      <button type="submit">Save payout number</button>
+    </form>
+    <p data-destination-feedback role="status" aria-live="polite"></p>`;
+  const form = region.querySelector("form");
+  const partner = form.elements.destinationPartner;
+  const first = form.elements.destinationInternational;
+  const local = form.elements.destinationLocal;
+  const consent = form.elements.destinationConsent;
+  const feedback = region.querySelector("[data-destination-feedback]");
+  const status = region.querySelector("[data-destination-saved]");
+  const button = form.querySelector("button");
+  function renderSummary(destination) {
+    const match = partners.find(r => r.slot === destination.partnerSlot);
+    status.textContent = destination.state === "self_confirmed" && match
+      ? `Saved for ${match.expected_name}, number ending in ${displayKenyanNumber(match.phone).slice(-4)}. Confirmed by you; the registered name has not been verified here.`
+      : destination.state === "details_changed" ? "The saved details changed. Confirm the current number before it can be used." : "No payout number confirmed yet.";
+  }
+  renderSummary(summary);
+  partner.addEventListener("change", () => {
+    first.value = local.value = "";
+    consent.checked = false;
+    feedback.textContent = "";
+  });
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (button.disabled) return;
+    const recipient = partners.find(r => r.slot === Number(partner.value));
+    if (!recipient || !consent.checked || !validNumberConfirmation(first.value, local.value, recipient.phone)) {
+      feedback.textContent = PAYOUT_NUMBER_FORMAT_MESSAGE + " Confirm the risk notice too.";
+      return;
+    }
+    button.disabled = true;
+    try {
+      const result = await json(api, url, {
+        partner: recipient.slot, recipientRevision: recipient.recipient_hash,
+        phoneFirst: first.value, phoneSecond: local.value, riskAccepted: true
+      });
+      if (result.destination?.state !== "self_confirmed") throw new Error("The payout number was not saved. Refresh and try again.");
+      form.reset();
+      renderSummary(result.destination);
+      feedback.textContent = "Payout number saved. No transfer was sent.";
+    } catch (error) {
+      feedback.textContent = error.message || "Could not save the payout number.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
 export async function mountCouple(el, { weddingId, api, money, esc }) {
   if (el.__kycRecipientRefreshHandler) {
     document.removeEventListener("ws:kyc-saved", el.__kycRecipientRefreshHandler);
@@ -91,7 +170,8 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
     treasurer = profile.profile;
   } catch (error) { treasurerError = error.message; }
   let pending = JSON.parse(sessionStorage.getItem(storage) || "null");
-  el.innerHTML = `<h3>Request a payout</h3>
+  el.innerHTML = `<section data-payout-destination hidden></section>
+    <h3>Request a payout</h3>
     <p data-simple-deficit role="alert"></p>
     <p>Available wedding balance: <strong data-simple-balance>${esc(money(data.available_minor, data.currency))}</strong>.
       This deducts platform commission, time holds, true couple obligations and payout reservations, not company provider costs. It is not a bank liquidity guarantee.</p>
@@ -129,6 +209,7 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
       <button type="submit"${!data.supported || !data.kyc_complete || data.deficit_recorded ? " disabled" : ""}>Request payout</button>
     </form><p data-simple-result role="status" aria-live="polite"></p>
     <h3>Your payout requests</h3><div data-simple-history>${history(data.requests || [], esc, money)}</div>`;
+  void mountPayoutDestination(el, { weddingId, api, esc, data });
   const form = el.querySelector("form[data-simple-request]"), result = el.querySelector("[data-simple-result]");
   const payoutToast = (message, bad = true) => globalThis.WSFeedback?.toast(message, bad);
   const treasurerForm = el.querySelector("[data-treasurer-profile]");

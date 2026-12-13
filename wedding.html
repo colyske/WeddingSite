@@ -2922,7 +2922,7 @@
     // Load withdrawals
     async function loadWithdrawals() {
       try {
-        const simple = await import("./simple-payouts.js?v=3");
+        const simple = await import("./simple-payouts.js?v=4");
         await simple.mountCouple($("simple-payout-couple"), { weddingId, api: WS.api, money: WS.money, esc: WS.esc });
       } catch {
         $("simple-payout-couple").textContent = "Payout balance unavailable. Refresh before requesting; do not assume a payment was made.";
@@ -2937,7 +2937,7 @@
           $("held-display").textContent = WS.money(balData.withdrawal_processing_fee_minor ?? 0, balData.currency);
           const availability = $("payout-availability-detail");
           if (availability) {
-            const simple = await import("./simple-payouts.js?v=3");
+            const simple = await import("./simple-payouts.js?v=4");
             availability.textContent = simple.balanceDetail(balData, WS.money);
           }
           const manual = balData.manual;

@@ -18,9 +18,17 @@ test("mobile fallback asks for both formats, rejects typos and records a request
     await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
     browser = await chromium.launch({ executablePath: process.env.TEST_CHROMIUM_PATH || undefined });
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
-    const requests = [];
+    const requests = [], destinationWrites = [];
+    let destination = { state: "not_saved" };
     await page.route("**/api/**", route => {
       const action = new URL(route.request().url()).searchParams.get("action");
+      if (action === "payout-destination") {
+        if (route.request().method() === "POST") {
+          destinationWrites.push(route.request().postDataJSON());
+          destination = { state: "self_confirmed", partnerSlot: 1 };
+        }
+        return route.fulfill({ json: { destination, transferSent: false } });
+      }
       if (action === "simple-payout-status") return route.fulfill({ json: {
         currency: "KES", available_minor: 4700, supported: true, kyc_complete: true,
         recipients: [{ slot: 1, phone: "0724000001", expected_name: "Fixture Person", recipient_hash: "a".repeat(64) }], requests: []
@@ -34,11 +42,26 @@ test("mobile fallback asks for both formats, rejects typos and records a request
     });
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
     await page.evaluate(async () => {
-      const { mountCouple } = await import("/simple-payouts.js?v=3");
+      const { mountCouple } = await import("/simple-payouts.js?v=4");
       await mountCouple(document.querySelector("main"), {
         weddingId: "550e8400-e29b-41d4-a716-446655440000", api: (url, opts) => fetch(url, opts), money: String, esc: String
       });
     });
+    const setup = page.locator("[data-payout-destination]");
+    await setup.getByRole("button", { name: "Save payout number" }).waitFor();
+    await setup.locator('[name="destinationPartner"]').selectOption("1");
+    await setup.locator('[name="destinationInternational"]').fill("+254724000001");
+    await setup.locator('[name="destinationLocal"]').fill("0724000002");
+    await setup.locator('[name="destinationConsent"]').check();
+    await setup.getByRole("button", { name: "Save payout number" }).click();
+    await setup.getByText("Both must match.", { exact: false }).waitFor();
+    assert.equal(destinationWrites.length, 0);
+    await setup.locator('[name="destinationLocal"]').fill("0724000001");
+    await setup.getByRole("button", { name: "Save payout number" }).click();
+    await setup.getByText("Payout number saved. No transfer was sent.").waitFor();
+    assert.equal(destinationWrites.length, 1);
+    assert.equal(requests.length, 0, "Saving the destination never requests a withdrawal");
+    assert.equal(await page.evaluate(() => sessionStorage.length), 0, "No number is persisted in browser storage");
     const first = page.locator('[name="phoneFirst"]'), second = page.locator('[name="phoneSecond"]');
     await page.locator('[name="amount"]').fill("25");
     await page.locator('[name="partner"]').selectOption("1");
