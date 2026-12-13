@@ -39,6 +39,7 @@ async function context(authenticated = true) {
 async function fillWedding(page) {
   await page.fill("#couple-names", "Local couple");
   await page.fill("#create-wedding-date", "2027-04-01");
+  await page.locator("#fund-target").focus();
   await page.fill("#fund-target", "10000");
 }
 
