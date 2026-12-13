@@ -1,4 +1,5 @@
 import { constants, publicEncrypt, randomUUID, X509Certificate } from "node:crypto";
+import { normalizePhone } from "./phone.js";
 
 export const B2C_CONTRACT = "safaricom-b2c-v1";
 const HOST = "https://api.safaricom.co.ke";
@@ -164,7 +165,8 @@ class RecipientLookupError extends Error {
 }
 
 export async function lookupB2cRecipient(msisdn, { env = process.env, fetcher = fetch, expectedName = "" } = {}) {
-  const normalized = String(msisdn || "").replace(/\D/g, "");
+  // Stored payout profiles can use a Kenyan trunk prefix or the international form.
+  const normalized = normalizePhone(msisdn);
   const code = shortcode(env);
   if (!/^254[17]\d{8}$/.test(normalized)) throw new RecipientLookupError("invalid_number");
   if (!/^\d{5,7}$/.test(code) || env.DARAJA_ENVIRONMENT !== "production" ||
