@@ -3,14 +3,18 @@ import assert from "node:assert/strict";
 import { displayKenyanNumber, validNumberConfirmation } from "../payout-recipient-number.js";
 import { mayUsePayoutNumberFallback } from "../server/recipient-lookup-fallback.js";
 
-test("duplicate entries must be exact +254 numbers and match the saved recipient", () => {
+test("international and local entries must resolve to the exact saved recipient", () => {
   assert.equal(displayKenyanNumber("0724 000 001"), "+254724000001");
   assert.equal(displayKenyanNumber("254724000001"), "+254724000001");
   assert.equal(displayKenyanNumber("0100 000 001"), "+254100000001");
-  assert.equal(validNumberConfirmation("+254724000001","+254724000001","0724000001"),true);
-  assert.equal(validNumberConfirmation("+254724000001","+254724000002","0724000001"),false);
-  assert.equal(validNumberConfirmation("+254724000002","+254724000002","0724000001"),false);
+  assert.equal(validNumberConfirmation("+254724000001","0724000001","0724000001"),true);
+  assert.equal(validNumberConfirmation("+254724000001","0724000002","0724000001"),false);
+  assert.equal(validNumberConfirmation("+254724000002","0724000002","0724000001"),false);
   assert.equal(validNumberConfirmation("0724000001","0724000001","0724000001"),false);
+  assert.equal(validNumberConfirmation("+254724000001","+254724000001","0724000001"),false);
+  assert.equal(validNumberConfirmation("+254100000001","0100000001","254100000001"),true);
+  assert.equal(validNumberConfirmation("+254100000001","0100 000 001","254100000001"),false);
+  assert.equal(validNumberConfirmation("+254100000001",100000001,"254100000001"),false);
 });
 test("fallback is available only for inability to check, not bad inputs or a negative name check", () => {
   const test = (recipientLookupCode,providerStatus) => mayUsePayoutNumberFallback({

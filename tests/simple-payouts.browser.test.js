@@ -10,7 +10,7 @@ const recipientHash = "a".repeat(64);
       const server = http.createServer(async (req,res) => {
         const path = new URL(req.url,"http://localhost").pathname;
         if(path==="/") return res.writeHead(200,{"Content-Type":"text/html"}).end("<main></main>");
-        if(!["/simple-payouts.js","/manual-payout-setup.js"].includes(path)) return res.writeHead(404).end();
+        if(!["/simple-payouts.js","/manual-payout-setup.js", "/payout-recipient-number.js"].includes(path)) return res.writeHead(404).end();
         res.writeHead(200,{"Content-Type":"text/javascript"}).end(await readFile(new URL(`..${path}`,import.meta.url)));
       });
       let browser;
@@ -84,7 +84,7 @@ const recipientHash = "a".repeat(64);
     const server=http.createServer(async(req,res)=>{
       const path=new URL(req.url,"http://localhost").pathname;
       if(path==="/")return res.writeHead(200,{"Content-Type":"text/html"}).end('<main id="payouts"></main>');
-      if(!["/simple-payouts.js","/manual-payout-setup.js"].includes(path))return res.writeHead(404).end();
+      if(!["/simple-payouts.js","/manual-payout-setup.js", "/payout-recipient-number.js"].includes(path))return res.writeHead(404).end();
       res.writeHead(200,{"Content-Type":"text/javascript"}).end(await readFile(new URL(`..${path}`,import.meta.url)));
     });
     let browser;
@@ -160,7 +160,7 @@ test("simple mobile couple retry and operator Processing reveals transaction ID 
     try {
       const path = new URL(req.url, "http://localhost").pathname;
       if (path === "/") return res.writeHead(200, { "Content-Type": "text/html" }).end('<main id="payouts"></main>');
-      if (!["/simple-payouts.js", "/manual-payout-setup.js"].includes(path)) return res.writeHead(404).end();
+      if (!["/simple-payouts.js", "/manual-payout-setup.js", "/payout-recipient-number.js"].includes(path)) return res.writeHead(404).end();
       res.writeHead(200, { "Content-Type": "text/javascript" }).end(await readFile(new URL(`..${path}`, import.meta.url)));
     } catch { res.writeHead(404).end(); }
   });

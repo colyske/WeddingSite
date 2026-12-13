@@ -1,5 +1,5 @@
 import { kesToMinor, minorToKes } from "./manual-payout-setup.js";
-import { displayKenyanNumber, validNumberConfirmation, PAYOUT_NUMBER_RISK_NOTICE } from "./payout-recipient-number.js";
+import { displayKenyanNumber, validNumberConfirmation, PAYOUT_NUMBER_FORMAT_MESSAGE, PAYOUT_NUMBER_RISK_NOTICE } from "./payout-recipient-number.js?v=2";
 
 const reasons = { recipient_check: "Recipient details need checking", funds_review: "Balance or fees need review",
   operator_unavailable: "Waiting for an operator", outcome_uncertain: "Transfer outcome uncertain — do not resend",
@@ -120,9 +120,9 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
       <p data-lookup-result role="status" aria-live="polite">Check the registered name before requesting a payout.</p>
       <fieldset data-phone-fallback hidden disabled>
         <legend>Confirm the M-Pesa number</legend>
-        <p>Safaricom couldn't check the registered name. Enter the saved number twice. This sends your request for staff review, not payment.</p>
+        <p>Safaricom couldn't check the registered name. Enter the saved number in both formats. This records a request for recipient review; it does not send money.</p>
         <label>M-Pesa number (+254)<input name="phoneFirst" type="tel" inputmode="tel" placeholder="+2547XXXXXXXX" pattern="\\+254[17][0-9]{8}" maxlength="13" required data-contact-allowed autocomplete="off"></label>
-        <label>Enter M-Pesa number again<input name="phoneSecond" type="tel" inputmode="tel" placeholder="+2547XXXXXXXX" pattern="\\+254[17][0-9]{8}" maxlength="13" required data-contact-allowed autocomplete="off"></label>
+        <label>M-Pesa number again (07 or 01)<input name="phoneSecond" type="tel" inputmode="tel" placeholder="07XXXXXXXX or 01XXXXXXXX" pattern="0[17][0-9]{8}" maxlength="10" required data-contact-allowed autocomplete="off"></label>
         <label><input name="phoneRiskAccepted" type="checkbox" required> ${esc(PAYOUT_NUMBER_RISK_NOTICE)}</label>
       </fieldset>
       <label><input name="confirmed" type="checkbox" required> <span data-recipient-attestation></span></label>
@@ -353,7 +353,7 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
         if (!useFallback && (!verifiedRecipient || verifiedRecipient.slot !== partner || verifiedRecipient.hash !== recipient.recipient_hash))
           throw new Error("Check the saved number with Safaricom before requesting this payout.");
         if (useFallback && (!validNumberConfirmation(form.elements.phoneFirst.value, form.elements.phoneSecond.value, recipient.phone) || !form.elements.phoneRiskAccepted.checked))
-          throw new Error("Enter the correct saved +254 number twice and confirm the risk notice.");
+          throw new Error(PAYOUT_NUMBER_FORMAT_MESSAGE + " Confirm the risk notice too.");
         const processingFeeMinor = data.withdrawal_processing_fee_minor ?? 0;
         const total = amountMinor+processingFeeMinor;
         if (!Number.isSafeInteger(total) || total>data.available_minor) throw new Error("Amount plus processing fee exceeds your available balance.");
@@ -374,7 +374,7 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
         if (recipient?.recipient_hash !== pending.recipientHash ||
             !validNumberConfirmation(form.elements.phoneFirst.value, form.elements.phoneSecond.value, recipient.phone) ||
             !form.elements.phoneRiskAccepted.checked) {
-          throw new Error("Enter the saved +254 number twice and confirm the risk notice.");
+          throw new Error(PAYOUT_NUMBER_FORMAT_MESSAGE + " Confirm the risk notice too.");
         }
         request = { ...pending, phoneFirst: form.elements.phoneFirst.value, phoneSecond: form.elements.phoneSecond.value, riskAccepted: true };
       }

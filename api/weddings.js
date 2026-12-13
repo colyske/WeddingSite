@@ -3,7 +3,7 @@ import { requireAuth } from "../server/auth-middleware.js";
 import { referralError } from "../server/referral-errors.js";
 import handleReferrals from "../server/referrals.js";
 import { paymentAdaptersFor } from "./checkout.js";
-import { validNumberConfirmation } from "../payout-recipient-number.js";
+import { PAYOUT_NUMBER_FORMAT_MESSAGE, validNumberConfirmation } from "../payout-recipient-number.js";
 import { mayUsePayoutNumberFallback } from "../server/recipient-lookup-fallback.js";
 import { normalizePhone, isPhoneKeyEmail } from "../server/phone.js";
 import { isReservedLabel, isSubdomainSlug } from "../server/site-hosts.js";
@@ -983,7 +983,7 @@ export default async function handler(req, res) {
           return sendJson(res, 409, { error: "The payout recipient changed. Refresh details and check the current number again." });
         }
         if (fallback && !validNumberConfirmation(body.phoneFirst, body.phoneSecond, savedRecipient.phone)) {
-          return sendJson(res, 400, { error: "Enter the same saved M-Pesa number twice in +254 format." });
+          return sendJson(res, 400, { error: PAYOUT_NUMBER_FORMAT_MESSAGE });
         }
         let providerCheck;
         try {
@@ -1007,7 +1007,8 @@ export default async function handler(req, res) {
           ...opts, method: "POST", body: { p_key: body.key, p_wedding: weddingId, p_amount: body.amountMinor,
             p_partner: body.partner, p_confirmed: true, p_recipient_hash: body.recipientHash,
             p_processing_fee: body.processingFeeMinor ?? null, p_policy_revision: body.policyRevision ?? null,
-            ...(fallback ? { p_phone_first: body.phoneFirst, p_phone_second: body.phoneSecond, p_risk_accepted: true } : {})
+            // The two distinct inputs were compared above. Preserve the RPC’s canonical-number contract.
+            ...(fallback ? { p_phone_first: body.phoneFirst, p_phone_second: "+254" + body.phoneSecond.slice(1), p_risk_accepted: true } : {})
           }
         });
         return sendJson(res, 201, { payoutId: id, recorded: true, ...(fallback ? { needsRecipientReview: true } : {}) });
