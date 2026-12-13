@@ -637,8 +637,9 @@
   if (!WS.token()) {
     const destination = new URL(location.href);
     const signedOutRedirect = () => {
-      const captured = WSReferrals.normalizeCode(sessionStorage.getItem("ws-client-referral"));
-      if (captured) {
+      let captured = "";
+      try { captured = sessionStorage.getItem("ws-client-referral") || ""; } catch {}
+      if (/^(?:[a-f0-9]{32}|[a-hjkmnp-z2-9]{4,32})$/.test(captured)) {
         destination.searchParams.delete("client_ref");
         destination.searchParams.delete("cf");
         destination.searchParams.set(captured.length === 32 && /^[a-f0-9]{32}$/.test(captured) ? "client_ref" : "cf", captured);
