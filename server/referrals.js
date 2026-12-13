@@ -43,26 +43,25 @@ export default async function handler(req, res) {
         res.setHeader("Allow", "GET, POST");
         return sendJson(res, 405, { error: "Method not allowed." });
       }
-      const userId = encodeURIComponent(session.user.id);
-      const profilePath = `/rest/v1/referral_accounts?user_id=eq.${userId}&select=facilitator_full_name,mpesa_number`;
-      const accounts = await supabaseRequest(profilePath, { service: true });
-      if (!accounts?.length) return sendJson(res, 403, { error: "Activate your facilitator dashboard before adding your details." });
-      if (req.method === "GET") return sendJson(res, 200, {
-        fullName: accounts[0].facilitator_full_name || "",
-        mpesaNumber: accounts[0].mpesa_number || ""
-      });
+      if (req.method === "GET") {
+        const profile = await rpc("facilitator_own_payout_profile", session.token);
+        return profile
+          ? sendJson(res, 200, profile)
+          : sendJson(res, 403, { error: "Activate your facilitator dashboard before adding your details." });
+      }
       let profileBody;
       try { profileBody = typeof req.body === "string" ? JSON.parse(req.body) : req.body; }
       catch { return sendJson(res, 400, { error: "Enter your full name and M-Pesa number." }); }
       const fullName = String(profileBody?.fullName || "").trim();
       const mpesaNumber = normalizePhone(profileBody?.mpesaNumber);
-      if (!fullName || fullName.length > 120) return sendJson(res, 400, { error: "Enter your full name using 1 to 120 characters." });
-      if (!mpesaNumber) return sendJson(res, 400, { error: "Enter a valid M-Pesa number with country code, for example +254 7XX XXX XXX." });
-      await supabaseRequest(`/rest/v1/referral_accounts?user_id=eq.${userId}`, {
-        service: true, method: "PATCH",
-        body: { facilitator_full_name: fullName, mpesa_number: mpesaNumber }
+      if (fullName.length < 2 || fullName.length > 120) return sendJson(res, 400, { error: "Enter your full name using 2 to 120 characters." });
+      if (!/^254[17][0-9]{8}$/.test(mpesaNumber)) return sendJson(res, 400, { error: "Enter a valid Kenyan M-Pesa number with country code, for example +254 7XX XXX XXX." });
+      const profile = await rpc("facilitator_own_payout_profile", session.token, {
+        p_full_name: fullName, p_mpesa_number: mpesaNumber
       });
-      return sendJson(res, 200, { ok: true, fullName, mpesaNumber });
+      return profile
+        ? sendJson(res, 200, { ok: true, ...profile })
+        : sendJson(res, 403, { error: "Activate your facilitator dashboard before adding your details." });
     }
     if (action === "facilitator-name-lookup") {
       if (!methodOnly(req, res, "POST")) return;
@@ -70,13 +69,12 @@ export default async function handler(req, res) {
       try { body = typeof req.body === "string" ? JSON.parse(req.body) : req.body; }
       catch { return sendJson(res, 400, { error: "Save your facilitator details before checking the number." }); }
       if (body?.confirmed !== true) return sendJson(res, 400, { error: "Confirm that you want Safaricom to check your saved M-Pesa number." });
-      const userId = encodeURIComponent(session.user.id);
-      const rows = await supabaseRequest(`/rest/v1/referral_accounts?user_id=eq.${userId}&select=facilitator_full_name,mpesa_number`, { service: true });
-      const account = rows?.[0];
-      const mpesaNumber = normalizePhone(account?.mpesa_number);
-      if (!account || !mpesaNumber) return sendJson(res, 409, { error: "Save a valid M-Pesa number before checking it." });
-      const result = await lookupB2cRecipient(mpesaNumber, { expectedName: account.facilitator_full_name || "" });
-      return sendJson(res, 200, { ...result, expectedName: account.facilitator_full_name || "" });
+      const profile = await rpc("facilitator_own_payout_profile", session.token);
+      const mpesaNumber = normalizePhone(profile?.mpesaNumber);
+      if (!/^254[17][0-9]{8}$/.test(mpesaNumber)) return sendJson(res, 409, { error: "Save a valid M-Pesa number before checking it." });
+      const expectedName = profile.fullName || "";
+      const result = await lookupB2cRecipient(mpesaNumber, { expectedName });
+      return sendJson(res, 200, { ...result, expectedName });
     }
     if (!["consent", "capture"].includes(action)) return sendJson(res, 404, { error: "Unknown referral action." });
     if (!methodOnly(req, res, "POST")) return;

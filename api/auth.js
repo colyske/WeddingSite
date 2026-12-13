@@ -326,7 +326,7 @@ export default async function handler(req, res) {
       // The auth trigger normally creates this profile; add a default only if it
       // is missing. A plain insert prevents overwriting an existing privileged role.
       try {
-        const userId = result.data?.user?.id;
+        const userId = result.data?.user?.id || result.data?.id;
         if (userId && process.env.SUPABASE_SERVICE_ROLE_KEY) {
           await supabaseRequest("/rest/v1/profiles", {
             service: true, method: "POST", body: { id: userId, platform_role: "client" }
@@ -338,7 +338,7 @@ export default async function handler(req, res) {
         }
       }
       const referralWarning = selectedReferral.warning ||
-        await saveRegistrationReferral(result.data?.user?.id, selectedReferral.referral);
+        await saveRegistrationReferral(result.data?.user?.id || result.data?.id, selectedReferral.referral);
       const message = "Account created. Check your email to verify your address and sign in.";
       return sendJson(res, 201, {
         message: referralWarning ? `${message} ${referralWarning}` : message,
