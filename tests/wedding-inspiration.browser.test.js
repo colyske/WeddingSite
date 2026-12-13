@@ -154,25 +154,23 @@ test("public style entry opens unpaid native customization; legacy catalogue red
     await page.goto(`${base}/dashboard.html?style=private-wedding`);
     await page.locator("#notice").filter({ hasText: /not available for public setup reuse/ }).waitFor();
     assert.equal(creates.length, 2);
-    // A real referral decision remains deliberate, even when style entry auto-continues.
+    // A stored referral does not add a decision step or change the retry payload.
     await page.evaluate(() => { sessionStorage.removeItem("ws-starter-choice"); sessionStorage.removeItem("ws-create-request-key"); });
     referral = true; saved = null; responseLost = true;
     await page.goto(`${base}/dashboard.html?style=past-wedding`);
-    await page.locator("#client-referral-disclosure").waitFor();
+    assert.equal(await page.locator("#client-referral-disclosure").count(), 0);
     assert.equal(creates.length, 2);
-    await page.selectOption("#client-referral-decision", "decline");
     await page.click("#create-submit");
     await page.locator("#notice").filter({ hasText: /Please try again/ }).waitFor();
     assert.equal(creates.length, 3);
     styleAvailable = false;
     await page.reload();
-    await page.locator("#client-referral-disclosure").waitFor();
-    await page.selectOption("#client-referral-decision", "decline");
+    assert.equal(await page.locator("#client-referral-disclosure").count(), 0);
     await page.click("#create-submit");
     await page.waitForURL("**/wedding.html?*#step=couple");
     assert.equal(creates.length, 4);
     assert.deepEqual(creates[3], creates[2], "owned-draft retry survives source becoming unavailable without creating another draft");
-    assert.equal(creates[2].referral.decision, "decline");
+    assert.ok(!Object.hasOwn(creates[2], "referral"));
     assert.equal(creates[2].starterSetup.currency, "KES", "public source currency is never relabelled");
     assert.deepEqual(errors, []);
     wedding.couple_names = "Our saved names";

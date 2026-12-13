@@ -167,8 +167,8 @@ begin
   perform set_config('request.jwt.claim.sub',(select id::text from referral_actors where kind='other'),true);
   p:=public.referral_set_consent(true,'client-referrals-v1'); second_code:=p->>'code';
   legacy:=pg_temp.create_referred('creator','legacy-referred',true);
-  perform pg_temp.assert_true((select not eligible from public.referral_intents where creator_id=
-    (select id from referral_actors where kind='creator')),'preactivation acceptance permanently ineligible');
+  perform pg_temp.assert_true((select state='pending' from public.referral_intents where creator_id=
+    (select id from referral_actors where kind='creator')),'draft creation does not consume the signup referral');
   insert into referral_actors values('legacy',legacy);
   perform set_config('request.jwt.claim.sub',(select id::text from referral_actors where kind='owner'),true);
   p:=public.referral_admin_policy(); rev:=(p->>'revision')::uuid;
@@ -209,7 +209,7 @@ begin
     (select id from referral_actors where kind='default-only-creator')),'default intent remains unattributed before publication');
   perform set_config('request.jwt.claim.sub',(select id::text from referral_actors where kind='active-creator'),true);
   d:=public.referral_disclosure();
-  perform pg_temp.assert_true(d->>'intent_id' is null,'accepted account decision is not repeated on another draft');
+  perform pg_temp.assert_true(d->>'intent_id' is not null,'referral remains pending until first publication');
   update public.weddings set first_published_at=clock_timestamp() where id=next_wid;
   update public.weddings set first_published_at=clock_timestamp() where id=default_second;
   update public.weddings set first_published_at=clock_timestamp() where id=default_first;
@@ -241,11 +241,11 @@ begin
   update public.weddings set first_published_at=clock_timestamp() where id=default_later;
   perform pg_temp.assert_true(not exists(select 1 from public.referral_attributions where wedding_id=default_later),
     'consumed default attribution does not extend to later weddings');
-  declined:=pg_temp.create_referred('other','declined-referral',false);
-  perform pg_temp.assert_true(not exists(select 1 from public.referral_attributions where wedding_id=declined),'couple decline no attribution');
-  perform pg_temp.assert_true(exists(select 1 from public.referral_intents where creator_id=
-    (select id from referral_actors where kind='other') and state='declined' and consumed_at is not null
-    and disclosed_revision is not null and disclosed_terms_version='client-referrals-v1'),'declined disclosure receipt retained');
+  declined:=pg_temp.create_referred('other','legacy-choice-ignored',false);
+  perform pg_temp.assert_true(not exists(select 1 from public.referral_attributions where wedding_id=declined),'legacy client draft has no credit before publication');
+  update public.weddings set first_published_at=clock_timestamp() where id=declined;
+  perform pg_temp.assert_true(exists(select 1 from public.referral_attributions where wedding_id=declined),
+    'legacy client decline payload cannot suppress automatic first-published referral');
   blocked:=false;
   begin update public.referral_attributions set creator_id=(select id from referral_actors where kind='other') where wedding_id=next_wid;
   exception when raise_exception then blocked:=true; end;

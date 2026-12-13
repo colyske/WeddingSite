@@ -8,8 +8,7 @@
   const quickStartKey = "ws-landing-quick-start-v1";
   const createKey = "ws-create-request-key";
   const state = { submitting: false, created: null, weddings: null, weddingsError: "", notice: null };
-  let referralDisclosure = null;
-  let referralReady = false;
+  let referralPreparation;
   let legacyAnswers = null;
   let quickStartDetails = null;
 
@@ -320,11 +319,6 @@
   $("draft-currency-retry").addEventListener("click", () => { draftCurrencyCheck = checkDraftCurrency(true); });
   $("couple-names").addEventListener("input", () => { if (selectedStarter) rememberStarter(); });
   $("create-wedding-date").addEventListener("change", () => { if (selectedStarter) rememberStarter(); });
-  $("client-referral-decision").addEventListener("change", () => {
-    if (quickStartDetails && referralReady && ["accept", "decline"].includes($("client-referral-decision").value)) {
-      submitCreate({ preventDefault() {} });
-    }
-  });
   $("fund-target").addEventListener("focus", () => {
     $("fund-target").value = cleanFundTarget($("fund-target").value);
   });
@@ -341,43 +335,19 @@
     if (selectedStarter) rememberStarter();
   });
 
-  async function loadReferralDisclosure() {
-    referralReady = false;
-    try { await WSReferrals.prepare(); }
-    catch (error) {
-      const newAccountOnly = /referral links can only be applied when creating a new account|only available during new account registration/i.test(String(error?.message || ""));
-      if (window.WS.token() && newAccountOnly) {
+  // Capture an explicit signup link before creating or publishing a draft.
+  // A bad link is ignored; transient errors preserve the candidate for a retry.
+  function prepareReferral() {
+    if (!referralPreparation) referralPreparation = WSReferrals.prepare().catch(error => {
+      if (/referral (?:links? can only|links? are only|link is invalid|code is invalid|code is unavailable)|invalid or withdrawn referral code|conflicting referral codes|cannot refer your own wedding/i.test(String(error?.message || ""))) {
         WSReferrals.clear();
-        referralDisclosure = null;
-        referralReady = true;
-        $("client-referral-disclosure").hidden = true;
-        $("client-referral-dismiss").hidden = true;
-        setNotice("You're already signed in. This referral code only applies when creating a new account, so it won't be linked to this wedding. Your setup is unchanged; continue without referral.", "good");
         return;
       }
-      $("client-referral-dismiss").hidden = false;
+      referralPreparation = undefined;
       throw error;
-    }
-    referralDisclosure = await WSReferrals.request("disclosure");
-    $("client-referral-disclosure").hidden = !referralDisclosure.intent_id;
-    if (referralDisclosure.intent_id) {
-      const d = referralDisclosure;
-      $("client-referral-details").textContent =
-        `Someone shared a referral link with you. If you accept, they may earn ${d.enabled ? (d.rate_basis_points / 100).toFixed(2) : "0.00"}% of eligible contributions after the payments clear. Join Our Wedding pays this; it does not come out of your wedding fund. Payment fees still apply. You can continue without the referral. Terms: ${d.terms_version}.`;
-    }
-    referralReady = true;
-    $("client-referral-dismiss").hidden = true;
+    });
+    return referralPreparation;
   }
-
-  $("client-referral-dismiss").addEventListener("click", async () => {
-    WSReferrals.clear();
-    if (!window.WS.token()) return location.replace("/signin.html");
-    try {
-      await loadReferralDisclosure();
-      if (!window.WS.token()) location.replace("/signin.html?next=" + encodeURIComponent("/dashboard.html"));
-      else setNotice("The unvalidated link was discarded. Any referral already captured still needs your accept-or-decline choice.", "good");
-    } catch (error) { setNotice(error.message, "bad"); }
-  });
 
   function renderSubmit() {
     $("create-submit").disabled = state.submitting || !!state.created || starterLoading;
@@ -524,25 +494,14 @@
       if (!platformCurrency) draftCurrencyCheck = checkDraftCurrency();
       await draftCurrencyCheck;
     }
-    if (!referralReady) {
-      try { await loadReferralDisclosure(); }
-      catch (error) { return setNotice(`${error.message} Your answers are still on this page.`, "bad"); }
-    }
+    await prepareReferral();
     if (!selectedStarter?.submittedPayload && !WSCurrencies.supportsAccounting(draftCurrency())) {
       $("draft-currency").focus();
       return setNotice("Choose your wedding currency before opening your private wedding preview.", "bad");
     }
-    if (referralDisclosure?.intent_id && !["accept", "decline"].includes($("client-referral-decision").value)) {
-      $("client-referral-decision").focus();
-      return setNotice("Please review the referral details and choose whether to accept or decline.", "bad", $("client-referral-decision"));
-    }
     const payload = selectedStarter?.submittedPayload
       ? WSStarterSetup.clone(selectedStarter.submittedPayload)
       : makeCreatePayload(names, $("include-legacy-answers")?.checked === true);
-    if (!selectedStarter?.submittedPayload && referralDisclosure?.intent_id) payload.referral = {
-      intentId: referralDisclosure.intent_id, decision: $("client-referral-decision").value,
-      revision: referralDisclosure.revision, termsVersion: referralDisclosure.terms_version
-    };
     if (selectedStarter && !selectedStarter.submittedPayload) {
       selectedStarter.submittedPayload = WSStarterSetup.clone(payload);
     }
@@ -553,14 +512,6 @@
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        if (response.status === 409) {
-          if (data.code === "REFERRAL_CONFLICT" && selectedStarter) {
-            selectedStarter.submittedPayload = null;
-            rememberStarter();
-          }
-          $("client-referral-decision").value = "";
-          await loadReferralDisclosure();
-        }
         throw new Error(data.error || `We could not create your wedding page (HTTP ${response.status}). Your answers are still here.`);
       }
       if (!data.weddingId || !data.slug) throw new Error("We couldn't create your wedding address. Your answers are still here; please try again.");
@@ -586,8 +537,6 @@
         rememberStarter();
       }
       WSReferrals.clear();
-      referralDisclosure = null;
-      $("client-referral-disclosure").hidden = true;
       try {
         if (quickStartDetails) localStorage.removeItem(quickStartKey);
         if (!selectedStarter) sessionStorage.removeItem(createKey);
@@ -686,13 +635,26 @@
   });
 
   if (!WS.token()) {
-    const next = "/dashboard.html" + location.search + location.hash;
-    WSReferrals.prepare().then(() => location.replace(next === "/dashboard.html" ? "/signin.html" : "/signin.html?next=" + encodeURIComponent(next)))
-      .catch(error => { $("client-referral-dismiss").hidden = false; setNotice(error.message, "bad"); });
+    const destination = new URL(location.href);
+    const signedOutRedirect = () => {
+      const captured = WSReferrals.normalizeCode(sessionStorage.getItem("ws-client-referral"));
+      if (captured) {
+        destination.searchParams.delete("client_ref");
+        destination.searchParams.delete("cf");
+        destination.searchParams.set(captured.length === 32 && /^[a-f0-9]{32}$/.test(captured) ? "client_ref" : "cf", captured);
+      }
+      const next = "/dashboard.html" + destination.search + destination.hash;
+      const query = new URLSearchParams();
+      if (destination.searchParams.has("cf") || destination.searchParams.has("client_ref")) query.set("mode", "register");
+      if (next !== "/dashboard.html") query.set("next", next);
+      location.replace(query.size ? "/signin.html?" + query : "/signin.html");
+    };
+    // Keep the signup destination even if an inbound link cannot be validated.
+    WSReferrals.prepare().then(signedOutRedirect, signedOutRedirect);
   } else {
     if (!quickStartDetails) prepareLegacyAnswerChoice();
     loadWeddings();
-    Promise.all([initializeStarter(), loadReferralDisclosure()]).then(async () => {
+    Promise.all([initializeStarter(), prepareReferral()]).then(async () => {
       if (!quickStartDetails) return;
       await draftCurrencyCheck;
       $("draft-currency").value = quickStartDetails.currency;
@@ -701,7 +663,7 @@
         return;
       }
       $("draft-currency").dispatchEvent(new Event("change", { bubbles: true }));
-      if (!referralDisclosure?.intent_id) submitCreate({ preventDefault() {} });
+      submitCreate({ preventDefault() {} });
     }).catch(error => setNotice((error.message || "Could not prepare your wedding page.") + " Your wedding details are still here.", "bad"));
   }
 })();

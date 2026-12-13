@@ -388,20 +388,13 @@ export default async function handler(req, res) {
         const invalidStarter = contentError(starterSetup);
         if (invalidStarter) return sendJson(res, 400, { error: invalidStarter, field: "starter-setup" });
       }
-      if (body.referral !== undefined && body.referral !== null &&
-          (typeof body.referral !== "object" || Array.isArray(body.referral) ||
-            !UUID.test(String(body.referral.intentId || "")) ||
-            !UUID.test(String(body.referral.revision || "")) ||
-            !["accept", "decline"].includes(body.referral.decision) ||
-            body.referral.termsVersion !== "client-referrals-v1")) {
-        return sendJson(res, 400, { error: "Review the referral disclosure and choose accept or decline." });
-      }
       if (!UUID.test(String(body.requestKey || ""))) return sendJson(res, 400, { error: "A stable create request key is required." });
-      if (body.referral !== undefined && body.referral !== null &&
-          (!UUID.test(String(body.referral.intentId || "")) || !UUID.test(String(body.referral.revision || "")) ||
-            !["accept", "decline"].includes(body.referral.decision) || body.referral.termsVersion !== "client-referrals-v1")) {
-        return sendJson(res, 400, { error: "Review the current referral disclosure and choose accept or decline." });
-      }
+      // Preserve the exact legacy JSON only for idempotent draft replays.
+      // Referral credit is determined by the stored signup link, not this payload.
+      const legacyReferral = body.referral && typeof body.referral === "object" && !Array.isArray(body.referral) &&
+        UUID.test(String(body.referral.intentId || "")) && UUID.test(String(body.referral.revision || "")) &&
+        ["accept", "decline"].includes(body.referral.decision) && body.referral.termsVersion === "client-referrals-v1"
+        ? body.referral : null;
       const names = String(body.coupleNames || "").trim();
       const editorial = body.interactiveCreation === true && starterSetup
         ? interactiveStarter(starterSetup, { coupleNames: names, weddingDate: body.weddingDate }) : null;
@@ -455,7 +448,7 @@ export default async function handler(req, res) {
               slug: `${base}${suffix}`.slice(0, 63).padEnd(3, "x"), coupleNames: names,
               weddingDate: body.weddingDate || null, location: location || null,
               currency, maxCapacity: capacity, palette, venues, timeZone,
-              paletteNames: palette.map(friendlyColorName), referral: body.referral || null,
+              paletteNames: palette.map(friendlyColorName), referral: legacyReferral,
               ...(editorial ? { welcomeStory: editorial.story } : {}),
               ...(starterSetup ? { starterSetup, ...(deferredStarter ? { starterDeferred: true } : {}) } : {})
             }
