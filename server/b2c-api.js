@@ -3,6 +3,7 @@ import { timingSafeEqual } from "node:crypto";
 import { b2cReadiness, dispatchB2c, receiveB2cCallback, runB2cWorker } from "./b2c.js";
 import { lookupB2cRecipient } from "./daraja-b2c.js";
 import { inspectB2cPilot } from "./b2c-pilot.js";
+import { referralError } from "./referral-errors.js";
 
 const uuid = value => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value || ""));
 const rpc = (name, token, body = {}) => supabaseRequest(`/rest/v1/rpc/${name}`, { method: "POST", token, body });
@@ -150,6 +151,19 @@ export default async function handler(req, res) {
     }
     return sendJson(res, 400, { error: "Unknown B2C action." });
   } catch (error) {
+    if (action === "lookup-recipient" && error?.name === "RecipientLookupError") {
+      const [status, mapped] = referralError(error);
+      const code = error.recipientLookupCode;
+      const providerStatus = error.providerStatus;
+      // Only fixed stage identifiers and HTTP codes are logged.
+      console.error("Wedding recipient name check failed:", code, providerStatus || "no_http_status");
+      const message = code === "provider_request" && (providerStatus === 401 || providerStatus === 403)
+        ? "Safaricom refused access to the registered-name lookup. Your payout details are saved, but no name was verified."
+        : code === "provider_request" && providerStatus === 404
+          ? "Safaricom’s registered-name lookup endpoint was not available. Your payout details are saved, but no name was verified."
+          : mapped;
+      return sendJson(res, status, { error: message });
+    }
     console.error("B2C action failed", action, error.status || "held");
     const callback = action === "result" || action === "timeout";
     return sendJson(res, callback ? 403 : 409, { error: callback ? "Callback authentication or processing failed; no settlement occurred."
