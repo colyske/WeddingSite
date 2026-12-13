@@ -207,20 +207,19 @@ deployment secret manager, not policy JSON, source control or chat.
 | `WEDDINGSITE_PAYMENT_MODE`, `DARAJA_ENVIRONMENT` | Must explicitly be `live`, `production` for a later authorized deployment. |
 | `DARAJA_B2C_ENABLED` | Separate payout kill switch, default false. |
 | `DARAJA_B2C_AUTO_APPROVAL_ENABLED` | Optional automatic-approval deployment gate, default false; also requires explicit Owner policy. |
-| `DARAJA_B2C_API_VERSION` | Supported implemented profile is `v1`; no v3 fallback. |
-| `DARAJA_B2C_CONTRACT_VERIFIED`, `DARAJA_B2C_CAPABILITY_CONFIRMED` | Independent operator confirmations of current account contract and entitlement; default false. |
-| `DARAJA_B2C_SHORTCODE`, `DARAJA_B2C_SHORTCODE_CONFIRMED`, `DARAJA_B2C_COMMAND_ID` | Exact approved shortcode/command, matching Owner policy and custody binding. |
-| `DARAJA_CONSUMER_KEY`, `DARAJA_CONSUMER_SECRET` | Authorized application's OAuth secrets; presence is not entitlement. |
-| `DARAJA_B2C_INITIATOR_NAME`, `DARAJA_B2C_INITIATOR_PASSWORD` | Authorized initiator; password is distinct from STK passkey. |
-| `DARAJA_B2C_CERTIFICATE_PEM`, `DARAJA_B2C_CERTIFICATE_SHA256` | Current official production X.509 certificate and independently confirmed lowercase SHA-256 fingerprint without colons. RSA >=2048 bits and current validity are checked. No certificate discovery or sandbox fallback. |
+| `DARAJA_B2C_API_VERSION` | Implemented profile is `v1`; defaults to `v1`. |
+| `DARAJA_B2C_SHORTCODE`, `DARAJA_B2C_COMMAND_ID` | Optional B2C overrides; shortcode falls back to the existing `DARAJA_SHORTCODE`, command defaults to `BusinessPayment`. |
+| `DARAJA_CONSUMER_KEY`, `DARAJA_CONSUMER_SECRET` | Existing Daraja OAuth credentials. |
+| `DARAJA_B2C_INITIATOR_NAME` | Optional override; defaults to the already-confirmed `JoinOurWedding` initiator name. |
+| `DARAJA_B2C_SECURITY_CREDENTIAL` | Optional pre-generated Base64 B2C SecurityCredential. If not supplied, the app can generate it from `DARAJA_B2C_INITIATOR_PASSWORD` and the Daraja public key in `DARAJA_B2C_CERTIFICATE_PEM`. The private key/certificate fingerprint is not an app-specific B2C approval requirement. |
 | `WEDDINGSITE_PUBLIC_ORIGIN` | Approved HTTPS origin without trailing slash/path/query; callbacks `/api/b2c?action=result` and `action=timeout`. |
 | `CRON_SECRET` | Exact scheduler bearer secret. |
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | Existing Supabase configuration. SMS provider/secure phone-change settings are configured directly in Supabase Auth. |
 
-The historical SDK sandbox certificate is expired (2014-11-12 to 2016-11-11),
-unusable and never bundled. Certificate filename/fingerprint establishes neither
-official provenance nor this merchant's entitlement; obtain the current
-production artifact through the authorized channel.
+The B2C request's `SecurityCredential` is a protocol field; it is distinct from
+the STK passkey. A pre-generated value can be supplied directly so the app does
+not need to store the plaintext initiator password or perform certificate-based
+encryption itself. See Safaricom's [M-PESA API integration reference](https://www.safaricom.co.ke/images/Downloads/Tender_Documents/EOI_Safaricom_M-PESA_Integration_V1_002.pdf#page=7).
 
 ## Operator surfaces
 

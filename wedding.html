@@ -2658,7 +2658,7 @@
         const d = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(d.error || "Could not save identity details.");
         notice("Identity details saved privately.");
-        document.dispatchEvent(new CustomEvent("ws:kyc-saved"));
+        document.dispatchEvent(new CustomEvent("ws:kyc-saved", { detail: { weddingId } }));
         await loadKyc();
         await refreshSetupProgress();
       } catch (err) { notice(err.message, true); }

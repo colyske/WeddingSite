@@ -75,6 +75,51 @@
   let currentDirectLink = "";
   let currentSampleLink = "";
 
+  function renderFacilitatorPayoutSummary(data) {
+    const host = $("facilitator-payout-summary");
+    host.replaceChildren();
+    const balances = Array.isArray(data?.balances) ? data.balances : [];
+    const payouts = Array.isArray(data?.payouts) ? data.payouts : [];
+    if (!balances.length && !payouts.length) {
+      host.textContent = "Your commission will appear here as eligible contributions are confirmed.";
+      return;
+    }
+    for (const balance of balances) {
+      const card = document.createElement("div");
+      card.style.cssText = "padding:.85rem 1rem;margin:.65rem 0;border:1px solid #e6dcc3;border-radius:10px;background:#fffdf8;";
+      const title = document.createElement("strong");
+      title.textContent = balance.currency + " commission";
+      card.appendChild(title);
+      const grid = document.createElement("div");
+      grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:.65rem;margin-top:.65rem;";
+      for (const [label, key] of [["Earned", "earned_minor"], ["Paid", "paid_minor"], ["In progress", "reserved_minor"], ["Available", "available_minor"]]) {
+        const item = document.createElement("div");
+        const name = document.createElement("small");
+        name.textContent = label;
+        const value = document.createElement("div");
+        value.style.fontWeight = "700";
+        value.textContent = WSReferrals.money(balance[key] || "0", balance.currency);
+        item.append(name, value);
+        grid.appendChild(item);
+      }
+      card.appendChild(grid);
+      host.appendChild(card);
+    }
+    if (payouts.length) {
+      const heading = document.createElement("h4");
+      heading.textContent = "Manual payout activity";
+      host.appendChild(heading);
+      for (const payout of payouts) {
+        const row = document.createElement("p");
+        const amount = WSReferrals.money(payout.amount_minor, payout.currency);
+        const status = String(payout.status || "requested").replaceAll("_", " ");
+        row.textContent = `${formatDate(payout.requested_at)} · ${amount} · ${status}`;
+        row.style.cssText = "margin:.4rem 0;padding:.55rem .7rem;border-radius:8px;background:#fbf8f2;";
+        host.appendChild(row);
+      }
+    }
+  }
+
   async function load() {
     const summary = await WSReferrals.request("summary");
     const account = summary.account;
@@ -84,6 +129,11 @@
     $("facilitator-tips").hidden = account?.opted_in !== true;
 
     if (account) {
+      try {
+        renderFacilitatorPayoutSummary(await WSReferrals.request("manual-payout-summary"));
+      } catch (error) {
+        $("facilitator-payout-summary").textContent = error.message || "Payout information could not be loaded.";
+      }
       $("referral-consent-status").textContent = account.opted_in
         ? `Active since ${formatDate(account.consent_at)}`
         : "Paused";
@@ -137,7 +187,7 @@
         const stats = row.currency
           ? [
               { label: "Total Funds Raised", value: WSReferrals.money(row.verified_basis_minor, row.currency) },
-              { label: "Estimated Commission", value: WSReferrals.money(row.held_estimate_minor, row.currency), highlight: true }
+              { label: "Commission earned", value: WSReferrals.money(row.held_estimate_minor, row.currency), highlight: true }
             ]
           : [
               { label: "Contributions", value: "Waiting for first contribution" }
@@ -149,11 +199,11 @@
 
     if (!Array.isArray(summary.couple_basis_estimates)) {
       $("couple-basis-results").replaceChildren(
-        makeEmptyState("Net commission preview is currently unavailable.")
+        makeEmptyState("Your commission calculation is currently unavailable.")
       );
     } else if (summary.couple_basis_estimates.length === 0) {
       $("couple-basis-results").replaceChildren(
-        makeEmptyState("Your net commission breakdown will appear here once your first referred wedding starts receiving contributions.")
+        makeEmptyState("Commission earned will appear here once your first referred wedding receives eligible contributions.")
       );
     } else {
       $("couple-basis-results").replaceChildren(...summary.couple_basis_estimates.map(row => {
@@ -166,7 +216,7 @@
 
         const stats = [
           { label: "Net Eligible Contributions", value: WSReferrals.money(row.basis_minor, row.currency) },
-          { label: "Your Commission", value: WSReferrals.money(row.estimate_minor, row.currency), highlight: true }
+          { label: "Commission earned", value: WSReferrals.money(row.estimate_minor, row.currency), highlight: true }
         ];
 
         return makeMetricCard({ reference: row.reference, badgeText, badgeTone, stats });
@@ -189,11 +239,29 @@
       $("facilitator-full-name").value = result.fullName || "";
       $("facilitator-mpesa-number").value = result.mpesaNumber || "";
       status.textContent = "Your facilitator details are saved.";
+      $("facilitator-name-check-status").textContent = "Save your number, then check the registered name with Safaricom.";
     } catch (error) {
       status.textContent = error.message || "Your details could not be saved. Please try again.";
     } finally {
       button.disabled = false;
     }
+  });
+
+  $("facilitator-name-check").addEventListener("click", async event => {
+    const button = event.currentTarget;
+    const status = $("facilitator-name-check-status");
+    button.disabled = true;
+    status.textContent = "Checking your saved M-Pesa number with Safaricom…";
+    try {
+      const result = await WSReferrals.request("facilitator-name-lookup", { confirmed: true });
+      status.textContent = result.nameMatches === true
+        ? `Safaricom’s registered name is ${result.maskedName} and matches your saved name.`
+        : `The name in your facilitator details does not match the name Safaricom shows for this number. Check the spelling or use the number registered to you. Safaricom shows: ${result.maskedName}.`;
+      if (result.nameMatches !== true) globalThis.WSFeedback?.toast("The name in your facilitator details doesn’t match Safaricom’s name for this number. Check your name or use your registered number.", true);
+    } catch (error) {
+      status.textContent = error.message || "Safaricom could not confirm this number. Check that it is registered on M-Pesa.";
+      globalThis.WSFeedback?.toast(status.textContent, true);
+    } finally { button.disabled = false; }
   });
 
   $("referral-consent-form").addEventListener("submit", async event => {

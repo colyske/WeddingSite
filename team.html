@@ -16,11 +16,26 @@
     <h1>Wedding team</h1>
     <p id="team-notice" class="notice" role="status" aria-live="polite" hidden></p>
 
+    <section id="treasurer-profile-panel" hidden>
+      <h2>Treasurer payout details</h2>
+      <p class="fine">The couple can enter the Treasurer’s payout name and M-Pesa number directly in Finance → Payouts &amp; balances. This account form remains available to Treasurers who already have an active team invitation.</p>
+      <form id="treasurer-profile-form">
+        <label for="treasurer-full-name">Your full name</label>
+        <input id="treasurer-full-name" autocomplete="name" maxlength="120" required>
+        <label for="treasurer-mpesa-number">Your M-Pesa number</label>
+        <input id="treasurer-mpesa-number" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="07… or 2547…" required>
+        <label><input id="treasurer-profile-confirmed" type="checkbox" required> I confirm this is my name and the M-Pesa number I want the couple to use.</label>
+        <button type="submit">Save payout details</button>
+        <p id="treasurer-profile-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
     <section id="manage-panel" hidden>
       <h2>Invite helpers</h2>
       <p class="fine">Helpers get only the wedding task you assign. Invitations are single-use, expire after 7 days, and are bound to the email address you enter. A secure link is created for you to copy and share; it is not emailed.</p>
       <p class="fine">Helper access normally ends at midnight after the wedding date plus one full buffer day, in the wedding's time zone. If no event date is set, it ends in 30 days. Choose a custom date or explicitly choose no expiry. You can change a helper's expiry later.</p>
       <p class="fine"><strong>Privacy:</strong> Existing and newly invited committee coordinators can read and add all private committee records, including budget and contribution notes. Revoke their access if this is not appropriate.</p>
+      <p class="fine">To add or change the Treasurer’s payout number, open Finance → Payouts &amp; balances in the wedding editor. You do not need to invite them to the website.</p>
       <form id="invite-form">
         <label for="invite-email">Who would you like to invite? (sign-in email)</label>
         <input id="invite-email" type="email" autocomplete="email" maxlength="254" required>

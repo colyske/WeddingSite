@@ -24,7 +24,7 @@ async function json(api, url, body) {
 function history(rows, esc, money) {
   return rows.length ? rows.map(r => `<article class="card" style="overflow-wrap:anywhere;min-width:0" data-simple-id="${esc(r.id)}">
     <h4>${esc(money(r.amount_minor, r.currency))} · ${esc(labels[r.status] || "Review required")}</h4>
-    <p>Partner ${esc(r.partner_slot)} · ${esc(new Date(r.requested_at).toLocaleDateString())}
+    <p>Recipient ${esc(r.recipient?.expected_name || (r.partner_slot === 3 ? "Treasurer" : `Partner ${r.partner_slot}`))} · ${esc(new Date(r.requested_at).toLocaleDateString())}
       ${r.processing_fee_minor !== null && r.processing_fee_minor !== undefined ?
         ` · customer processing fee ${esc(money(r.processing_fee_minor, r.currency))} · total debit ${esc(money(r.amount_minor+r.processing_fee_minor, r.currency))} (fixed at request)` :
         r.fee_minor !== null && r.fee_minor !== undefined ? ` · historical transfer fee ${esc(money(r.fee_minor, r.currency))}` : " · historical fee contract; checked before Processing"}</p>
@@ -73,9 +73,21 @@ function updateCoupleBalance(el, data, money) {
   }
 }
 export async function mountCouple(el, { weddingId, api, money, esc }) {
+  if (el.__kycRecipientRefreshHandler) {
+    document.removeEventListener("ws:kyc-saved", el.__kycRecipientRefreshHandler);
+    delete el.__kycRecipientRefreshHandler;
+  }
   const url = `/api/weddings?action=simple-payout-status&weddingId=${encodeURIComponent(weddingId)}`;
   const storage = `simple-payout-request:${weddingId}`;
   let data = await json(api, url);
+  let treasurer = null;
+  let treasurerError = "";
+  try {
+    const response = await api(`/api/team?action=treasurer-profile&weddingId=${encodeURIComponent(weddingId)}`);
+    const profile = await response.json();
+    if (!response.ok) throw new Error(profile.error || "Could not load Treasurer details.");
+    treasurer = profile.profile;
+  } catch (error) { treasurerError = error.message; }
   let pending = JSON.parse(sessionStorage.getItem(storage) || "null");
   el.innerHTML = `<h3>Request a payout</h3>
     <p data-simple-deficit role="alert"></p>
@@ -85,25 +97,72 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
     <p>Request → Hold or Processing → Paid. We do not send money automatically. Paid means the operator reports sending it and records the transaction ID.</p>
     ${!data.supported ? '<p role="alert">This simple path currently supports KES/M-Pesa only. Contact support for other receiving methods. Do not enter bank details here.</p>' : ""}
     ${!data.kyc_complete ? '<p role="alert">Complete both partners’ <a href="#kyc-section">private identity details and consent</a> before requesting.</p>' : ""}
+    <details data-treasurer-settings open><summary>Treasurer payout number</summary>
+      <p>Enter the Treasurer’s name and M-Pesa number once. You can choose the Treasurer as the recipient when requesting a payout. No account invitation is needed.</p>
+      ${treasurerError ? `<p role="alert">${esc(treasurerError)}</p>` : ""}
+      <form data-treasurer-profile>
+        <label>Treasurer’s full name<input name="fullName" autocomplete="name" maxlength="120" required value="${esc(treasurer?.full_name || "")}"></label>
+        <label>Treasurer’s M-Pesa number<input name="mpesaNumber" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="07… or 2547…" required value="${esc(treasurer?.mpesa_phone || "")}"></label>
+        <label><input name="confirmed" type="checkbox" required> I confirm these are the Treasurer’s details and they agree to receive wedding payouts at this number.</label>
+        <button type="submit">Save Treasurer details</button><p data-treasurer-result role="status" aria-live="polite"></p>
+      </form>
+    </details>
     <form data-simple-request>
       <label>Amount you receive (KES)<input name="amount" inputmode="decimal" pattern="[0-9]+(\\.[0-9]{1,2})?" required data-contact-allowed autocomplete="off"></label>
       <button type="button" data-drain-balance>Use full remaining balance after processing fee</button>
       <p data-withdrawal-quote></p>
-      <label>Send to<select name="partner" required><option value="">Choose your existing partner phone</option>
+      <label>Send to<select name="partner" required><option value="">Choose a payout recipient</option>
         ${(data.recipients || []).map(r => `<option value="${r.slot}">${esc(r.expected_name || r.label)} — ${esc(r.phone || "Phone unavailable")}</option>`).join("")}</select></label>
       <p data-selected-recipient></p>
-      <label><input name="confirmed" type="checkbox" required> I confirm the displayed expected recipient name and full M-Pesa phone, amount I receive, customer processing fee and total balance debit, and consent to this destination. The fee is fixed at my request; no additional customer fee is added at Processing.</label>
+      <button type="button" data-lookup-recipient>Check registered name with Safaricom</button>
+      <p data-lookup-result role="status" aria-live="polite">Check the registered name before requesting a payout.</p>
+      <label><input name="confirmed" type="checkbox" required> I confirm Safaricom’s checked recipient name matches the person I intend to pay, the full phone and amount are correct, and I consent to this destination. I understand the customer processing fee and total balance debit.</label>
       <button type="submit"${!data.supported || !data.kyc_complete || data.deficit_recorded ? " disabled" : ""}>Request payout</button>
     </form><p data-simple-result role="status" aria-live="polite"></p>
     <h3>Your payout requests</h3><div data-simple-history>${history(data.requests || [], esc, money)}</div>`;
-  const form = el.querySelector("form"), result = el.querySelector("[data-simple-result]");
+  const form = el.querySelector("form[data-simple-request]"), result = el.querySelector("[data-simple-result]");
+  const payoutToast = (message, bad = true) => globalThis.WSFeedback?.toast(message, bad);
+  const treasurerForm = el.querySelector("[data-treasurer-profile]");
+  treasurerForm.onsubmit = async event => {
+    event.preventDefault();
+    const button = treasurerForm.querySelector('button[type="submit"]');
+    const output = treasurerForm.querySelector("[data-treasurer-result]");
+    if (button.disabled || !treasurerForm.elements.confirmed.checked) return;
+    button.disabled = true;
+    try {
+      const saved = await json(api, "/api/team?action=treasurer-profile", {
+        weddingId, fullName: treasurerForm.elements.fullName.value.trim(),
+        mpesaNumber: treasurerForm.elements.mpesaNumber.value.trim(), confirmed: true
+      });
+      treasurer = saved.profile;
+      data = await json(api, url);
+      form.elements.partner.innerHTML = '<option value="">Choose a payout recipient</option>' +
+        (data.recipients || []).map(r => `<option value="${r.slot}">${esc(r.expected_name || r.label)} — ${esc(r.phone || "Phone unavailable")}</option>`).join("");
+      form.elements.partner.value = "3";
+      form.elements.confirmed.checked = false;
+      updateRecipient();
+      updateQuote();
+      updateCoupleBalance(el, data, money);
+      output.textContent = "Saved. You can now choose the Treasurer for this or a future payout.";
+    } catch (error) { output.textContent = error.message; }
+    finally { button.disabled = false; }
+  };
   const submit = form.querySelector('button[type="submit"]');
+  const lookupButton = form.querySelector("[data-lookup-recipient]");
+  const lookupResult = form.querySelector("[data-lookup-result]");
+  let verifiedRecipient = null;
   const updateRecipient = () => {
     const r = data.recipients?.find(r => r.slot === Number(form.elements.partner.value));
-    const stale = pending && pending.recipientHash !== data.recipient_hash;
+    const currentHash = r?.recipient_hash || data.recipient_hash;
+    const stale = pending && pending.recipientHash !== currentHash;
+    if (verifiedRecipient && (!r || verifiedRecipient.slot !== r.slot || verifiedRecipient.hash !== currentHash)) {
+      verifiedRecipient = null;
+      lookupResult.textContent = "Check the registered name before requesting a payout.";
+    }
+    lookupButton.disabled = !r?.phone || !r?.expected_name || Boolean(pending?.maskedRecipientName);
     el.querySelector("[data-selected-recipient]").textContent = stale ?
       "The recipient version changed after your pending request. Never substitute edited details. Retry the original request unchanged to establish its outcome; a new request requires refreshed consent." :
-      r?.expected_name && r?.phone ? `Expected recipient: ${r.expected_name}. Destination M-Pesa phone: ${r.phone}. This name is not provider-verified.` :
+      r?.expected_name && r?.phone ? `Intended recipient: ${r.expected_name}. Destination M-Pesa phone: ${r.phone}.` :
       "Select a recipient with an established expected name and full phone.";
   };
   const updateQuote = () => {
@@ -115,7 +174,74 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
       `Total balance debit: ${amount === null ? "Enter an amount" : money(amount+fee, data.currency)}. Provider costs are company overhead.`;
   };
   form.elements.amount.oninput = () => { form.elements.confirmed.checked = false; updateQuote(); };
-  form.elements.partner.onchange = () => { form.elements.confirmed.checked = false; updateRecipient(); };
+  form.elements.partner.onchange = () => {
+    form.elements.confirmed.checked = false;
+    verifiedRecipient = null;
+    lookupResult.textContent = "Check the registered name before requesting a payout.";
+    updateRecipient();
+  };
+  const refreshKycRecipients = async event => {
+    if (event.detail?.weddingId && event.detail.weddingId !== weddingId) return;
+    if (pending) return; // Keep an already-submitted request's recipient snapshot unchanged.
+    const selected = Number(form.elements.partner.value);
+    const previousHash = data.recipients?.find(item => item.slot === selected)?.recipient_hash;
+    try {
+      const fresh = await json(api, url);
+      const refreshed = fresh.recipients?.find(item => item.slot === selected);
+      const namesChanged = previousHash !== (refreshed?.recipient_hash || fresh.recipient_hash);
+      data = fresh;
+      form.elements.partner.innerHTML = '<option value="">Choose a payout recipient</option>' +
+        (data.recipients || []).map(r => `<option value="${r.slot}">${esc(r.expected_name || r.label)} — ${esc(r.phone || "Phone unavailable")}</option>`).join("");
+      form.elements.partner.value = refreshed ? String(selected) : "";
+      verifiedRecipient = null;
+      form.elements.confirmed.checked = false;
+      updateRecipient();
+      updateQuote();
+      updateCoupleBalance(el, data, money);
+      submit.disabled = !data.supported || !data.kyc_complete || data.deficit_recorded;
+      lookupResult.textContent = namesChanged
+        ? "Saved names are updated in the recipient list. Check the Safaricom name again before requesting a payout."
+        : "Recipient choices are refreshed. Check the Safaricom name again before requesting a payout.";
+      payoutToast(namesChanged
+        ? "Your saved names now appear in the recipient list. Check the Safaricom name again before requesting."
+        : "Your recipient list has been refreshed. Check the Safaricom name again before requesting.", false);
+    } catch {
+      payoutToast("Your private details were saved, but the recipient list could not refresh. Use Refresh balance to try again.");
+    }
+  };
+  document.addEventListener("ws:kyc-saved", refreshKycRecipients);
+  el.__kycRecipientRefreshHandler = refreshKycRecipients;
+  lookupButton.onclick = async () => {
+    const slot = Number(form.elements.partner.value);
+    const recipient = data.recipients?.find(item => item.slot === slot);
+    if (!recipient || lookupButton.disabled) return;
+    lookupButton.disabled = true;
+    lookupResult.textContent = "Checking the number with Safaricom…";
+    try {
+      const checked = await json(api, "/api/admin?b2c=1&action=lookup-recipient", {
+        weddingId, partnerSlot: slot, confirmed: true
+      });
+      const current = data.recipients?.find(item => item.slot === slot);
+      if (!current || current.recipient_hash !== recipient.recipient_hash) throw new Error("Recipient details changed during the check. Refresh and check again.");
+      if (checked.nameMatches !== true) {
+        verifiedRecipient = null;
+        lookupResult.textContent = `The name in your saved private details does not match the name Safaricom shows for this number. Check the spelling or choose the number registered to that person. Safaricom shows: ${checked.maskedName}.`;
+        payoutToast("The name in your saved private details doesn’t match the name Safaricom shows for this number. Check the name or choose that person’s registered number.");
+        return;
+      }
+      verifiedRecipient = { slot, hash: current.recipient_hash, maskedName: checked.maskedName };
+      if (pending) {
+        pending.maskedRecipientName = checked.maskedName;
+        sessionStorage.setItem(storage, JSON.stringify(pending));
+      }
+      form.elements.confirmed.checked = false;
+      lookupResult.textContent = `Safaricom’s registered name: ${checked.maskedName}. Compare it with the intended recipient, then confirm below.`;
+    } catch (error) {
+      verifiedRecipient = null;
+      lookupResult.textContent = error.message || "Safaricom could not verify this number. Check that it is registered and try again.";
+      payoutToast(lookupResult.textContent);
+    } finally { updateRecipient(); }
+  };
   el.querySelector("[data-drain-balance]").onclick = () => {
     if (pending) return;
     const amount = data.available_minor-(data.withdrawal_processing_fee_minor ?? 0);
@@ -130,12 +256,17 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
     button.disabled = true;
     try {
       const fresh = await json(api, url);
+      const selected = Number(form.elements.partner.value);
+      const priorHash = data.recipients?.find(r => r.slot === selected)?.recipient_hash || data.recipient_hash;
+      const freshHash = fresh.recipients?.find(r => r.slot === selected)?.recipient_hash || fresh.recipient_hash;
       if (!pending && (data.policy_revision !== fresh.policy_revision ||
         data.withdrawal_processing_fee_minor !== fresh.withdrawal_processing_fee_minor ||
-        data.recipient_hash !== fresh.recipient_hash)) form.elements.confirmed.checked = false;
+        priorHash !== freshHash)) form.elements.confirmed.checked = false;
       data = fresh;
-      const selected = form.elements.partner.value;
-      form.elements.partner.innerHTML = '<option value="">Choose your existing partner phone</option>' +
+      verifiedRecipient = null;
+      form.elements.confirmed.checked = false;
+      lookupResult.textContent = "Check the registered name before requesting a payout.";
+      form.elements.partner.innerHTML = '<option value="">Choose a payout recipient</option>' +
         (data.recipients || []).map(r => `<option value="${r.slot}">${esc(r.expected_name || r.label)} — ${esc(r.phone || "Phone unavailable")}</option>`).join("");
       form.elements.partner.value = selected;
       updateRecipient();
@@ -150,10 +281,16 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
   if (pending) {
     form.elements.amount.value = minorToKes(pending.amountMinor);
     form.elements.partner.value = String(pending.partner);
+    const savedRecipient = data.recipients?.find(r => r.slot === pending.partner);
+    if (pending.maskedRecipientName && savedRecipient?.recipient_hash === pending.recipientHash) {
+      verifiedRecipient = { slot: pending.partner, hash: pending.recipientHash, maskedName: pending.maskedRecipientName };
+      lookupResult.textContent = `Safaricom’s registered name checked: ${pending.maskedRecipientName}. Confirm the details below to retry unchanged.`;
+    }
     form.elements.amount.readOnly = true;
     form.elements.partner.disabled = true;
     result.textContent = "A previous request needs confirmation. Retry unchanged; the same key prevents a duplicate.";
   }
+  updateRecipient();
   updateQuote();
   form.onsubmit = async event => {
     event.preventDefault();
@@ -162,17 +299,20 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
     try {
       if (!pending) {
         const amountMinor = kesToMinor(form.elements.amount.value), partner = Number(form.elements.partner.value);
-        if (amountMinor<=0 || ![1, 2].includes(partner)) throw new Error("Choose a positive amount and an existing partner recipient.");
+        if (amountMinor<=0 || ![1, 2, 3].includes(partner)) throw new Error("Choose a positive amount and an available payout recipient.");
         const recipient = data.recipients?.find(r => r.slot === partner);
-        if (!recipient?.expected_name || !recipient?.phone || !data.recipient_hash)
+        if (!recipient?.expected_name || !recipient?.phone || !recipient?.recipient_hash)
           throw new Error("Refresh recipient details before confirming the expected name and phone.");
+        if (!verifiedRecipient || verifiedRecipient.slot !== partner || verifiedRecipient.hash !== recipient.recipient_hash)
+          throw new Error("Check the saved number with Safaricom and confirm its registered name before requesting this payout.");
         const processingFeeMinor = data.withdrawal_processing_fee_minor ?? 0;
         const total = amountMinor+processingFeeMinor;
         if (!Number.isSafeInteger(total) || total>data.available_minor) throw new Error("Amount plus processing fee exceeds your available balance.");
         if (amountMinor<(data.min_payout_minor ?? 0) && total!==data.available_minor)
           throw new Error("A below-minimum amount must drain the full remaining balance including the processing fee.");
         if (data.max_payout_minor !== undefined && amountMinor>data.max_payout_minor) throw new Error("Amount exceeds the configured maximum payout.");
-        pending = { key: uuid(), amountMinor, partner, confirmed: true, recipientHash: data.recipient_hash,
+        pending = { key: uuid(), amountMinor, partner, confirmed: true, recipientHash: recipient.recipient_hash,
+          maskedRecipientName: verifiedRecipient.maskedName,
           ...(Number.isSafeInteger(data.policy_revision) ? { processingFeeMinor, policyRevision: data.policy_revision } : {}) };
         sessionStorage.setItem(storage, JSON.stringify(pending));
       }
@@ -192,7 +332,11 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
         form.elements.partner.disabled = false;
         form.elements.confirmed.checked = false;
       }
-      result.textContent = error.message + (pending ? " Retry unchanged; do not create a second request." : "");
+      const message = /does not match the name Safaricom shows/i.test(error.message || "")
+        ? "The name in your saved private details doesn’t match the name Safaricom shows for this number. Check the name or choose that person’s registered number, save, and check again."
+        : error.message || "The payout could not be requested. Check the details and try again.";
+      result.textContent = message + (pending ? " Retry unchanged; do not create a second request." : "");
+      payoutToast(result.textContent);
       button.disabled = false;
     }
   };
@@ -258,7 +402,7 @@ export async function mountAdmin(el, { api, money, esc, role, userId }) {
           '<label>Historical contract: actual expected transfer fee (KES; enter 0 only if actually free)<input name="fee" inputmode="decimal" required data-contact-allowed autocomplete="off"></label>' :
           `<p>Customer processing fee ${esc(money(r.processing_fee_minor,r.currency))} was fixed at submission. Do not enter or add a provider cost; unknown company costs remain unknown.</p>`}
           ${role === "owner" ? '<label><input type="checkbox" name="solo"> I explicitly choose audited protected-Owner solo processing.</label>' : ""}` : ""}
-        ${["processing", "reviewed"].includes(action) ? '<label><input type="checkbox" name="recipient" required> I checked this partner’s actual receiving phone/name against their private identity details and consent. I am not claiming provider verification.</label>' : ""}
+        ${["processing", "reviewed"].includes(action) ? '<label><input type="checkbox" name="recipient" required> I checked the selected recipient’s name and receiving phone against their saved details and consent. I am not claiming provider verification.</label>' : ""}
         ${action === "paid" ? '<label>Actual transaction ID<input name="reference" required maxlength="120" pattern="[A-Za-z0-9][A-Za-z0-9._:-]{0,119}" data-contact-allowed autocomplete="off"></label><label><input type="checkbox" name="recipient" required> I compared the actual transaction recipient name and destination phone against the expected name and full M-Pesa phone displayed above; both match. This is my manual confirmation, not automated/provider identity verification.</label><p>If the name differs or you are unsure, do not confirm Paid. Choose Recipient mismatch / uncertain transfer — Hold and request reversal through the official provider. Never resend.</p>' : ""}
         <label><input name="confirmed" type="checkbox" required> ${action === "paid" ? `I personally sent exactly ${esc(money(r.amount_minor, r.currency))}, with the recorded fee, to the checked recipient and confirm this transaction ID. This is my report, not provider verification.` :
         action === "processing" ? "Create one durable claim. This site sends nothing; I will transfer once externally only under my authorization and will never blindly resend." :

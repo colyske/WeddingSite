@@ -8,7 +8,8 @@
     coordinator: "Committee coordinator",
     rsvp_support: "RSVP support",
     dj: "DJ playlist operator",
-    site_manager: "Wedding Website Manager"
+    site_manager: "Wedding Website Manager",
+    treasurer: "Treasurer"
   };
   const notice = (message, bad = false) => {
     $("team-notice").hidden = !message;
@@ -76,8 +77,50 @@
         return;
       }
     }
+    await loadTreasurerProfile();
     notice("");
   }
+
+  async function loadTreasurerProfile() {
+    $("treasurer-profile-panel").hidden = true;
+    try {
+      const { profile } = await api("treasurer-profile", { cache: "no-store" });
+      $("treasurer-profile-panel").hidden = false;
+      $("treasurer-full-name").value = profile?.full_name || "";
+      $("treasurer-mpesa-number").value = profile?.mpesa_phone || "";
+    } catch {
+      $("treasurer-profile-panel").hidden = true;
+    }
+  }
+
+  $("treasurer-profile-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const button = form.querySelector('button[type="submit"]');
+    const status = $("treasurer-profile-status");
+    if (!$("treasurer-profile-confirmed").checked) return;
+    button.disabled = true;
+    status.textContent = "Saving…";
+    try {
+      const { profile } = await api("treasurer-profile", {
+        method: "POST",
+        body: JSON.stringify({
+          weddingId,
+          fullName: $("treasurer-full-name").value.trim(),
+          mpesaNumber: $("treasurer-mpesa-number").value.trim(),
+          confirmed: true
+        })
+      });
+      $("treasurer-full-name").value = profile.full_name || "";
+      $("treasurer-mpesa-number").value = profile.mpesa_phone || "";
+      $("treasurer-profile-confirmed").checked = false;
+      status.textContent = "Your payout details are saved for the couple to review.";
+    } catch (error) {
+      status.textContent = error.message || "Could not save your payout details.";
+    } finally {
+      button.disabled = false;
+    }
+  });
 
   async function loadManagerTools() {
     const { siteContent } = await api("site-content", { cache: "no-store" });

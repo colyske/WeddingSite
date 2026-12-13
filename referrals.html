@@ -268,7 +268,7 @@
     <header class="ref-header">
       <p class="ref-eyebrow">Your facilitator workspace</p>
       <h1>Facilitator Dashboard</h1>
-      <p class="ref-lead">Share your sample, help a couple publish in about 2 minutes, and track your referrals and estimated share here.</p>
+      <p class="ref-lead">Share your sample, help a couple publish in about 2 minutes, and track your referrals and the commission earned from eligible contributions here.</p>
     </header>
 
     <p id="referral-notice" class="ref-notice" role="status" aria-live="polite"></p>
@@ -291,7 +291,7 @@
         <div class="ref-block-head">
           <h3>Your facilitator details</h3>
         </div>
-        <p class="ref-hint">Add your full name and M-Pesa number to your private facilitator profile.</p>
+        <p class="ref-hint">Add your full name and M-Pesa number to your private facilitator profile. The payout number must be registered on M-Pesa.</p>
         <div class="facilitator-profile-fields">
           <label for="facilitator-full-name">Full name
             <input id="facilitator-full-name" name="fullName" type="text" maxlength="120" autocomplete="name" required>
@@ -302,9 +302,17 @@
         </div>
         <div class="facilitator-profile-actions">
           <button id="facilitator-profile-save" type="submit">Save details</button>
+          <button id="facilitator-name-check" type="button">Check registered name</button>
           <p id="facilitator-profile-status" role="status" aria-live="polite"></p>
         </div>
+        <p id="facilitator-name-check-status" class="ref-hint" role="status" aria-live="polite">Save your number, then check the registered name with Safaricom.</p>
       </form>
+
+      <section class="ref-block featured">
+        <div class="ref-block-head"><h3>Your commission &amp; payouts</h3></div>
+        <p class="ref-hint">Commission is calculated using the agreed percentage on eligible contributions. Manual payout activity is shown here.</p>
+        <div id="facilitator-payout-summary" aria-live="polite"></div>
+      </section>
 
       <!-- 1. Sample Wedding Link First -->
       <div id="showcase-share-wrap" class="ref-block featured" hidden>
@@ -381,12 +389,12 @@
       </div>
 
       <div class="ref-metrics-section" style="margin-bottom:0;">
-        <h3>Estimated Commission Breakdown</h3>
+        <h3>Commission earned by wedding</h3>
         <div id="couple-basis-results"></div>
       </div>
 
       <div class="ref-footer-actions">
-        <small>Figures update as guest contributions are confirmed. Commission amounts are estimates.</small>
+        <small>Your commission uses the agreed percentage on eligible contributions, after recorded refunds and disputes.</small>
       </div>
     </section>
   </main>
