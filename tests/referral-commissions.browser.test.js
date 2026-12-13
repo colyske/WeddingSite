@@ -38,6 +38,8 @@ async function context(authenticated = true) {
 }
 async function fillWedding(page) {
   await page.fill("#couple-names", "Local couple");
+  await page.fill("#create-wedding-date", "2027-04-01");
+  await page.fill("#fund-target", "10000");
 }
 
 test("explicit links survive sign-in and wedding creation no longer asks for a referral decision", { skip }, async () => {
