@@ -4,25 +4,348 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#203a31">
-  <meta name="description" content="Help couples get a wedding site in just about two minutes and earn on eligible funds raised.">
+  <meta name="description" content="Introduce couples to Join Our Wedding, help them fill in a simple form and earn commission on qualifying contributions.">
   <title>How to Earn through Weddings</title>
   <link rel="icon" type="image/png" sizes="120x120" href="/assets/brand/icon-120.png">
   <link rel="stylesheet" href="/app-shell.css">
   <link rel="stylesheet" href="/theme.css">
   <link rel="stylesheet" href="/editorial.css">
   <link rel="stylesheet" href="/facilitator.css"><link rel="stylesheet" href="/quick-start-visual.css?v=quick-start-demo-20261209-2">
+  <style>
+    /* Wedding-editorial header & collapsed mobile menu */
+    header.facilitator-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.25rem;
+      padding: 0.7rem clamp(1rem, 4vw, 2.75rem);
+      background: rgba(255, 253, 248, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(190, 161, 92, 0.35);
+      box-shadow: 0 4px 18px rgba(32, 58, 49, 0.05);
+    }
+    header.facilitator-header a.brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      text-decoration: none;
+      color: #203a31;
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+    header.facilitator-header a.brand-logo img {
+      display: block;
+      width: auto;
+      height: 40px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .facilitator-brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+      min-width: 0;
+    }
+    .facilitator-brand-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: #203a31;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .facilitator-brand-sub {
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #8a6a2b;
+      margin-top: 0.12rem;
+      white-space: nowrap;
+    }
+    .facilitator-header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-shrink: 0;
+    }
+    nav.facilitator-nav {
+      display: flex;
+      align-items: center;
+      gap: clamp(1rem, 2vw, 1.85rem);
+    }
+    nav.facilitator-nav a:not(.facilitator-nav-cta) {
+      position: relative;
+      text-decoration: none;
+      color: #203a31;
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      padding: 0.3rem 0;
+      white-space: nowrap;
+      transition: color 0.2s ease;
+    }
+    nav.facilitator-nav a:not(.facilitator-nav-cta)::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1.5px;
+      background: #bea15c;
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 0.22s ease;
+    }
+    nav.facilitator-nav a:not(.facilitator-nav-cta):hover {
+      color: #8a6a2b;
+    }
+    nav.facilitator-nav a:not(.facilitator-nav-cta):hover::after {
+      transform: scaleX(1);
+    }
+    header.facilitator-header a.facilitator-nav-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.48rem 1.05rem;
+      min-height: 36px;
+      border-radius: 999px;
+      background: #203a31;
+      color: #fffdf8;
+      border: 1.5px solid #bea15c;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-decoration: none;
+      white-space: nowrap;
+      line-height: 1;
+      box-shadow: 0 2px 8px rgba(32, 58, 49, 0.12);
+      transition: background-color 0.2s ease, transform 0.18s ease;
+    }
+    header.facilitator-header a.facilitator-nav-cta:hover {
+      background: #2c4f43;
+      color: #fffdf8;
+      transform: translateY(-1px);
+    }
+    header.facilitator-header a.facilitator-nav-cta:focus-visible,
+    .facilitator-menu-toggle:focus-visible {
+      outline: 3px solid #bea15c;
+      outline-offset: 2px;
+    }
+    .facilitator-menu-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.85rem;
+      min-height: 36px;
+      border-radius: 999px;
+      border: 1px solid rgba(190, 161, 92, 0.75);
+      background: #fffdf8;
+      color: #203a31;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    @media (max-width: 860px) {
+      .facilitator-menu-toggle {
+        display: inline-flex;
+      }
+      nav.facilitator-nav {
+        display: none;
+      }
+      nav.facilitator-nav.is-open {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.15rem;
+        flex-basis: 100%;
+        width: 100%;
+        padding: 0.6rem 0.25rem 0.35rem;
+        border-top: 1px solid rgba(190, 161, 92, 0.3);
+      }
+      nav.facilitator-nav.is-open a {
+        width: 100%;
+        padding: 0.55rem 0.25rem;
+      }
+    }
+    @media (max-width: 460px) {
+      .facilitator-brand-sub {
+        display: none;
+      }
+      header.facilitator-header a.brand-logo img {
+        height: 34px;
+      }
+      header.facilitator-header a.facilitator-nav-cta {
+        padding: 0.44rem 0.85rem;
+        font-size: 0.8rem;
+      }
+      .facilitator-menu-toggle {
+        padding: 0.44rem 0.72rem;
+        font-size: 0.8rem;
+      }
+    }
+
+    /* Keep the mobile menu at the top left, with sign-in on the right. */
+    @media (max-width: 860px) {
+      header.facilitator-header { gap: 0.5rem; }
+      header.facilitator-header .facilitator-menu-toggle { order: 0; flex-shrink: 0; }
+      header.facilitator-header a.brand-logo { order: 1; flex: 1 1 0; min-width: 0; }
+      header.facilitator-header .facilitator-header-right { order: 2; margin-left: auto; }
+      header.facilitator-header nav.facilitator-nav { order: 3; }
+    }
+    @media (max-width: 460px) {
+      header.facilitator-header { padding-inline: 0.65rem; }
+      .facilitator-brand-title { font-size: 0.85rem; }
+      header.facilitator-header a.brand-logo { gap: 0.35rem; }
+    }
+    #facilitator-couple-preview-caption {
+      text-align: left;
+      font-size: 1rem;
+      line-height: 1.65;
+      margin: 0 0 1rem;
+    }
+
+    /* Flowing narrative & collapsed conversation pitch */
+    .story-flow {
+      max-width: 72ch;
+      font-size: 1.04rem;
+      line-height: 1.78;
+    }
+    .story-flow p + p {
+      margin-top: 1.1rem;
+    }
+    .story-callout {
+      margin: 1.5rem 0;
+      padding: 1.15rem 1.4rem;
+      border-left: 3px solid var(--gold, #bea15c);
+      background: rgba(255, 253, 248, 0.78);
+      border-radius: 0 12px 12px 0;
+    }
+    .story-callout strong {
+      display: block;
+      margin-bottom: 0.35rem;
+      color: var(--green, #203a31);
+    }
+    details.conversation-collapse {
+      margin: 1.75rem 0 0.5rem;
+      background: #fffdf8;
+      border: 1px solid rgba(190, 161, 92, 0.5);
+      border-radius: 14px;
+      box-shadow: 0 6px 20px rgba(32, 58, 49, 0.05);
+      overflow: hidden;
+    }
+    details.conversation-collapse > summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.35rem;
+      cursor: pointer;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #203a31;
+      background: rgba(246, 243, 234, 0.65);
+    }
+    details.conversation-collapse > summary::-webkit-details-marker {
+      display: none;
+    }
+    details.conversation-collapse > summary::after {
+      content: "+";
+      font-family: system-ui, sans-serif;
+      font-size: 1.35rem;
+      font-weight: 500;
+      line-height: 1;
+      color: #8a6a2b;
+      flex-shrink: 0;
+    }
+    details.conversation-collapse[open] > summary::after {
+      content: "−";
+    }
+    .conversation-collapse-body {
+      padding: 1.25rem 1.35rem 1.4rem;
+      border-top: 1px solid rgba(190, 161, 92, 0.25);
+    }
+    .conversation-turn + .conversation-turn {
+      margin-top: 1.15rem;
+    }
+    .conversation-turn-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #8a6a2b;
+      margin-bottom: 0.35rem;
+    }
+    .conversation-quote {
+      margin: 0.3rem 0;
+      padding: 0.7rem 1rem;
+      background: #f6f3ea;
+      border-left: 3px solid #203a31;
+      border-radius: 0 10px 10px 0;
+      font-style: italic;
+      color: #203a31;
+    }
+    .conversation-branch {
+      margin-top: 0.55rem;
+      font-size: 0.92rem;
+      color: #4f5f56;
+    }
+    .story-math-list {
+      margin: 1.1rem 0 1.35rem;
+      padding-left: 1.25rem;
+    }
+    .story-math-list li {
+      margin-bottom: 0.55rem;
+    }
+    .story-step-block {
+      margin-top: 1.4rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid rgba(32, 58, 49, 0.12);
+    }
+    .story-step-block:first-child {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
+    .story-step-block h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1.15rem;
+    }
+    .story-step-block p {
+      margin: 0 0 0.5rem;
+    }
+  </style>
   <script src="/ornaments.js" defer></script>
 </head>
 <body class="facilitator-page">
   <header class="facilitator-header">
+    <button type="button" class="facilitator-menu-toggle" id="facilitator-menu-toggle" aria-expanded="false" aria-controls="facilitator-main-nav"><span aria-hidden="true">☰</span> Menu</button>
     <a class="brand brand-logo" href="/" aria-label="Join Our Wedding home">
       <img src="/assets/brand/logo-320.jpg" srcset="/assets/brand/logo-160.jpg 160w, /assets/brand/logo-320.jpg 320w, /assets/brand/logo-640.jpg 640w" sizes="112px" width="320" height="276" alt="Join Our Wedding">
+      <span class="facilitator-brand-text">
+        <span class="facilitator-brand-title">Join Our Wedding</span>
+        <span class="facilitator-brand-sub">Facilitator Programme</span>
+      </span>
     </a>
-    <nav aria-label="Main navigation">
+    <div class="facilitator-header-right">
+      <a class="facilitator-nav-cta" href="/signin.html?next=%2Freferrals.html">Sign in</a>
+    </div>
+    <nav class="facilitator-nav" id="facilitator-main-nav" aria-label="Main navigation">
       <a href="/">Home</a>
       <a href="/guide.html">Wedding guide</a>
       <a href="/referrals.html">Facilitator Dashboard</a>
-      <a class="facilitator-nav-cta" href="/signin.html?next=%2Freferrals.html">Sign in</a>
     </nav>
   </header>
 
@@ -30,12 +353,16 @@
     <section class="facilitator-hero" aria-labelledby="facilitator-title">
       <div class="facilitator-hero-inner">
         <div class="facilitator-hero-copy">
-          <p class="facilitator-eyebrow">Side hustle for connectors &amp; wedding helpers</p>
-          <h1 id="facilitator-title">Turn Evening Wedding Meetings Into a Rewarding Side Hustle</h1>
-          <p class="facilitator-lead"><span id="facilitator-earning-lead">Visit local wedding committees or engaged couples, show our sample wedding site, help them launch in about 2 minutes, and track your estimated <span data-referral-rate>2%</span> share on funds raised through their page.</span><span id="facilitator-general-lead" hidden>Visit local wedding committees or engaged couples, show our sample wedding site, and help them launch in about 2 minutes.</span></p>
+          <p class="facilitator-eyebrow">A side hustle for ordinary Kenyans</p>
+          <h1 id="facilitator-title">Earn money by introducing couples to our website</h1>
+          <div class="story-flow">
+            <p><strong>What is Join Our Wedding?</strong><br>We help couples and wedding committees raise money for weddings. Think of it as an online harambee that runs day and night. Each couple gets their own website and shares its link on WhatsApp or social media. Friends and family can contribute even when they cannot attend a committee meeting.</p>
+            <p><strong>What is a facilitator?</strong><br>A facilitator is simply someone who introduces couples planning a wedding to our website. Show them our sample wedding page, send them your personal link and help them fill in a simple form with their names, wedding date and how much they hope to raise. Our system creates their wedding page for them. If you can use WhatsApp and fill in an online form, you can do this. No coding or website design skills are needed. You do not need to organize a harambee, chase pledges, collect money or attend committee meetings. You do not even need to know someone getting married today. You can go out and find couples and wedding committees that need your help.</p>
+            <p><strong>How do you earn?</strong><br><span id="facilitator-earning-lead" hidden>You earn a <span data-referral-rate>2%</span> commission on qualifying contributions received through weddings you introduce. Your share is available as soon as guests make qualifying payments, just like the couple's share. </span><span id="facilitator-general-lead">You earn a share of qualifying contributions received through weddings you introduce. </span>Joining is free. There are no monthly targets or fixed working hours. You do not need to know how to design websites.</p>
+          </div>
           <div class="facilitator-reward" id="facilitator-reward" hidden>
             <span class="facilitator-reward-rate" data-referral-rate>2%</span>
-            <div><strong>estimated share of eligible funds raised</strong><p>Free to join &middot; Work on your own schedule &middot; No targets.</p></div>
+            <div><strong>commission on qualifying wedding contributions</strong><p>Free to join &middot; Work on your own schedule &middot; No targets.</p></div>
           </div>
           <div class="facilitator-actions">
             <a class="facilitator-button facilitator-button-primary" href="/signin.html?next=%2Freferrals.html">Become a Facilitator now <span aria-hidden="true">→</span></a>
@@ -80,18 +407,26 @@
     <section class="facilitator-section facilitator-showcase-section" aria-labelledby="website-title">
       <div class="facilitator-container">
         <div class="facilitator-section-heading">
-          <p class="facilitator-eyebrow">The platform</p>
-          <h2 id="website-title">First, what is Join Our Wedding?</h2>
-          <p>Planning a wedding is expensive, and chasing contributions across WhatsApp groups is exhausting.</p>
-          <p><strong>Join Our Wedding</strong> gives couples a <strong>free, smart wedding website</strong> (like <code>lucy-weds-joseph.joinourwedding.site</code>) to share with friends, family, workmates, and their committee.</p>
+          <p class="facilitator-eyebrow">Why couples need us</p>
+          <h2 id="website-title">A wedding harambee that does not end when the meeting ends</h2>
         </div>
-        <div class="facilitator-feature-grid">
-          <article><span aria-hidden="true">01</span><h3>One shareable page</h3><p>Couples bring their schedule, venue details, and announcements together in one place for guests.</p></article>
-          <article><span aria-hidden="true">02</span><h3>Fundraising guests enjoy</h3><p>Guests contribute toward the goal with cash gifts, DJ song bids, and a live progress bar.</p></article>
-          <article><span aria-hidden="true">03</span><h3>Supporters get a spotlight</h3><p>Local businesses, leaders, and guests can support the wedding through sponsor spaces and VIP seating.</p></article>
+        <div class="story-flow">
+          <p>Imagine Amina and David are planning a wedding. Their committee meets every week to raise money for food, transport, the venue and other expenses. Some friends live far away. Others cannot attend meetings because of work. Pledges can also get lost in busy WhatsApp groups.</p>
+          <p>With Join Our Wedding, the couple gets their own website, for example <code>amina-weds-david.joinourwedding.site</code>. The committee can share that one link with everyone. They can still hold their usual harambees and meetings.</p>
+          <p><strong>Here are the ways people can help through the website:</strong></p>
+          <ul class="story-math-list">
+            <li><strong>Wedding Fund:</strong> Give money towards the wedding. A progress bar shows how much has been raised towards the goal.</li>
+            <li><strong>Fundraising campaigns:</strong> Help pay for particular expenses, such as catering or transport.</li>
+            <li><strong>Song bidding:</strong> Make fundraising fun! Guests can bid for their favourite songs and have a say in which songs will be played on the wedding day, while contributing towards the wedding.</li>
+            <li><strong>Wedding gifts:</strong> Choose an item from the couple's gift list.</li>
+            <li><strong>Sponsorship:</strong> Businesses and well-wishers can support the wedding through available sponsor spaces.</li>
+            <li><strong>VIP seats:</strong> Reserve available special seats while supporting the wedding.</li>
+            <li><strong>Wedding details:</strong> Check the programme, find directions and confirm whether you will attend (RSVP).</li>
+          </ul>
+          <p>Every wedding starts with the same features as our sample wedding, ready for the couple to personalize. The committee has more ways to raise money, and guests have one place to find wedding information.</p>
         </div>
         <div class="facilitator-demo-link">
-          <div><strong>Tap here to explore a live sample wedding</strong></div>
+          <div><strong>See for yourself how a wedding website works</strong></div>
           <a class="facilitator-button facilitator-button-outline" href="https://showcase-wedding.joinourwedding.site/" target="_blank" rel="noopener noreferrer">Open sample wedding <span aria-hidden="true">↗</span></a>
         </div>
       </div>
@@ -100,45 +435,86 @@
     <section class="facilitator-section" aria-labelledby="role-title">
       <div class="facilitator-container">
         <div class="facilitator-section-heading">
-          <p class="facilitator-eyebrow">What the role looks like</p>
-          <h2 id="role-title">What Does a Facilitator Actually Do?</h2>
-          <p>Every evening across towns and cities, wedding committees meet at hotels, restaurants, and halls while engaged couples plan with friends and family. You step in where weddings are already being planned.</p>
+          <p class="facilitator-eyebrow">Your work as a facilitator</p>
+          <h2 id="role-title">Find a couple. Show them a sample. Share your link.</h2>
         </div>
-        <div class="facilitator-role-grid">
-          <article class="facilitator-role-card"><span class="facilitator-card-number">01</span><h3>Spot &amp; connect</h3><p>Visit evening wedding committee meetings in your area, or talk with engaged friends, MCs, DJs, and planners.</p></article>
-          <article class="facilitator-role-card"><span class="facilitator-card-number">02</span><h3>Show the sample</h3><p>Open the sample wedding on your phone so they see the live contribution bar, song bidding, and sponsor spots firsthand.</p></article>
-          <article class="facilitator-role-card"><span class="facilitator-card-number">03</span><h3>Help them launch in ~2 minutes</h3><p>Send your link, sit with them as they enter their names, date, and fund goal on their own phone, and publish.</p></article>
-          <article class="facilitator-role-card" data-referral-active hidden><span class="facilitator-card-number">04</span><h3>Earn as funds come in</h3><p>Earn <span data-referral-rate>2%</span> on eligible verified contributions raised through their published page.</p></article>
+        <div class="story-flow">
+          <p>You do not need to have friends or relatives planning a wedding. You can actively look for couples and wedding committees, just as you would look for customers in any other business.</p>
+          <ol class="story-math-list">
+            <li>Open our sample wedding on your phone and show them how people can contribute.</li>
+            <li>Send the couple your personal registration link so we know you introduced them.</li>
+            <li>Help them enter their names, wedding date and fundraising goal. They sign in using their own account and publish when ready. Filling in the basic details takes about two minutes. Our system does the rest.</li>
+          </ol>
+          <p>Once the couple has their wedding page, your main job is done. The couple and their committee are responsible for sharing their wedding link and raising money. You can move on to the next couple.</p>
+          <details class="conversation-collapse">
+            <summary>What can I say to a couple or committee?</summary>
+            <div class="conversation-collapse-body">
+              <blockquote class="conversation-quote">Congratulations on your wedding plans! Have you started your harambee? There is a website that can help you raise money even from people who cannot attend your meetings. Let me show you a sample on my phone. If you like it, I can send you a link and help you fill in a few details. Your wedding page will be created for you.</blockquote>
+              <p>Answer their questions and send your personal registration link when they are ready. Let them sign in with their own account.</p>
+            </div>
+          </details>
+          <div class="story-callout">
+            <strong>Who controls the money and the website?</strong>
+            The couple controls their account, payment details and wedding decisions. Your personal link only tells us who introduced them. It does not give you permission to edit their website unless they appoint you separately. Do not collect their wedding money through your own account.
+          </div>
+          <p data-referral-active hidden>As soon as guests make qualifying payments, your <span data-referral-rate>2%</span> share is available to you, just as the couple's share is available to them. You can see your actual earnings in your Facilitator Dashboard. You do not have to wait until the wedding day.</p>
         </div>
-        <p class="facilitator-note">You never collect money from guests or couples, and couples always use their own M-Pesa details—you simply help them get started and stay in the loop.</p>
-        <p class="facilitator-note">We will do what we can to help couples work toward their Wedding Fund target with clear progress tracking, several ways to raise funds and practical guidance.</p>
+      </div>
+    </section>
+
+    <section class="facilitator-section" aria-labelledby="find-couples-title">
+      <div class="facilitator-container">
+        <div class="facilitator-section-heading">
+          <p class="facilitator-eyebrow">Finding customers</p>
+          <h2 id="find-couples-title">Where can I find couples planning weddings?</h2>
+        </div>
+        <div class="story-flow">
+          <p>Even if you do not know a single person getting married, you can start this side hustle. Weddings are being planned all around you. Here are some places to look:</p>
+          <ul class="story-math-list">
+            <li><strong>Wedding committee meeting venues:</strong> Ask at hotels, restaurants and other places where wedding committees hold their meetings. With permission, introduce yourself to the committee chairperson or treasurer and offer to show them the website.</li>
+            <li><strong>Churches and other places of worship:</strong> Look out for public wedding announcements, banns and notice boards. Ask church officials or community leaders whether they can introduce you to couples who may be interested.</li>
+            <li><strong>WhatsApp and Facebook groups:</strong> Join relevant wedding planning, bridal, estate and community groups. Where group rules allow, share the sample wedding together with your personal referral link and explain how it can help a harambee. Interested couples should use your referral link to get started.</li>
+            <li><strong>Wedding service providers:</strong> Talk to photographers, DJs, MCs, caterers, decorators, bridal shops and wedding planners. They regularly meet couples preparing for weddings and may be willing to introduce you.</li>
+            <li><strong>Wedding fairs and bridal exhibitions:</strong> Meet couples who are actively looking for wedding services.</li>
+            <li><strong>Workplaces, chamas and social gatherings:</strong> Tell people what you do. Even if they are not getting married themselves, they may know someone who is.</li>
+          </ul>
+          <div class="story-callout"><strong>Make it part of your daily routine.</strong> For example, visit a venue, speak to a wedding service provider or introduce yourself in a relevant social group. When you meet an interested couple or committee, show them the sample wedding on your phone. If they like it, send your personal registration link. Always ask permission before addressing a meeting or contacting people, and respect anyone who is not interested.</div>
+          <p>You can look for couples in your town or anywhere else. You can even show them the sample and help them get started over WhatsApp without meeting in person.</p>
+          <a class="facilitator-button facilitator-button-outline" href="https://showcase-wedding.joinourwedding.site/" target="_blank" rel="noopener noreferrer">Open the sample wedding</a>
+        </div>
       </div>
     </section>
 
     <section class="facilitator-section facilitator-example-section" id="facilitator-example-section" aria-labelledby="examples-title">
       <div class="facilitator-container">
         <div class="facilitator-section-heading">
-          <p class="facilitator-eyebrow">Potential earnings</p>
-          <h2 id="examples-title">What Your Earnings Can Look Like</h2>
-          <p>At <span data-referral-rate>2%</span> on eligible verified contributions, here is what the math looks like as the weddings you onboard raise funds:</p>
+          <p class="facilitator-eyebrow">Examples in Kenya shillings</p>
+          <h2 id="examples-title">How much can I earn?</h2>
         </div>
-        <div class="facilitator-earnings-grid" id="facilitator-earnings">
-          <article><span>Medium Wedding Fundraiser</span><p>Wedding raises KES 500,000 → You earn</p><strong data-referral-amount="500000">KES 10,000</strong><small>from a single wedding page</small></article>
-          <article><span>Large Wedding Fundraiser</span><p>Wedding raises KES 2,000,000 → You earn</p><strong data-referral-amount="2000000">KES 40,000</strong><small>for a quick setup session</small></article>
-          <article class="facilitator-earnings-month"><span>Part-Time Monthly Pace</span><p>Help just 3 couples a week (12 weddings a month) averaging KES 500,000 each (KES 6,000,000 total raised):</p><strong data-referral-amount="6000000">KES 120,000 / month</strong><small>working flexible evening or weekend hours</small></article>
+        <div class="story-flow" id="facilitator-earnings" data-referral-active hidden>
+          <p>For these examples, we use KSh 800,000 as a conservative estimate of the average wedding budget in Kenya. A wedding budget is not necessarily the amount raised through our website. You earn when qualifying contributions come in, not simply because a couple registers. At a rate of <span data-referral-rate>2%</span>, here are some examples, assuming the amounts shown are raised through our website and qualify for commission:</p>
+          <ul class="story-math-list">
+            <li><strong>One wedding:</strong> KSh 800,000 raised — you could earn <strong data-referral-amount="800000">KES 16,000</strong>.</li>
+            <li><strong>Three weddings:</strong> KSh 2,400,000 raised in total — you could earn <strong data-referral-amount="2400000">KES 48,000</strong>.</li>
+            <li><strong>One larger wedding:</strong> KSh 2,000,000 raised — you could earn <strong data-referral-amount="2000000">KES 40,000</strong>.</li>
+            <li><strong>Twelve weddings:</strong> If you introduce three couples a week for four weeks and each raises KSh 800,000, the total is KSh 9,600,000 — you could earn <strong data-referral-amount="9600000">KES 192,000</strong>.</li>
+          </ul>
+          <p class="facilitator-note" id="facilitator-earnings-note">These are examples, not guaranteed earnings or a monthly salary. Contributions may arrive over several months. Your actual earnings are based on qualifying payments received through the website, and your share is available as soon as those payments are made. Check your Facilitator Dashboard to see your earnings.</p>
         </div>
-        <p class="facilitator-note" id="facilitator-earnings-note">Examples show estimated facilitator commissions on eligible verified contributions. Your Facilitator Dashboard tracks your estimated share from referred wedding contributions.</p>
       </div>
     </section>
 
     <section class="facilitator-section facilitator-quick-start" aria-labelledby="quick-start-title">
       <div class="facilitator-container">
         <div class="facilitator-section-heading">
-          <p class="facilitator-eyebrow">A simple moment together</p>
-          <h2 id="quick-start-title">Set them up, then enjoy your evening.</h2>
-          <p>Sit with the couple as they enter three quick details—their names, wedding date, and Wedding Fund goal—then sign in, publish, and share their ready-made page. They can personalize the rest on their own while you head to your next meeting or enjoy your evening. Below is how the couple’s setup screen looks.</p>
+          <p class="facilitator-eyebrow">What the couple sees</p>
+          <h2 id="quick-start-title">Just three simple details — about two minutes</h2>
+        </div>
+        <div class="story-flow">
+          <p>There is nothing to build or design. Just help the couple fill in their names, wedding date and how much they want to raise. They sign in and publish when ready. Our system creates their wedding page automatically. They can add more details later.</p>
         </div>
         <figure class="quick-setup-visual" aria-labelledby="facilitator-couple-preview-caption">
+          <figcaption id="facilitator-couple-preview-caption"><strong>This is all you need to help the couple fill in when you sit with them:</strong> their names, wedding date and how much they hope to raise. Once they sign in and publish their page, your main job is done. Anything else you choose to do is extra — you can help them make their harambee a great success, which can also increase your earnings.</figcaption>
           <div class="quick-setup-layout">
             <div class="quick-setup-window" role="img" aria-label="A sample of the form that the couple completes with the facilitator's help. This is not an interactive form.">
               <div class="quick-setup-browserbar" aria-hidden="true"><span class="quick-setup-browser-dot"></span><span class="quick-setup-browser-dot"></span><span class="quick-setup-browser-dot"></span><span class="quick-setup-browser-address">joinourwedding.site / start</span></div>
@@ -162,7 +538,7 @@
                     <p class="quick-setup-fund-copy">Set a starting goal for guests to see; they can change it later.</p>
                     <div class="quick-setup-fund-fields">
                       <div class="quick-setup-field"><div class="quick-setup-field-label"><span class="quick-setup-label-pill">Currency</span></div><div class="quick-setup-field-value quick-setup-select-value">KES – Kenya</div></div>
-                      <div class="quick-setup-field"><div class="quick-setup-field-label"><span class="quick-setup-label-pill">Fund goal (KES)</span></div><div class="quick-setup-field-value quick-setup-goal-value">1,400,000</div></div>
+                      <div class="quick-setup-field"><div class="quick-setup-field-label"><span class="quick-setup-label-pill">Fund goal (KES)</span></div><div class="quick-setup-field-value quick-setup-goal-value">800,000</div></div>
                     </div>
                   </fieldset>
                   <div class="quick-setup-continue">Publish my wedding</div>
@@ -178,132 +554,101 @@
                 <li><span>03</span><span>They sign in, publish, and share their page</span></li>
               </ol>
               <div class="quick-setup-ready-note">
-                <strong>That's all. Your work is finished, you can leave.</strong>
+                <strong>That's all you need to do to get them started.</strong>
                 <p>The couple can keep editing anytime after sharing their link.</p>
               </div>
             </aside>
           </div>
-          <figcaption id="facilitator-couple-preview-caption">This is how simple the process is.</figcaption>
         </figure>
-        <figure class="facilitator-process-figure" aria-labelledby="quick-start-caption">
-          <div class="facilitator-process-grid">
-            <article class="facilitator-process-card">
-              <span class="facilitator-process-number">01</span>
-              <svg viewBox="0 0 320 170" role="img" aria-labelledby="process-meet-title">
-                <title id="process-meet-title">The facilitator helps a couple start their wedding page together</title>
-                <ellipse cx="160" cy="151" rx="125" ry="10" fill="#e8e3d6"/>
-                <path d="M56 127h208l-18 13H74z" fill="#b99a5a"/>
-                <rect x="123" y="78" width="74" height="53" rx="5" fill="#203a31"/>
-                <rect x="129" y="84" width="62" height="39" rx="2" fill="#fffdf8"/>
-                <rect x="136" y="90" width="48" height="5" rx="2" fill="#e8dfc9"/>
-                <rect x="136" y="100" width="48" height="5" rx="2" fill="#e8dfc9"/>
-                <rect x="136" y="110" width="31" height="6" rx="3" fill="#bea15c"/>
-                <path d="M105 129h110l-10 9h-90z" fill="#89958a"/>
-                <circle cx="74" cy="68" r="18" fill="#ba8067"/><path d="M56 68c1-23 35-26 38 0-11-8-25-10-38 0Z" fill="#413229"/>
-                <path d="M47 126c2-33 13-43 27-43s25 10 27 43Z" fill="#315446"/>
-                <circle cx="245" cy="68" r="18" fill="#d9aa8d"/><path d="M228 68c-2-24 34-27 37-1-9-8-23-10-37 1Z" fill="#493a31"/>
-                <path d="M219 126c2-33 13-43 27-43s25 10 27 43Z" fill="#d1a4a0"/>
-                <path d="M84 105 120 91m116 14-36-14" fill="none" stroke="#ba8067" stroke-width="8" stroke-linecap="round"/>
-                <circle cx="160" cy="34" r="18" fill="#e9dfc7"/><path d="M144 35c1-21 29-24 32-1-7-8-21-9-32 1Z" fill="#493a31"/>
-                <path d="M139 67c2-15 9-22 21-22s19 7 21 22" fill="#8a6a2b"/>
-                <path d="M147 65l-3 16m26-16 4 16" stroke="#ba8067" stroke-width="5" stroke-linecap="round"/>
-              </svg>
-              <h3>Sit together</h3>
-              <p>Guide them through their names, date, and Wedding Fund goal—the rest of the template is already built.</p>
-            </article>
-            <article class="facilitator-process-card">
-              <span class="facilitator-process-number">02</span>
-              <svg viewBox="0 0 320 170" role="img" aria-labelledby="process-share-title">
-                <title id="process-share-title">A ready wedding page and a link to share</title>
-                <circle cx="250" cy="44" r="25" fill="#f0e5cd"/>
-                <path d="M241 44c-5-8 3-14 9-7l3 3 3-3c6-7 14-1 9 7l-12 12Z" fill="#a27e3a"/>
-                <rect x="53" y="23" width="183" height="125" rx="10" fill="#203a31"/>
-                <rect x="61" y="31" width="167" height="109" rx="6" fill="#fffdf8"/>
-                <rect x="70" y="40" width="149" height="19" rx="3" fill="#f3eee1"/>
-                <circle cx="79" cy="49" r="2.5" fill="#bea15c"/><circle cx="88" cy="49" r="2.5" fill="#d2c4a4"/>
-                <rect x="70" y="66" width="149" height="39" rx="3" fill="#315446"/>
-                <text x="144" y="82" text-anchor="middle" fill="#e1cf9f" font-size="6" letter-spacing="1.1" font-family="Arial,sans-serif">THEIR WEDDING</text>
-                <text x="144" y="97" text-anchor="middle" fill="#fffdf8" font-size="14" font-family="Georgia,serif">A day to remember</text>
-                <text x="78" y="117" fill="#203a31" font-size="7" font-weight="bold" font-family="Arial,sans-serif">Wedding Fund</text>
-                <rect x="78" y="122" width="86" height="5" rx="2.5" fill="#e2e5dc"/>
-                <rect x="78" y="122" width="53" height="5" rx="2.5" fill="#bea15c"/>
-                <rect x="243" y="96" width="54" height="54" rx="12" fill="#f5f0e4" stroke="#d5c8a7"/>
-                <path d="M258 124c0-9 12-12 17-3 4-9 17-6 17 3 0 8-17 18-17 18s-17-10-17-18Z" fill="#d18782"/>
-                <path d="M228 89h45m-5-5 6 5-6 5" fill="none" stroke="#8a6a2b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              <h3>They publish &amp; share</h3>
-              <p>Once published, their shareable link is live right away, and they can customize the rest of the details whenever they wish.</p>
-            </article>
-            <article class="facilitator-process-card">
-              <span class="facilitator-process-number">03</span>
-              <svg viewBox="0 0 320 170" role="img" aria-labelledby="process-evening-title">
-                <title id="process-evening-title">The facilitator moves on to a meeting or enjoys the evening</title>
-                <circle cx="246" cy="58" r="31" fill="#e5cc8e"/>
-                <path d="M211 58h-15m100 0h-15M246 23V9m0 98V93m-25-60-10-10m70 70-10-10m0-50 10-10m-70 70-10 10" stroke="#b8944e" stroke-width="3" stroke-linecap="round"/>
-                <path d="M36 132c35-17 77-17 113 0m5 0c42-16 86-15 130 0" fill="none" stroke="#c8baa0" stroke-width="2" stroke-dasharray="3 7"/>
-                <path d="M61 131h192" stroke="#203a31" stroke-width="3" stroke-linecap="round"/>
-                <circle cx="143" cy="61" r="17" fill="#ba8067"/>
-                <path d="M127 60c1-22 31-24 34 1-10-8-23-9-34-1Z" fill="#413229"/>
-                <path d="M118 122c2-32 11-45 25-45 15 0 25 13 27 45Z" fill="#315446"/>
-                <path d="m130 119-15 16m42-16 18 14" fill="none" stroke="#ba8067" stroke-width="7" stroke-linecap="round"/>
-                <rect x="173" y="105" width="20" height="26" rx="3" fill="#d1aa63" transform="rotate(-12 173 105)"/>
-                <path d="M58 142h207" stroke="#b99a5a" stroke-width="2"/>
-                <circle cx="267" cy="132" r="4" fill="#d18782"/><circle cx="279" cy="132" r="3" fill="#d9c594"/>
-              </svg>
-              <h3>Wrap up &amp; move on</h3>
-              <p>With their page live, you can head to your next meeting or enjoy the rest of your evening.</p>
-            </article>
-          </div>
-          <figcaption id="quick-start-caption">From quick setup to a live shareable link in three easy steps.</figcaption>
-        </figure>
+      </div>
+    </section>
+
+    <section class="facilitator-section" aria-labelledby="help-title">
+      <div class="facilitator-container">
+        <div class="facilitator-section-heading"><p class="facilitator-eyebrow">Optional extra help</p><h2 id="help-title">Want to offer extra help afterwards?</h2></div>
+        <div class="story-flow">
+          <p>Your main job is complete once the couple has their wedding page. Raising money is the responsibility of the couple and their committee. If you wish, you can offer the following tips, but none of this is part of your required work.</p>
+          <ul class="story-math-list">
+            <li>Encourage committee members to share the wedding link in their WhatsApp groups.</li>
+            <li>Show them how to raise money for specific expenses.</li>
+            <li>Encourage friends of the bride and groom to have fun bidding for the songs they want to hear on the wedding day.</li>
+            <li>Introduce local businesses to sponsorship opportunities.</li>
+            <li>Encourage the couple to share fundraising progress and keep their website updated.</li>
+          </ul>
+          <p>Read our <a href="/guide.html">complete wedding guide</a> for more ideas. Extra help is your choice, not a requirement.</p>
+        </div>
       </div>
     </section>
 
     <section class="facilitator-section facilitator-steps-section" aria-labelledby="steps-title">
       <div class="facilitator-container">
         <div class="facilitator-section-heading">
-          <p class="facilitator-eyebrow">A simple first referral</p>
-          <h2 id="steps-title">How to Start (Step-by-Step)</h2>
-          <p>Get your tracking links once, then onboard couples in minutes.</p>
+          <p class="facilitator-eyebrow">Getting started</p>
+          <h2 id="steps-title">How do I join?</h2>
         </div>
-        <ol class="facilitator-steps">
-          <li>
-            <span class="facilitator-step-count">01</span>
-            <div>
-              <h3>Activate your facilitator links (One-time setup)</h3>
-              <p>Sign in, go to Facilitator Dashboard, and opt in. Your personal links and ready-made WhatsApp message will appear in your dashboard.</p>
-              <a href="/signin.html?next=%2Freferrals.html">Open the Facilitator Dashboard →</a>
-            </div>
-          </li>
-          <li>
-            <span class="facilitator-step-count">02</span>
-            <div>
-              <h3>Show couples the sample wedding</h3>
-              <p>Walk them through the live sample page so they can see song bidding, sponsor spaces, and the progress bar in action.</p>
-              <a href="https://showcase-wedding.joinourwedding.site/" target="_blank" rel="noopener noreferrer">See how the sample wedding looks →</a>
-            </div>
-          </li>
-          <li>
-            <span class="facilitator-step-count">03</span>
-            <div>
-              <h3>Help them log in and publish</h3>
-              <p>Send them your pre-filled WhatsApp message. Have them log in, enter their names, wedding date, and fund goal, and click <strong>Publish</strong>—it only takes about 2 minutes!</p>
-              <a href="/signin.html?next=%2Freferrals.html">Go to your dashboard →</a>
-            </div>
-          </li>
-        </ol>
+        <div class="story-flow">
+          <div class="story-step-block">
+            <h3>1. Sign in and get your personal link</h3>
+            <p>Sign in, open your Facilitator Dashboard and join the programme. You will get your personal registration link and a message you can share. Use the link exactly as given so we know which couples you introduce.</p>
+            <a href="/signin.html?next=%2Freferrals.html">Open the Facilitator Dashboard →</a>
+          </div>
+          <div class="story-step-block">
+            <h3>2. Find couples and show them the sample</h3>
+            <p>Show couples or committee members how the sample website can help their harambee. Answer their questions without promising how much they will raise.</p>
+            <a href="https://showcase-wedding.joinourwedding.site/" target="_blank" rel="noopener noreferrer">See how the sample wedding looks →</a>
+          </div>
+          <div class="story-step-block">
+            <h3>3. Share your link and help them fill in the form</h3>
+            <p>Send your personal link and help the couple get started using their own account. Check your dashboard to follow your earnings. You can then introduce more couples or offer extra help if you wish.</p>
+            <a href="/signin.html?next=%2Freferrals.html">Go to your dashboard →</a>
+          </div>
+        </div>
       </div>
     </section>
 
     <section class="facilitator-section facilitator-final-section" aria-labelledby="ready-title">
       <div class="facilitator-container">
         <div class="facilitator-final-cta">
-          <div><h2 id="ready-title">Ready to help your first couple?</h2><p>Activate your links today, share the sample wedding, and track your estimated share of eligible contributions raised.</p></div>
+          <div><h2 id="ready-title">Ready to introduce your first couple?</h2><p>Join for free, get your personal link and introduce your first couple.</p></div>
           <a class="facilitator-button facilitator-button-light" href="/signin.html?next=%2Freferrals.html">Sign in &amp; activate my links <span aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>
   </main>
+  <script>
+    (function () {
+      const toggle = document.getElementById("facilitator-menu-toggle");
+      const nav = document.getElementById("facilitator-main-nav");
+      if (!toggle || !nav) return;
+      toggle.addEventListener("click", () => {
+        const open = toggle.getAttribute("aria-expanded") !== "true";
+        toggle.setAttribute("aria-expanded", String(open));
+        nav.classList.toggle("is-open", open);
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && nav.classList.contains("is-open")) {
+          toggle.setAttribute("aria-expanded", "false");
+          nav.classList.remove("is-open");
+          toggle.focus();
+        }
+      });
+    })();
+  </script>
+  <script>
+    (() => {
+      const rate = document.querySelector("#facilitator-reward [data-referral-rate]");
+      if (!rate) return;
+      const render = () => {
+        const percent = Number.parseFloat(rate.textContent);
+        if (!Number.isFinite(percent)) return;
+        document.querySelectorAll("[data-referral-amount]").forEach(el => {
+          el.textContent = "KSh " + (Number(el.dataset.referralAmount) * percent / 100).toLocaleString("en-KE", {maximumFractionDigits: 2});
+        });
+      };
+      new MutationObserver(render).observe(rate, {childList:true, characterData:true, subtree:true});
+      render();
+    })();
+  </script>
   <script src="/facilitator.js?v=5"></script>
   <script src="/quick-start-demo.js?v=quick-start-demo-20261209-2"></script>
   <script src="/footer.js"></script>
