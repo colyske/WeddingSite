@@ -1,4 +1,12 @@
 export function referralError(error) {
+  const lookupCode = error?.recipientLookupCode;
+  if (error?.name === "RecipientLookupError") {
+    if (lookupCode === "invalid_number") return [400, "Enter a valid Kenyan M-Pesa number."];
+    if (["provider_not_confirmed", "name_missing"].includes(lookupCode)) {
+      return [422, "Safaricom did not confirm a registered name. Your details are saved, but the recipient is not verified."];
+    }
+    return [503, "Your details are saved, but Safaricom name verification is currently unavailable. The recipient is not verified."];
+  }
   const message = String(error?.message || "");
   if (/REFERRAL_CONFLICT:/.test(message)) return [409, message.split("REFERRAL_CONFLICT:")[1].trim()];
   if (/Self referral/.test(message)) return [403, "You cannot refer your own wedding or a linked client account."];

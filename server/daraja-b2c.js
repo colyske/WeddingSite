@@ -152,26 +152,44 @@ export function maskedNameMatches(expectedName, providerName) {
   return matches(expected[0], actual[0]) && matches(expected.at(-1), actual.at(-1));
 }
 
+class RecipientLookupError extends Error {
+  constructor(code, cause) {
+    super("Safaricom recipient lookup did not complete.", { cause });
+    this.name = "RecipientLookupError";
+    this.recipientLookupCode = code;
+    // Only the numeric HTTP code is copied; never log phone, name or payload.
+    const http = /^B2C: Provider HTTP (\d{3});/.exec(String(cause?.message || ""));
+    this.providerStatus = http ? Number(http[1]) : null;
+  }
+}
+
 export async function lookupB2cRecipient(msisdn, { env = process.env, fetcher = fetch, expectedName = "" } = {}) {
   const normalized = String(msisdn || "").replace(/\D/g, "");
   const code = shortcode(env);
-  if (!/^254[17]\d{8}$/.test(normalized) || !/^\d{5,7}$/.test(code) ||
-      env.DARAJA_ENVIRONMENT !== "production" || !env.DARAJA_CONSUMER_KEY || !env.DARAJA_CONSUMER_SECRET) {
-    throw new Error("B2C: Safaricom recipient lookup is not configured for this number.");
+  if (!/^254[17]\d{8}$/.test(normalized)) throw new RecipientLookupError("invalid_number");
+  if (!/^\d{5,7}$/.test(code) || env.DARAJA_ENVIRONMENT !== "production" ||
+      !env.DARAJA_CONSUMER_KEY || !env.DARAJA_CONSUMER_SECRET) {
+    throw new RecipientLookupError("not_configured");
   }
-  const token = await oauthToken({ env, fetcher });
-  const result = await jsonResponse(fetcher, `${HOST}/mpesa/b2c/hakikisha/v1/hakikisha`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      header: { requestID: randomUUID(), timestamp: String(Math.floor(Date.now() / 1000)) },
-      body: { msisdn: normalized, shortcode: code }
-    })
-  });
+  let token;
+  try { token = await oauthToken({ env, fetcher }); }
+  catch (error) { throw new RecipientLookupError("provider_auth", error); }
+  let result;
+  try {
+    result = await jsonResponse(fetcher, `${HOST}/mpesa/b2c/hakikisha/v1/hakikisha`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        header: { requestID: randomUUID(), timestamp: String(Math.floor(Date.now() / 1000)) },
+        body: { msisdn: normalized, shortcode: code }
+      })
+    });
+  } catch (error) { throw new RecipientLookupError("provider_request", error); }
   const responseCode = findHakikishaCode(result);
   const name = findMaskedRecipientName(result);
   if (!["0", "200"].includes(responseCode) || !name || name.length > 160) {
-    throw new Error("B2C: Safaricom could not confirm a registered recipient name for this number.");
+    throw new RecipientLookupError(!responseCode ? "unrecognized_response" :
+      !["0", "200"].includes(responseCode) ? "provider_not_confirmed" : "name_missing");
   }
   return { maskedName: name, verified: true, nameMatches: expectedName ? maskedNameMatches(expectedName, name) : null, network: "safaricom" };
 }

@@ -103,7 +103,9 @@ export default async function handler(req, res) {
     }));
   } catch (error) {
     const [status, message] = referralError(error);
-    console.error("Referral request failed:", action, status);
+    if (action === "facilitator-name-lookup" && error?.name === "RecipientLookupError") {
+      console.error("Facilitator recipient check failed:", error.recipientLookupCode, error.providerStatus || "no_http_status");
+    } else console.error("Referral request failed:", action, status);
     return sendJson(res, status, { error: message });
   }
 }
