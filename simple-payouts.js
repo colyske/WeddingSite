@@ -73,6 +73,10 @@ function updateCoupleBalance(el, data, money) {
   }
 }
 export async function mountCouple(el, { weddingId, api, money, esc }) {
+  if (el.__kycRecipientRefreshHandler) {
+    document.removeEventListener("ws:kyc-saved", el.__kycRecipientRefreshHandler);
+    delete el.__kycRecipientRefreshHandler;
+  }
   const url = `/api/weddings?action=simple-payout-status&weddingId=${encodeURIComponent(weddingId)}`;
   const storage = `simple-payout-request:${weddingId}`;
   let data = await json(api, url);
@@ -117,6 +121,7 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
     </form><p data-simple-result role="status" aria-live="polite"></p>
     <h3>Your payout requests</h3><div data-simple-history>${history(data.requests || [], esc, money)}</div>`;
   const form = el.querySelector("form[data-simple-request]"), result = el.querySelector("[data-simple-result]");
+  const payoutToast = (message, bad = true) => globalThis.WSFeedback?.toast(message, bad);
   const treasurerForm = el.querySelector("[data-treasurer-profile]");
   treasurerForm.onsubmit = async event => {
     event.preventDefault();
@@ -150,7 +155,7 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
     const r = data.recipients?.find(r => r.slot === Number(form.elements.partner.value));
     const currentHash = r?.recipient_hash || data.recipient_hash;
     const stale = pending && pending.recipientHash !== currentHash;
-    if (!r || verifiedRecipient?.slot !== r.slot || verifiedRecipient?.hash !== currentHash) {
+    if (verifiedRecipient && (!r || verifiedRecipient.slot !== r.slot || verifiedRecipient.hash !== currentHash)) {
       verifiedRecipient = null;
       lookupResult.textContent = "Check the registered name before requesting a payout.";
     }
@@ -169,7 +174,43 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
       `Total balance debit: ${amount === null ? "Enter an amount" : money(amount+fee, data.currency)}. Provider costs are company overhead.`;
   };
   form.elements.amount.oninput = () => { form.elements.confirmed.checked = false; updateQuote(); };
-  form.elements.partner.onchange = () => { form.elements.confirmed.checked = false; verifiedRecipient = null; updateRecipient(); };
+  form.elements.partner.onchange = () => {
+    form.elements.confirmed.checked = false;
+    verifiedRecipient = null;
+    lookupResult.textContent = "Check the registered name before requesting a payout.";
+    updateRecipient();
+  };
+  const refreshKycRecipients = async event => {
+    if (event.detail?.weddingId && event.detail.weddingId !== weddingId) return;
+    if (pending) return; // Keep an already-submitted request's recipient snapshot unchanged.
+    const selected = Number(form.elements.partner.value);
+    const previousHash = data.recipients?.find(item => item.slot === selected)?.recipient_hash;
+    try {
+      const fresh = await json(api, url);
+      const refreshed = fresh.recipients?.find(item => item.slot === selected);
+      const namesChanged = previousHash !== (refreshed?.recipient_hash || fresh.recipient_hash);
+      data = fresh;
+      form.elements.partner.innerHTML = '<option value="">Choose a payout recipient</option>' +
+        (data.recipients || []).map(r => `<option value="${r.slot}">${esc(r.expected_name || r.label)} — ${esc(r.phone || "Phone unavailable")}</option>`).join("");
+      form.elements.partner.value = refreshed ? String(selected) : "";
+      verifiedRecipient = null;
+      form.elements.confirmed.checked = false;
+      updateRecipient();
+      updateQuote();
+      updateCoupleBalance(el, data, money);
+      submit.disabled = !data.supported || !data.kyc_complete || data.deficit_recorded;
+      lookupResult.textContent = namesChanged
+        ? "Saved names are updated in the recipient list. Check the Safaricom name again before requesting a payout."
+        : "Recipient choices are refreshed. Check the Safaricom name again before requesting a payout.";
+      payoutToast(namesChanged
+        ? "Your saved names now appear in the recipient list. Check the Safaricom name again before requesting."
+        : "Your recipient list has been refreshed. Check the Safaricom name again before requesting.", false);
+    } catch {
+      payoutToast("Your private details were saved, but the recipient list could not refresh. Use Refresh balance to try again.");
+    }
+  };
+  document.addEventListener("ws:kyc-saved", refreshKycRecipients);
+  el.__kycRecipientRefreshHandler = refreshKycRecipients;
   lookupButton.onclick = async () => {
     const slot = Number(form.elements.partner.value);
     const recipient = data.recipients?.find(item => item.slot === slot);
@@ -184,7 +225,8 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
       if (!current || current.recipient_hash !== recipient.recipient_hash) throw new Error("Recipient details changed during the check. Refresh and check again.");
       if (checked.nameMatches !== true) {
         verifiedRecipient = null;
-        lookupResult.textContent = `Safaricom’s registered name is ${checked.maskedName}, which does not match the saved recipient name. Update the wedding recipient details before requesting a payout.`;
+        lookupResult.textContent = `The name in your saved private details does not match the name Safaricom shows for this number. Check the spelling or choose the number registered to that person. Safaricom shows: ${checked.maskedName}.`;
+        payoutToast("The name in your saved private details doesn’t match the name Safaricom shows for this number. Check the name or choose that person’s registered number.");
         return;
       }
       verifiedRecipient = { slot, hash: current.recipient_hash, maskedName: checked.maskedName };
@@ -197,6 +239,7 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
     } catch (error) {
       verifiedRecipient = null;
       lookupResult.textContent = error.message || "Safaricom could not verify this number. Check that it is registered and try again.";
+      payoutToast(lookupResult.textContent);
     } finally { updateRecipient(); }
   };
   el.querySelector("[data-drain-balance]").onclick = () => {
@@ -222,6 +265,7 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
       data = fresh;
       verifiedRecipient = null;
       form.elements.confirmed.checked = false;
+      lookupResult.textContent = "Check the registered name before requesting a payout.";
       form.elements.partner.innerHTML = '<option value="">Choose a payout recipient</option>' +
         (data.recipients || []).map(r => `<option value="${r.slot}">${esc(r.expected_name || r.label)} — ${esc(r.phone || "Phone unavailable")}</option>`).join("");
       form.elements.partner.value = selected;
@@ -288,7 +332,11 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
         form.elements.partner.disabled = false;
         form.elements.confirmed.checked = false;
       }
-      result.textContent = error.message + (pending ? " Retry unchanged; do not create a second request." : "");
+      const message = /does not match the name Safaricom shows/i.test(error.message || "")
+        ? "The name in your saved private details doesn’t match the name Safaricom shows for this number. Check the name or choose that person’s registered number, save, and check again."
+        : error.message || "The payout could not be requested. Check the details and try again.";
+      result.textContent = message + (pending ? " Retry unchanged; do not create a second request." : "");
+      payoutToast(result.textContent);
       button.disabled = false;
     }
   };

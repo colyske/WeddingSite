@@ -139,14 +139,17 @@ function findHakikishaCode(value, depth = 0) {
 export function maskedNameMatches(expectedName, providerName) {
   const normalize = value => String(value || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().split(/[^a-z0-9*]+/).filter(Boolean);
-  const expected = normalize(expectedName), actual = normalize(providerName);
-  if (!expected.length || expected.length !== actual.length) return false;
-  return actual.every((part, index) => {
-    const known = expected[index];
-    if (!part.includes("*")) return part === known;
-    const prefix = part.split("*")[0];
+  const expected = normalize(expectedName), actual = normalize(providerName).filter(part => !/^\d+$/.test(part));
+  if (expected.length < 2 || actual.length < 2) return false;
+  const matches = (known, shown) => {
+    if (!shown.includes("*")) return shown === known;
+    const prefix = shown.split("*")[0];
     return Boolean(prefix) && known.startsWith(prefix) && known.length > prefix.length;
-  });
+  };
+  // Hakikisha masks names and may omit middle names. Verify both ends of the
+  // legal name while allowing the provider to return a different number of
+  // middle-name tokens.
+  return matches(expected[0], actual[0]) && matches(expected.at(-1), actual.at(-1));
 }
 
 export async function lookupB2cRecipient(msisdn, { env = process.env, fetcher = fetch, expectedName = "" } = {}) {

@@ -981,7 +981,7 @@ export default async function handler(req, res) {
           return sendJson(res, 409, { error: "Safaricom’s registered name changed since the check. Check the current name and confirm again." });
         }
         if (providerCheck.nameMatches !== true) {
-          return sendJson(res, 409, { error: "The name on the saved wedding details does not match Safaricom’s registered name. Correct the saved recipient details before requesting a payout." });
+          return sendJson(res, 409, { error: "The name in your saved private details does not match the name Safaricom shows for this phone number. Correct the name or choose the number registered to that person, then check again." });
         }
         const id = await supabaseRequest("/rest/v1/rpc/simple_payout_submit", {
           ...opts, method: "POST", body: { p_key: body.key, p_wedding: weddingId, p_amount: body.amountMinor,

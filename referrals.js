@@ -256,9 +256,11 @@
       const result = await WSReferrals.request("facilitator-name-lookup", { confirmed: true });
       status.textContent = result.nameMatches === true
         ? `Safaricom’s registered name is ${result.maskedName} and matches your saved name.`
-        : `Safaricom’s registered name is ${result.maskedName}, which does not match your saved name. Update the details before using this payout number.`;
+        : `The name in your facilitator details does not match the name Safaricom shows for this number. Check the spelling or use the number registered to you. Safaricom shows: ${result.maskedName}.`;
+      if (result.nameMatches !== true) globalThis.WSFeedback?.toast("The name in your facilitator details doesn’t match Safaricom’s name for this number. Check your name or use your registered number.", true);
     } catch (error) {
       status.textContent = error.message || "Safaricom could not confirm this number. Check that it is registered on M-Pesa.";
+      globalThis.WSFeedback?.toast(status.textContent, true);
     } finally { button.disabled = false; }
   });
 
