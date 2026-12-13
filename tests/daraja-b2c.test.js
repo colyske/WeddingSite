@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { X509Certificate } from "node:crypto";
-import { encryptInitiatorCredential, paymentRequest, providerReadiness, oauthToken, submitPayment } from "../server/daraja-b2c.js";
+import { encryptInitiatorCredential, paymentRequest, providerReadiness, oauthToken, submitPayment, lookupB2cRecipient } from "../server/daraja-b2c.js";
 
 const id = "10000000-0000-4000-8000-000000000001";
 const env = {
@@ -87,4 +87,21 @@ test("credential encryption checks pinned certificate, validity, RSA and does no
     assert.throws(() => encryptInitiatorCredential(configured, Date.parse(cert.validFrom) - 1), /validity/);
     assert.throws(() => encryptInitiatorCredential({ ...configured, DARAJA_B2C_INITIATOR_PASSWORD: "", DARAJA_PASSKEY: "not-an-initiator" }), /credential/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("recipient lookup submits the same canonical Kenya number for local and international forms", async () => {
+  for (const digits of ["0700000001", "+254700000001", "254700000001", "0700 000 001", "00254700000001",
+    "0100000001", "+254100000001"]) {
+    const calls = [];
+    const result = await lookupB2cRecipient(digits, { env, expectedName: "Fixture Guest", fetcher: async (url, options) => {
+      calls.push({url, options});
+      return calls.length === 1 ? json({access_token: "synthetic"}) : json({ResponseCode: "0", CustomerName: "Fixture Guest"});
+    } });
+    assert.equal(JSON.parse(calls[1].options.body).body.msisdn, digits.includes("100000001") ? "254100000001" : "254700000001");
+    assert.equal(result.nameMatches,true);
+  }
+  for (const invalid of ["0200000000", "+255700000001", "07000001"]) {
+    await assert.rejects(lookupB2cRecipient(invalid,{env, fetcher: async () => assert.fail("call must not reach Safaricom")}),
+      {recipientLookupCode: "invalid_number"});
+  }
 });
