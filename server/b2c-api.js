@@ -2,6 +2,7 @@ import { authenticatedUser, methodOnly, sendJson, supabaseConfig, supabaseReques
 import { timingSafeEqual } from "node:crypto";
 import { b2cReadiness, dispatchB2c, receiveB2cCallback, runB2cWorker } from "./b2c.js";
 import { lookupB2cRecipient } from "./daraja-b2c.js";
+import { inspectB2cPilot } from "./b2c-pilot.js";
 
 const uuid = value => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value || ""));
 const rpc = (name, token, body = {}) => supabaseRequest(`/rest/v1/rpc/${name}`, { method: "POST", token, body });
@@ -39,6 +40,15 @@ export default async function handler(req, res) {
     if (action === "readiness" || action === "policy") {
       if (!methodOnly(req, res, "GET")) return;
       return sendJson(res, 200, { policy: await rpc("owner_get_b2c_policy", session.token), readiness: b2cReadiness() });
+    }
+    if (action === "pilot-readiness") {
+      if (!methodOnly(req, res, "GET")) return;
+      if (!uuid(req.query.wedding)) return sendJson(res, 400, { error: "Wedding required." });
+      await rpc("owner_get_b2c_policy", session.token);
+      const readiness = b2cReadiness();
+      const serviceRpc = (name, body) => supabaseRequest(`/rest/v1/rpc/${name}`, { method: "POST", service: true, body });
+      return sendJson(res, 200, await inspectB2cPilot({ weddingId: req.query.wedding, rpc: serviceRpc,
+        providerReady: readiness.ready, automaticApprovalGate: readiness.autoApprovalGate }));
     }
     if (action === "controls") {
       if (!methodOnly(req, res, "GET")) return;

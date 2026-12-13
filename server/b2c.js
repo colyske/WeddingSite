@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { supabaseRequest } from "./supabase.js";
+import { inspectB2cPilot } from "./b2c-pilot.js";
 import { encryptInitiatorCredential, oauthToken, paymentRequest, providerReadiness, submitPayment, validConversation } from "./daraja-b2c.js";
 
 export const capabilityHash = value => createHash("sha256").update(value).digest("hex");
@@ -85,6 +86,12 @@ export async function receiveB2cCallback(dispatchId, token, kind, body, { rpc = 
 }
 
 export async function runB2cWorker({ env = process.env, rpc = rpcDefault, fetcher = fetch, encryptCredential } = {}) {
+  // Setting the one-wedding shadow mode cannot dispatch even if both gates are accidentally on.
+  if (env.DARAJA_B2C_SHADOW_WEDDING_ID !== undefined) {
+    const readiness = b2cReadiness(env);
+    return inspectB2cPilot({ weddingId: env.DARAJA_B2C_SHADOW_WEDDING_ID, rpc,
+      providerReady: readiness.ready, automaticApprovalGate: readiness.autoApprovalGate });
+  }
   await rpc("b2c_mark_stale", {}, undefined, true);
   if (!b2cReadiness(env).ready) return { held: true, reason: "deployment_prerequisites" };
   const candidates = await rpc("b2c_candidates", {}, undefined, true);
