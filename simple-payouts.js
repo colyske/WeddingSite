@@ -1,4 +1,5 @@
 import { kesToMinor, minorToKes } from "./manual-payout-setup.js";
+import { displayKenyanNumber, validNumberConfirmation, PAYOUT_NUMBER_RISK_NOTICE } from "./payout-recipient-number.js";
 
 const reasons = { recipient_check: "Recipient details need checking", funds_review: "Balance or fees need review",
   operator_unavailable: "Waiting for an operator", outcome_uncertain: "Transfer outcome uncertain — do not resend",
@@ -17,6 +18,7 @@ async function json(api, url, body) {
   if (!response.ok) {
     const error = new Error(data.error || "Payout service unavailable. Refresh history before retrying.");
     error.status = response.status;
+    error.canConfirmNumber = data.canConfirmNumber === true;
     throw error;
   }
   return data;
@@ -112,11 +114,18 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
       <button type="button" data-drain-balance>Use full remaining balance after processing fee</button>
       <p data-withdrawal-quote></p>
       <label>Send to<select name="partner" required><option value="">Choose a payout recipient</option>
-        ${(data.recipients || []).map(r => `<option value="${r.slot}">${esc(r.expected_name || r.label)} — ${esc(r.phone || "Phone unavailable")}</option>`).join("")}</select></label>
+        ${(data.recipients || []).map(r => `<option value="${r.slot}">${esc(r.expected_name || r.label)} — ${esc(displayKenyanNumber(r.phone) || "Phone unavailable")}</option>`).join("")}</select></label>
       <p data-selected-recipient></p>
       <button type="button" data-lookup-recipient>Check registered name with Safaricom</button>
       <p data-lookup-result role="status" aria-live="polite">Check the registered name before requesting a payout.</p>
-      <label><input name="confirmed" type="checkbox" required> I confirm Safaricom’s checked recipient name matches the person I intend to pay, the full phone and amount are correct, and I consent to this destination. I understand the customer processing fee and total balance debit.</label>
+      <fieldset data-phone-fallback hidden disabled>
+        <legend>Confirm the M-Pesa number</legend>
+        <p>Safaricom couldn't check the registered name. Enter the saved number twice. This sends your request for staff review, not payment.</p>
+        <label>M-Pesa number (+254)<input name="phoneFirst" type="tel" inputmode="tel" placeholder="+2547XXXXXXXX" pattern="\\+254[17][0-9]{8}" maxlength="13" required data-contact-allowed autocomplete="off"></label>
+        <label>Enter M-Pesa number again<input name="phoneSecond" type="tel" inputmode="tel" placeholder="+2547XXXXXXXX" pattern="\\+254[17][0-9]{8}" maxlength="13" required data-contact-allowed autocomplete="off"></label>
+        <label><input name="phoneRiskAccepted" type="checkbox" required> ${esc(PAYOUT_NUMBER_RISK_NOTICE)}</label>
+      </fieldset>
+      <label><input name="confirmed" type="checkbox" required> <span data-recipient-attestation></span></label>
       <button type="submit"${!data.supported || !data.kyc_complete || data.deficit_recorded ? " disabled" : ""}>Request payout</button>
     </form><p data-simple-result role="status" aria-live="polite"></p>
     <h3>Your payout requests</h3><div data-simple-history>${history(data.requests || [], esc, money)}</div>`;
@@ -137,7 +146,7 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
       treasurer = saved.profile;
       data = await json(api, url);
       form.elements.partner.innerHTML = '<option value="">Choose a payout recipient</option>' +
-        (data.recipients || []).map(r => `<option value="${r.slot}">${esc(r.expected_name || r.label)} — ${esc(r.phone || "Phone unavailable")}</option>`).join("");
+        (data.recipients || []).map(r => `<option value="${r.slot}">${esc(r.expected_name || r.label)} — ${esc(displayKenyanNumber(r.phone) || "Phone unavailable")}</option>`).join("");
       form.elements.partner.value = "3";
       form.elements.confirmed.checked = false;
       updateRecipient();
@@ -151,18 +160,42 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
   const lookupButton = form.querySelector("[data-lookup-recipient]");
   const lookupResult = form.querySelector("[data-lookup-result]");
   let verifiedRecipient = null;
+  let fallbackRecipient = null;
+  const fallbackFields = form.querySelector("[data-phone-fallback]");
+  const attestation = form.querySelector("[data-recipient-attestation]");
+  const verifiedConsent = "I confirm the registered name matches the person I intend to pay, the full number and amount are correct, and I consent to this destination and the fee.";
+  const fallbackConsent = "I confirm the intended recipient, amount and fee. I understand this request needs staff review.";
+  function resetFallback() {
+    fallbackRecipient = null;
+    fallbackFields.hidden = true;
+    fallbackFields.disabled = true;
+    form.elements.phoneFirst.value = "";
+    form.elements.phoneSecond.value = "";
+    form.elements.phoneRiskAccepted.checked = false;
+    attestation.textContent = verifiedConsent;
+  }
+  function showFallback(recipient) {
+    if (!recipient?.recipient_hash || !recipient?.slot) return;
+    fallbackRecipient = { slot: recipient.slot, hash: recipient.recipient_hash };
+    fallbackFields.disabled = false;
+    fallbackFields.hidden = false;
+    attestation.textContent = fallbackConsent;
+    form.elements.confirmed.checked = false;
+  }
+  resetFallback();
   const updateRecipient = () => {
     const r = data.recipients?.find(r => r.slot === Number(form.elements.partner.value));
     const currentHash = r?.recipient_hash || data.recipient_hash;
     const stale = pending && pending.recipientHash !== currentHash;
+    if (fallbackRecipient && (!r || fallbackRecipient.slot !== r.slot || fallbackRecipient.hash !== currentHash)) resetFallback();
     if (verifiedRecipient && (!r || verifiedRecipient.slot !== r.slot || verifiedRecipient.hash !== currentHash)) {
       verifiedRecipient = null;
       lookupResult.textContent = "Check the registered name before requesting a payout.";
     }
-    lookupButton.disabled = !r?.phone || !r?.expected_name || Boolean(pending?.maskedRecipientName);
+    lookupButton.disabled = !r?.phone || !r?.expected_name || Boolean(pending);
     el.querySelector("[data-selected-recipient]").textContent = stale ?
       "The recipient version changed after your pending request. Never substitute edited details. Retry the original request unchanged to establish its outcome; a new request requires refreshed consent." :
-      r?.expected_name && r?.phone ? `Intended recipient: ${r.expected_name}. Destination M-Pesa phone: ${r.phone}.` :
+      r?.expected_name && r?.phone ? `Intended recipient: ${r.expected_name}. Destination M-Pesa phone: ${displayKenyanNumber(r.phone)}.` :
       "Select a recipient with an established expected name and full phone.";
   };
   const updateQuote = () => {
@@ -177,6 +210,7 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
   form.elements.partner.onchange = () => {
     form.elements.confirmed.checked = false;
     verifiedRecipient = null;
+    resetFallback();
     lookupResult.textContent = "Check the registered name before requesting a payout.";
     updateRecipient();
   };
@@ -191,9 +225,10 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
       const namesChanged = previousHash !== (refreshed?.recipient_hash || fresh.recipient_hash);
       data = fresh;
       form.elements.partner.innerHTML = '<option value="">Choose a payout recipient</option>' +
-        (data.recipients || []).map(r => `<option value="${r.slot}">${esc(r.expected_name || r.label)} — ${esc(r.phone || "Phone unavailable")}</option>`).join("");
+        (data.recipients || []).map(r => `<option value="${r.slot}">${esc(r.expected_name || r.label)} — ${esc(displayKenyanNumber(r.phone) || "Phone unavailable")}</option>`).join("");
       form.elements.partner.value = refreshed ? String(selected) : "";
       verifiedRecipient = null;
+      resetFallback();
       form.elements.confirmed.checked = false;
       updateRecipient();
       updateQuote();
@@ -216,13 +251,16 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
     const recipient = data.recipients?.find(item => item.slot === slot);
     if (!recipient || lookupButton.disabled) return;
     lookupButton.disabled = true;
+    verifiedRecipient = null;
+    resetFallback();
+    form.elements.confirmed.checked = false;
     lookupResult.textContent = "Checking the number with Safaricom…";
     try {
       const checked = await json(api, "/api/admin?b2c=1&action=lookup-recipient", {
         weddingId, partnerSlot: slot, confirmed: true
       });
       const current = data.recipients?.find(item => item.slot === slot);
-      if (!current || current.recipient_hash !== recipient.recipient_hash) throw new Error("Recipient details changed during the check. Refresh and check again.");
+      if (Number(form.elements.partner.value) !== slot || !current || current.recipient_hash !== recipient.recipient_hash) throw new Error("Recipient details changed during the check. Refresh and check again.");
       if (checked.nameMatches !== true) {
         verifiedRecipient = null;
         lookupResult.textContent = `The name in your saved private details does not match the name Safaricom shows for this number. Check the spelling or choose the number registered to that person. Safaricom shows: ${checked.maskedName}.`;
@@ -238,6 +276,10 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
       lookupResult.textContent = `Safaricom’s registered name: ${checked.maskedName}. Compare it with the intended recipient, then confirm below.`;
     } catch (error) {
       verifiedRecipient = null;
+      const selected = data.recipients?.find(item => item.slot === Number(form.elements.partner.value));
+      if (error.canConfirmNumber && selected?.slot === slot && selected.recipient_hash === recipient.recipient_hash) {
+        showFallback(selected);
+      }
       lookupResult.textContent = error.message || "Safaricom could not verify this number. Check that it is registered and try again.";
       payoutToast(lookupResult.textContent);
     } finally { updateRecipient(); }
@@ -264,10 +306,11 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
         priorHash !== freshHash)) form.elements.confirmed.checked = false;
       data = fresh;
       verifiedRecipient = null;
+      resetFallback();
       form.elements.confirmed.checked = false;
       lookupResult.textContent = "Check the registered name before requesting a payout.";
       form.elements.partner.innerHTML = '<option value="">Choose a payout recipient</option>' +
-        (data.recipients || []).map(r => `<option value="${r.slot}">${esc(r.expected_name || r.label)} — ${esc(r.phone || "Phone unavailable")}</option>`).join("");
+        (data.recipients || []).map(r => `<option value="${r.slot}">${esc(r.expected_name || r.label)} — ${esc(displayKenyanNumber(r.phone) || "Phone unavailable")}</option>`).join("");
       form.elements.partner.value = selected;
       updateRecipient();
       updateCoupleBalance(el, data, money);
@@ -282,7 +325,10 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
     form.elements.amount.value = minorToKes(pending.amountMinor);
     form.elements.partner.value = String(pending.partner);
     const savedRecipient = data.recipients?.find(r => r.slot === pending.partner);
-    if (pending.maskedRecipientName && savedRecipient?.recipient_hash === pending.recipientHash) {
+    if (pending.confirmationMode === "self_confirmed" && savedRecipient?.recipient_hash === pending.recipientHash) {
+      showFallback(savedRecipient);
+      lookupResult.textContent = "Confirm the same number again to check your original request. This won’t create a second payout.";
+    } else if (pending.maskedRecipientName && savedRecipient?.recipient_hash === pending.recipientHash) {
       verifiedRecipient = { slot: pending.partner, hash: pending.recipientHash, maskedName: pending.maskedRecipientName };
       lookupResult.textContent = `Safaricom’s registered name checked: ${pending.maskedRecipientName}. Confirm the details below to retry unchanged.`;
     }
@@ -303,8 +349,11 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
         const recipient = data.recipients?.find(r => r.slot === partner);
         if (!recipient?.expected_name || !recipient?.phone || !recipient?.recipient_hash)
           throw new Error("Refresh recipient details before confirming the expected name and phone.");
-        if (!verifiedRecipient || verifiedRecipient.slot !== partner || verifiedRecipient.hash !== recipient.recipient_hash)
-          throw new Error("Check the saved number with Safaricom and confirm its registered name before requesting this payout.");
+        const useFallback = fallbackRecipient?.slot === partner && fallbackRecipient.hash === recipient.recipient_hash;
+        if (!useFallback && (!verifiedRecipient || verifiedRecipient.slot !== partner || verifiedRecipient.hash !== recipient.recipient_hash))
+          throw new Error("Check the saved number with Safaricom before requesting this payout.");
+        if (useFallback && (!validNumberConfirmation(form.elements.phoneFirst.value, form.elements.phoneSecond.value, recipient.phone) || !form.elements.phoneRiskAccepted.checked))
+          throw new Error("Enter the correct saved +254 number twice and confirm the risk notice.");
         const processingFeeMinor = data.withdrawal_processing_fee_minor ?? 0;
         const total = amountMinor+processingFeeMinor;
         if (!Number.isSafeInteger(total) || total>data.available_minor) throw new Error("Amount plus processing fee exceeds your available balance.");
@@ -312,18 +361,30 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
           throw new Error("A below-minimum amount must drain the full remaining balance including the processing fee.");
         if (data.max_payout_minor !== undefined && amountMinor>data.max_payout_minor) throw new Error("Amount exceeds the configured maximum payout.");
         pending = { key: uuid(), amountMinor, partner, confirmed: true, recipientHash: recipient.recipient_hash,
-          maskedRecipientName: verifiedRecipient.maskedName,
+          ...(useFallback ? { confirmationMode: "self_confirmed" } : { maskedRecipientName: verifiedRecipient.maskedName }),
           ...(Number.isSafeInteger(data.policy_revision) ? { processingFeeMinor, policyRevision: data.policy_revision } : {}) };
         sessionStorage.setItem(storage, JSON.stringify(pending));
       }
       button.disabled = true;
       form.elements.amount.readOnly = true;
       form.elements.partner.disabled = true;
-      await json(api, `/api/weddings?action=simple-payout-request&weddingId=${encodeURIComponent(weddingId)}`, pending);
+      let request = pending;
+      if (pending.confirmationMode === "self_confirmed") {
+        const recipient = data.recipients?.find(r => r.slot === pending.partner);
+        if (recipient?.recipient_hash !== pending.recipientHash ||
+            !validNumberConfirmation(form.elements.phoneFirst.value, form.elements.phoneSecond.value, recipient.phone) ||
+            !form.elements.phoneRiskAccepted.checked) {
+          throw new Error("Enter the saved +254 number twice and confirm the risk notice.");
+        }
+        request = { ...pending, phoneFirst: form.elements.phoneFirst.value, phoneSecond: form.elements.phoneSecond.value, riskAccepted: true };
+      }
+      const response = await json(api, `/api/weddings?action=simple-payout-request&weddingId=${encodeURIComponent(weddingId)}`, request);
       sessionStorage.removeItem(storage);
       pending = null;
       await mountCouple(el, { weddingId, api, money, esc });
-      el.querySelector("[data-simple-result]").textContent = "Payout requested. Current status and reservations are shown below; retrying never creates a second request.";
+      el.querySelector("[data-simple-result]").textContent = response.needsRecipientReview
+        ? "Payout request saved for recipient review. No transfer has been sent."
+        : "Payout requested. Current status and reservations are shown below; retrying never creates a second request.";
     } catch (error) {
       if (pending && error.status >= 400 && error.status < 500) {
         sessionStorage.removeItem(storage);

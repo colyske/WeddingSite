@@ -4,6 +4,7 @@ import { b2cReadiness, dispatchB2c, receiveB2cCallback, runB2cWorker } from "./b
 import { lookupB2cRecipient } from "./daraja-b2c.js";
 import { inspectB2cPilot } from "./b2c-pilot.js";
 import { referralError } from "./referral-errors.js";
+import { mayUsePayoutNumberFallback } from "./recipient-lookup-fallback.js";
 
 const uuid = value => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value || ""));
 const rpc = (name, token, body = {}) => supabaseRequest(`/rest/v1/rpc/${name}`, { method: "POST", token, body });
@@ -162,7 +163,7 @@ export default async function handler(req, res) {
         : code === "provider_request" && providerStatus === 404
           ? "Safaricom’s registered-name lookup endpoint was not available. Your payout details are saved, but no name was verified."
           : mapped;
-      return sendJson(res, status, { error: message });
+      return sendJson(res, status, { error: message, canConfirmNumber: mayUsePayoutNumberFallback(error) });
     }
     console.error("B2C action failed", action, error.status || "held");
     const callback = action === "result" || action === "timeout";

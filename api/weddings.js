@@ -3,6 +3,8 @@ import { requireAuth } from "../server/auth-middleware.js";
 import { referralError } from "../server/referral-errors.js";
 import handleReferrals from "../server/referrals.js";
 import { paymentAdaptersFor } from "./checkout.js";
+import { validNumberConfirmation } from "../payout-recipient-number.js";
+import { mayUsePayoutNumberFallback } from "../server/recipient-lookup-fallback.js";
 import { normalizePhone, isPhoneKeyEmail } from "../server/phone.js";
 import { isReservedLabel, isSubdomainSlug } from "../server/site-hosts.js";
 import { isShowcase } from "../server/showcase.js";
@@ -231,7 +233,12 @@ export default async function handler(req, res) {
         return sendJson(res, 500, { error: "The photo could not be saved. Your wedding details are unchanged; please try again." });
       }
     }
-    const invalidContent = req.method === "POST" && contentError(body);
+    // These two fields are private numbers, not public wedding copy. The
+    // payout endpoint validates their exact +254 format and saved destination.
+    const filteredContent = action === "simple-payout-request" && body.confirmationMode === "self_confirmed"
+      ? Object.fromEntries(Object.entries(body).filter(([key]) => key !== "phoneFirst" && key !== "phoneSecond"))
+      : body;
+    const invalidContent = req.method === "POST" && contentError(filteredContent);
     if (invalidContent) return sendJson(res, 400, { error: invalidContent });
     if (action === "address-availability") {
       if (!methodOnly(req, res, "GET")) return;
@@ -952,9 +959,15 @@ export default async function handler(req, res) {
       }
       if (action === "simple-payout-request") {
         if (!methodOnly(req, res, "POST")) return;
-        if (Object.keys(body).some(k => !["key", "amountMinor", "partner", "confirmed", "weddingId", "processingFeeMinor", "policyRevision", "recipientHash", "maskedRecipientName"].includes(k)) ||
+        const fallback = body.confirmationMode === "self_confirmed";
+        if (body.confirmationMode !== undefined && !fallback) {
+          return sendJson(res, 400, { error: "Choose a supported recipient confirmation method." });
+        }
+        if (Object.keys(body).some(k => !["key", "amountMinor", "partner", "confirmed", "weddingId", "processingFeeMinor", "policyRevision", "recipientHash", "maskedRecipientName", "confirmationMode", "phoneFirst", "phoneSecond", "riskAccepted"].includes(k)) ||
           !/^[0-9a-f]{64}$/.test(body.recipientHash || "") ||
-          typeof body.maskedRecipientName !== "string" || body.maskedRecipientName.trim().length < 2 || body.maskedRecipientName.length > 160 ||
+          (fallback ? body.riskAccepted !== true || body.maskedRecipientName !== undefined
+            : typeof body.maskedRecipientName !== "string" || body.maskedRecipientName.trim().length < 2 || body.maskedRecipientName.length > 160 ||
+              body.phoneFirst !== undefined || body.phoneSecond !== undefined || body.riskAccepted !== undefined) ||
           !UUID.test(String(body.key || "")) || !Number.isSafeInteger(body.amountMinor) || body.amountMinor<=0 ||
           ((body.processingFeeMinor !== undefined || body.policyRevision !== undefined) &&
             (!Number.isSafeInteger(body.processingFeeMinor) || body.processingFeeMinor<0 ||
@@ -969,19 +982,35 @@ export default async function handler(req, res) {
         if (!savedRecipient?.phone || savedRecipient.recipient_hash !== body.recipientHash) {
           return sendJson(res, 409, { error: "The payout recipient changed. Refresh details and check the current number again." });
         }
-        const providerCheck = await lookupB2cRecipient(savedRecipient.phone, { expectedName: savedRecipient.expected_name });
-        if (providerCheck.maskedName !== body.maskedRecipientName.trim()) {
+        if (fallback && !validNumberConfirmation(body.phoneFirst, body.phoneSecond, savedRecipient.phone)) {
+          return sendJson(res, 400, { error: "Enter the same saved M-Pesa number twice in +254 format." });
+        }
+        let providerCheck;
+        try {
+          providerCheck = await lookupB2cRecipient(savedRecipient.phone, { expectedName: savedRecipient.expected_name });
+        } catch (error) {
+          if (!fallback || !mayUsePayoutNumberFallback(error)) {
+            if (error?.name === "RecipientLookupError") {
+              return sendJson(res, 409, { error: "Safaricom could not verify the recipient. Refresh the recipient check to see the available options." });
+            }
+            throw error;
+          }
+        }
+        if (providerCheck && providerCheck.nameMatches !== true) {
+          return sendJson(res, 409, { error: "The name in your saved private details does not match the name Safaricom shows for this phone number. Correct the saved details before trying again." });
+        }
+        if (!fallback && providerCheck?.maskedName !== body.maskedRecipientName.trim()) {
           return sendJson(res, 409, { error: "Safaricom’s registered name changed since the check. Check the current name and confirm again." });
         }
-        if (providerCheck.nameMatches !== true) {
-          return sendJson(res, 409, { error: "The name in your saved private details does not match the name Safaricom shows for this phone number. Correct the name or choose the number registered to that person, then check again." });
-        }
-        const id = await supabaseRequest("/rest/v1/rpc/simple_payout_submit", {
+        const actionName = fallback ? "simple_payout_submit_self_confirmed" : "simple_payout_submit";
+        const id = await supabaseRequest(`/rest/v1/rpc/${actionName}`, {
           ...opts, method: "POST", body: { p_key: body.key, p_wedding: weddingId, p_amount: body.amountMinor,
             p_partner: body.partner, p_confirmed: true, p_recipient_hash: body.recipientHash,
-            p_processing_fee: body.processingFeeMinor ?? null, p_policy_revision: body.policyRevision ?? null }
+            p_processing_fee: body.processingFeeMinor ?? null, p_policy_revision: body.policyRevision ?? null,
+            ...(fallback ? { p_phone_first: body.phoneFirst, p_phone_second: body.phoneSecond, p_risk_accepted: true } : {})
+          }
         });
-        return sendJson(res, 201, { payoutId: id, recorded: true });
+        return sendJson(res, 201, { payoutId: id, recorded: true, ...(fallback ? { needsRecipientReview: true } : {}) });
       }
       if (action === "manual-payout-intent") {
         if (!methodOnly(req, res, "POST")) return;
