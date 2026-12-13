@@ -34,7 +34,7 @@ test("mobile fallback asks for both formats, rejects typos and records a request
     });
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
     await page.evaluate(async () => {
-      const { mountCouple } = await import("/simple-payouts.js?v=2");
+      const { mountCouple } = await import("/simple-payouts.js?v=3");
       await mountCouple(document.querySelector("main"), {
         weddingId: "550e8400-e29b-41d4-a716-446655440000", api: (url, opts) => fetch(url, opts), money: String, esc: String
       });
@@ -43,8 +43,19 @@ test("mobile fallback asks for both formats, rejects typos and records a request
     await page.locator('[name="amount"]').fill("25");
     await page.locator('[name="partner"]').selectOption("1");
     assert.equal(await second.isVisible(), false);
+    await page.evaluate(() => {
+      const fallback = document.querySelector("[data-phone-fallback]");
+      const scroll = fallback.scrollIntoView.bind(fallback);
+      fallback.scrollIntoView = options => {
+        fallback.dataset.scrollRequested = options.block;
+        scroll(options);
+      };
+    });
     await page.getByRole("button", { name: "Check registered name with Safaricom" }).click();
     await second.waitFor();
+    assert.match(await page.locator("[data-lookup-result]").innerText(), /Confirm your saved M-Pesa number in both formats/);
+    assert.equal(await page.locator("[data-phone-fallback]").getAttribute("data-scroll-requested"), "center");
+    assert.equal(await page.evaluate(() => document.activeElement.hasAttribute("data-phone-fallback-heading")), true);
     await first.fill("+254724000001");
     await second.fill("0724000002");
     await page.locator('[name="phoneRiskAccepted"]').check();

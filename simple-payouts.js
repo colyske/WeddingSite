@@ -119,7 +119,7 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
       <button type="button" data-lookup-recipient>Check registered name with Safaricom</button>
       <p data-lookup-result role="status" aria-live="polite">Check the registered name before requesting a payout.</p>
       <fieldset data-phone-fallback hidden disabled>
-        <legend>Confirm the M-Pesa number</legend>
+        <legend data-phone-fallback-heading tabindex="-1">Confirm the M-Pesa number</legend>
         <p>Safaricom couldn't check the registered name. Enter the saved number in both formats. This records a request for recipient review; it does not send money.</p>
         <label>M-Pesa number (+254)<input name="phoneFirst" type="tel" inputmode="tel" placeholder="+2547XXXXXXXX" pattern="\\+254[17][0-9]{8}" maxlength="13" required data-contact-allowed autocomplete="off"></label>
         <label>M-Pesa number again (07 or 01)<input name="phoneSecond" type="tel" inputmode="tel" placeholder="07XXXXXXXX or 01XXXXXXXX" pattern="0[17][0-9]{8}" maxlength="10" required data-contact-allowed autocomplete="off"></label>
@@ -279,6 +279,13 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
       const selected = data.recipients?.find(item => item.slot === Number(form.elements.partner.value));
       if (error.canConfirmNumber && selected?.slot === slot && selected.recipient_hash === recipient.recipient_hash) {
         showFallback(selected);
+        const message = "Safaricom couldn’t check the registered name. Confirm your saved M-Pesa number in both formats below.";
+        lookupResult.textContent = message;
+        payoutToast(message);
+        const heading = fallbackFields.querySelector("[data-phone-fallback-heading]");
+        heading.focus({ preventScroll: true });
+        fallbackFields.scrollIntoView({ block: "center", behavior: "instant" });
+        return;
       }
       lookupResult.textContent = error.message || "Safaricom could not verify this number. Check that it is registered and try again.";
       payoutToast(lookupResult.textContent);
