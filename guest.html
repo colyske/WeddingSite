@@ -46,6 +46,22 @@
     .venue-card dl { margin:.5rem 0 0; display:grid; grid-template-columns:auto 1fr; gap:.25rem .75rem; font-size:.95rem; }
     .venue-card dt { color:var(--gold); font-weight:600; }
     .venue-card dd { margin:0; }
+    /* Collapsed wedding updates disclosure */
+    .updates-disclosure > summary {
+      cursor:pointer;
+      font-weight:600;
+      color:var(--green);
+      list-style:none;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:.75rem;
+      padding:.25rem 0;
+    }
+    .updates-disclosure > summary::-webkit-details-marker { display:none; }
+    .updates-disclosure > summary::after { content:"+"; font-size:1.25rem; line-height:1; color:var(--gold); }
+    .updates-disclosure[open] > summary::after { content:"−"; }
+    .updates-disclosure-body { margin-top:.75rem; }
     /* Sticky navbar with glassmorphism */
     nav.sticky-nav {
       position: fixed;
@@ -260,12 +276,6 @@
       <div id="prewedding-display-pagination"></div>
     </section>
 
-    <!-- Couple announcements -->
-    <section id="updates" class="card wedding-updates-section" hidden>
-      <h2>Wedding updates</h2><p class="fine">The latest notes from the couple and their wedding team.</p>
-      <div id="wedding-updates-list" class="wedding-updates-list"></div>
-    </section>
-
     <!-- Fundraising campaigns -->
     <section id="campaigns" class="card" hidden>
       <h2>A gift for our next chapter</h2>
@@ -466,6 +476,18 @@
         <p id="pass-status" style="margin: 0.5rem 0 0; font-weight: 600;"></p>
         <p id="ecard-date" style="margin: 0.5rem 0 0; font-size: 0.9rem; color: var(--gold); font-weight: 600;"></p>
       </div>
+    </section>
+
+    <!-- Couple announcements (positioned near bottom, collapsed by default) -->
+    <section id="updates" class="card wedding-updates-section" hidden>
+      <h2>Wedding updates</h2>
+      <details id="updates-collapse" class="updates-disclosure">
+        <summary>View wedding updates <span id="updates-count-badge" class="fine"></span></summary>
+        <div class="updates-disclosure-body">
+          <p class="fine">The latest notes from the couple and their wedding team.</p>
+          <div id="wedding-updates-list" class="wedding-updates-list"></div>
+        </div>
+      </details>
     </section>
   </main>
 
@@ -1685,6 +1707,25 @@ const payIntent = WSPaymentIntent.create({ name: slug });
     }
   }
 
+  // Keep updates collapsed by default and expand if navigated directly to #updates
+  const updatesCollapse = $("updates-collapse");
+  const updatesList = $("wedding-updates-list");
+  const updatesBadge = $("updates-count-badge");
+  if (updatesCollapse) {
+    updatesCollapse.open = false;
+    if (location.hash === "#updates") updatesCollapse.open = true;
+    window.addEventListener("hashchange", () => {
+      if (location.hash === "#updates") updatesCollapse.open = true;
+    });
+  }
+  if (updatesList && updatesBadge) {
+    const syncUpdatesBadge = () => {
+      const count = updatesList.children.length;
+      updatesBadge.textContent = count > 0 ? `(${count})` : "";
+    };
+    new MutationObserver(syncUpdatesBadge).observe(updatesList, { childList: true });
+  }
+
   // Elegant, keyboard-friendly section menu on compact screens.
   const weddingNav = document.getElementById("wedding-nav-links");
   const weddingNavToggle = document.getElementById("wedding-nav-toggle");
@@ -1703,11 +1744,12 @@ const payIntent = WSPaymentIntent.create({ name: slug });
     });
   }
 
-  // Smooth scroll for nav links
+  // Smooth scroll for nav links (and open collapsed updates if targeted)
   document.querySelectorAll("nav.sticky-nav a").forEach(link => {
     link.addEventListener("click", e => {
       e.preventDefault();
       const id = link.getAttribute("href").slice(1);
+      if (id === "updates" && updatesCollapse) updatesCollapse.open = true;
       const el = $(id);
       if (el) el.scrollIntoView({ behavior: "smooth" });
     });
@@ -1798,4 +1840,3 @@ const payIntent = WSPaymentIntent.create({ name: slug });
 <script src="/feedback.js"></script>
 </body>
 </html>
-
