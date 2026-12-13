@@ -3,6 +3,7 @@ import { requireAuth } from "./auth-middleware.js";
 import { referralError } from "./referral-errors.js";
 import { normalizePhone } from "./phone.js";
 import { lookupB2cRecipient } from "./daraja-b2c.js";
+import { recordFacilitatorNameCheck, publicFacilitatorProfile } from "./recipient-name-evidence.js";
 
 const LEGACY_CODE = /^[a-f0-9]{32}$/i;
 const SHORT_CODE = /^[a-hjkmnp-z2-9]{4,32}$/i;
@@ -46,7 +47,7 @@ export default async function handler(req, res) {
       if (req.method === "GET") {
         const profile = await rpc("facilitator_own_payout_profile", session.token);
         return profile
-          ? sendJson(res, 200, profile)
+          ? sendJson(res, 200, publicFacilitatorProfile(profile))
           : sendJson(res, 403, { error: "Activate your facilitator dashboard before adding your details." });
       }
       let profileBody;
@@ -60,7 +61,7 @@ export default async function handler(req, res) {
         p_full_name: fullName, p_mpesa_number: mpesaNumber
       });
       return profile
-        ? sendJson(res, 200, { ok: true, ...profile })
+        ? sendJson(res, 200, { ok: true, ...publicFacilitatorProfile(profile) })
         : sendJson(res, 403, { error: "Activate your facilitator dashboard before adding your details." });
     }
     if (action === "facilitator-name-lookup") {
@@ -74,7 +75,11 @@ export default async function handler(req, res) {
       if (!/^254[17][0-9]{8}$/.test(mpesaNumber)) return sendJson(res, 409, { error: "Save a valid M-Pesa number before checking it." });
       const expectedName = profile.fullName || "";
       const result = await lookupB2cRecipient(mpesaNumber, { expectedName });
-      return sendJson(res, 200, { ...result, expectedName });
+      const evidenceRecorded = await recordFacilitatorNameCheck({ userId: session.user.id, profile, result });
+      if (profile.recipientRevision && !evidenceRecorded) {
+        return sendJson(res, 409, { error: "Your payout details changed during the name check. Reload and check the saved number again." });
+      }
+      return sendJson(res, 200, { ...result, expectedName, evidenceRecorded });
     }
     if (!["consent", "capture"].includes(action)) return sendJson(res, 404, { error: "Unknown referral action." });
     if (!methodOnly(req, res, "POST")) return;
