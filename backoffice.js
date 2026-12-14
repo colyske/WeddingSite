@@ -290,9 +290,13 @@
       const kyc = q.kyc_exceptions || [];
       const reconciliations = q.reconciliations || [];
       const payouts = q.payouts || [];
+      const workerControl = `<section class="card" id="b2c-worker-control"><h3>Automatic M-Pesa payout queue</h3>
+        <p>Use this if a couple or facilitator reports a delay. It checks the live queue using the same balance, recipient and duplicate-transfer safeguards as automatic runs. It can submit one eligible payout.</p>
+        <button type="button" id="b2c-run-queue">Run payout queue now</button>
+        <p id="b2c-run-queue-status" class="notice" role="status" aria-live="polite"></p></section>`;
       if (role === "owner") {
         const counts = q.counts || {};
-        el.innerHTML = `<h2>Operational health</h2><p class="fine">Routine exception work is assigned to Admins. The Owner view is limited to aggregate escalations; no private KYC values are shown.</p>
+        el.innerHTML = `<h2>Operational health</h2><p class="fine">Routine exception work is assigned to Admins. The Owner view is limited to aggregate escalations; no private KYC values are shown.</p>${workerControl}
           <div class="stats">${stat("Paid actions needing follow-up", counts.payment_reviews ?? 0)}${stat("KYC exceptions", counts.kyc_exceptions ?? 0)}
           ${stat("Reconciliation differences", counts.reconciliations ?? 0)}${stat("Payouts awaiting staff action", counts.payouts ?? 0)}
           ${stat("Refund / dispute holds", financial.count ?? 0)}</div>`;
@@ -327,7 +331,7 @@
         <td>${esc(event.provider)}</td><td>${esc(event.event_type)}</td><td>${esc(event.provider_payment_reference || "-")}</td>
         <td>${esc(event.reason_code || event.outcome)}${event.can_match ? `<div><input data-refund-match-contribution="${esc(event.id)}" aria-label="Contribution ID for provider event ${esc(event.id)}" placeholder="Contribution ID">
           ${btn("Match & hold", `data-refund-event="${esc(event.id)}"`)}</div>` : ""}</td></tr>`);
-      el.innerHTML = `<h2>Admin exception queue</h2><p class="fine">Work unresolved exceptions first. Paid action failures do not authorize a second charge; reconcile the verified payment before any manual fulfilment. KYC completeness is not independent identity verification.</p>
+      el.innerHTML = `<h2>Admin exception queue</h2><p class="fine">Work unresolved exceptions first. Paid action failures do not authorize a second charge; reconcile the verified payment before any manual fulfilment. KYC completeness is not independent identity verification.</p>${workerControl}
         <h3>Paid actions needing follow-up (${reviews.length})</h3>${table(["Detected", "Wedding", "Reason", "Next step"], reviewRows)}
         <h3>KYC completeness exceptions (${kyc.length})</h3>${table(["Wedding", "Date", "Next step"], kycRows)}
         <h3>Reconciliation differences (${reconciliations.length})</h3>${table(["Detected", "Wedding", "Provider", "Expected", "Reported", "Status"], reconRows)}
@@ -639,6 +643,28 @@
 
     const panel = $("panel");
     panel.addEventListener("click", async (e) => {
+      const runQueue = e.target.closest("#b2c-run-queue");
+      if (runQueue) {
+        if (!confirm("Run the automatic payout queue now? This may submit one eligible live M-Pesa transfer.")) return;
+        const status = $("b2c-run-queue-status");
+        runQueue.disabled = true;
+        status.textContent = "Checking the payout queue…";
+        try {
+          const result = await post("b2c-run-worker", { confirmed: true });
+          status.textContent = result.transferAccepted
+            ? "Transfer submitted to M-Pesa; awaiting its confirmation."
+            : result.reconciliationRequired
+              ? "Transfer outcome is uncertain and remains held. Do not retry or send manually."
+              : result.state === "no_eligible_transfer"
+                ? "Queue checked; no payout is eligible right now."
+                : result.state === "dispatch_off" || result.state === "event_trigger_disabled"
+                  ? "Automatic payout sending is currently off; no transfer was submitted."
+                  : `Queue checked: ${result.state}.`;
+        } catch (error) {
+          status.textContent = error.message || "Could not run the queue. The scheduled worker remains available.";
+        } finally { runQueue.disabled = false; }
+        return;
+      }
       const fill = e.target.closest("[data-manual-prefill]");
       if (fill) {
         const { action, values } = JSON.parse(fill.dataset.manualPrefill);
@@ -926,3 +952,4 @@
   }
   window.BO = { init };
 })();
+

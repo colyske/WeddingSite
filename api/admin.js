@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { sendJson, supabaseRequest } from "../server/supabase.js";
 import { requireRole } from "../server/auth-middleware.js";
 import { contentError } from "../server/content-policy.js";
@@ -7,6 +8,7 @@ import { manualPayoutCommand } from "../server/manual-payouts.js";
 import { darajaCollectionStatus, paymentProviderReadiness } from "./checkout.js";
 import { collectionCapabilities } from "../server/collection-capabilities.js";
 import { defaultCurrencyStatus, readPlatformDefaultCurrency } from "../server/platform-currency.js";
+import { wakeAutomaticB2cWorker } from "../server/b2c.js";
 
 import { checkProviderHealth, darajaConfiguredEnvironment, isSecurePublicOrigin } from "../server/payment-adapters.js";
 import {
@@ -180,6 +182,20 @@ export default async function handler(req, res) {
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
     const invalidContent = contentError(body);
     if (invalidContent) return sendJson(res, 400, { error: invalidContent });
+    if (action === "b2c-run-worker") {
+      if (body.confirmed !== true) return sendJson(res, 400, { error: "Confirm the payout queue run." });
+      const triggerId = randomUUID();
+      await supabaseRequest("/rest/v1/rpc/admin_audit_b2c_worker_wake", {
+        method: "POST", token, body: { p_trigger_id: triggerId }
+      });
+      const result = await wakeAutomaticB2cWorker();
+      return sendJson(res, 200, {
+        state: result.state || result.results?.[0]?.state || "queue_checked",
+        transferAccepted: result.transferAccepted === true || result.results?.some(item => item.transferAccepted === true) === true,
+        reconciliationRequired: result.reconciliationRequired === true || result.results?.some(item => item.reconciliationRequired === true) === true,
+        candidatesChecked: result.candidatesChecked ?? null
+      });
+    }
     if (action === "facilitator-payout-create") {
       if (!UUID.test(String(body.facilitatorId || "")) || !UUID.test(String(body.key || "")) ||
           !Number.isSafeInteger(body.amountMinor) || body.amountMinor < 1 || body.confirmed !== true ||
@@ -414,3 +430,4 @@ export default async function handler(req, res) {
     return sendJson(res, status, { error: message });
   }
 }
+
