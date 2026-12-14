@@ -1266,7 +1266,9 @@ window.WSCurrentWeddingSlug = slug;
       ? `Your payment for “${saved.songTitle}” is confirmed. Your support has been added to the wedding celebration.`
       : saved?.keepPrivate
         ? `Your payment of ${amountText} is confirmed. Your contribution is private.`
-        : `Your payment of ${amountText} is confirmed. Your name and contribution are in the wedding's thank-you list.`;
+      : saved?.guestName
+        ? `Your payment of ${amountText} is confirmed. Your name and contribution are in the wedding's thank-you list.`
+        : `Your payment of ${amountText} is confirmed and appears anonymously in the wedding's thank-you list.`;
     const dialog = $("payment-success-dialog");
     if (dialog && !dialog.open) dialog.showModal();
   }
