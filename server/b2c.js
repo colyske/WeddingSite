@@ -148,9 +148,14 @@ async function runOneBidPilot({ env, rpc, fetcher, encryptCredential = encryptIn
   if (!readiness.ready || !readiness.autoApprovalGate) {
     return { mode: "one_bid_pilot", state: "dispatch_off", transfersSent: false };
   }
-  const contributions = await supabaseRequest(
-    `/rest/v1/contributions?id=eq.${contributionId}&select=id,wedding_id,provider_name,provider_reference,pledged_amount_minor,currency,payment_status,verified_provider_payment,provider_fee_pending,provider_fee_minor,payment_environment,daraja_shortcode,daraja_merchant_request_id,settlement_route,funds_available_at`,
-    { service: true });
+  let contributions;
+  try {
+    contributions = await supabaseRequest(
+      `/rest/v1/contributions?id=eq.${contributionId}&select=id,wedding_id,provider_name,provider_reference,pledged_amount_minor,currency,payment_status,verified_provider_payment,provider_fee_pending,provider_fee_minor,payment_environment,daraja_shortcode,daraja_merchant_request_id,settlement_route,funds_available_at`,
+      { service: true });
+  } catch {
+    return { mode: "one_bid_pilot", state: "contribution_lookup_failed", transfersSent: false };
+  }
   const c = contributions?.[0];
   if (!c || c.provider_name !== "daraja" || c.payment_environment !== "live" ||
       c.settlement_route !== "platform_wallet" || c.payment_status !== "paid" ||
@@ -158,37 +163,57 @@ async function runOneBidPilot({ env, rpc, fetcher, encryptCredential = encryptIn
     return { mode: "one_bid_pilot", state: "confirmed_collection_missing", transfersSent: false };
   }
   if (c.provider_fee_pending || c.provider_fee_minor === null) {
-    const payment = await verifyProviderPayment("daraja", c.provider_reference, c.id,
-      c.pledged_amount_minor, c.currency, { environment: "live", shortcode: c.daraja_shortcode,
-        merchantRequestId: c.daraja_merchant_request_id });
+    let payment;
+    try {
+      payment = await verifyProviderPayment("daraja", c.provider_reference, c.id,
+        c.pledged_amount_minor, c.currency, { environment: "live", shortcode: c.daraja_shortcode,
+          merchantRequestId: c.daraja_merchant_request_id });
+    } catch {
+      return { mode: "one_bid_pilot", state: "collection_query_failed", transfersSent: false };
+    }
     if (!payment.verified || payment.providerFeeMinor === null) {
       return { mode: "one_bid_pilot", state: "collection_reconciliation_pending", transfersSent: false };
     }
-    await supabaseRequest("/rest/v1/rpc/record_verified_payment", { service: true, method: "POST", body: {
-      p_provider: payment.provider, p_provider_event_id: payment.eventId, p_contribution_id: c.id,
-      p_amount_minor: payment.amountMinor, p_currency: payment.currency, p_provider_reference: payment.reference,
-      p_provider_fee_minor: payment.providerFeeMinor, p_provider_paid_at: payment.providerPaidAt,
-      p_provider_payment_reference: payment.providerPaymentReference
-    }});
+    try {
+      await supabaseRequest("/rest/v1/rpc/record_verified_payment", { service: true, method: "POST", body: {
+        p_provider: payment.provider, p_provider_event_id: payment.eventId, p_contribution_id: c.id,
+        p_amount_minor: payment.amountMinor, p_currency: payment.currency, p_provider_reference: payment.reference,
+        p_provider_fee_minor: payment.providerFeeMinor, p_provider_paid_at: payment.providerPaidAt,
+        p_provider_payment_reference: payment.providerPaymentReference
+      }});
+    } catch {
+      return { mode: "one_bid_pilot", state: "collection_fee_record_failed", transfersSent: false };
+    }
   }
-  const prepared = await rpc("b2c_one_bid_pilot_prepare", { p_contribution: contributionId }, undefined, true);
+  let prepared;
+  try { prepared = await rpc("b2c_one_bid_pilot_prepare", { p_contribution: contributionId }, undefined, true); }
+  catch { return { mode: "one_bid_pilot", state: "pilot_prepare_failed", transfersSent: false }; }
   if (prepared?.state !== "ready") return { mode: "one_bid_pilot", ...prepared, transfersSent: false };
-  const next = await rpc("b2c_one_bid_pilot_next", { p_contribution: contributionId }, undefined, true);
+  let next;
+  try { next = await rpc("b2c_one_bid_pilot_next", { p_contribution: contributionId }, undefined, true); }
+  catch { return { mode: "one_bid_pilot", state: "pilot_queue_read_failed", transfersSent: false }; }
   if (next?.state !== "ready" || !next.id) {
     return { mode: "one_bid_pilot", ...next, transfersSent: false,
       confirmedCount: prepared.transfers?.filter(item => item.state === "confirmed").length || 0 };
   }
 
   // Prepare credentials before taking the irreversible, single-attempt claim.
-  const credential = encryptCredential(env);
-  const accessToken = await oauthToken({ env, fetcher });
+  let credential;
+  try { credential = encryptCredential(env); }
+  catch { return { mode: "one_bid_pilot", state: "security_credential_unavailable", transfersSent: false }; }
+  let accessToken;
+  try { accessToken = await oauthToken({ env, fetcher }); }
+  catch { return { mode: "one_bid_pilot", state: "daraja_authentication_failed", transfersSent: false }; }
   const callbackToken = randomBytes(32).toString("hex");
   const callbackHash = capabilityHash(callbackToken);
-  const claim = await rpc("b2c_one_bid_pilot_claim", {
-    p_id: next.id, p_hash: callbackHash,
-    p_shortcode: env.DARAJA_B2C_SHORTCODE || env.DARAJA_SHORTCODE,
-    p_command: env.DARAJA_B2C_COMMAND_ID || "BusinessPayment"
-  }, undefined, true);
+  let claim;
+  try {
+    claim = await rpc("b2c_one_bid_pilot_claim", {
+      p_id: next.id, p_hash: callbackHash,
+      p_shortcode: env.DARAJA_B2C_SHORTCODE || env.DARAJA_SHORTCODE,
+      p_command: env.DARAJA_B2C_COMMAND_ID || "BusinessPayment"
+    }, undefined, true);
+  } catch { return { mode: "one_bid_pilot", state: "pilot_claim_failed", transfersSent: false }; }
   if (claim?.claimed !== true) return { mode: "one_bid_pilot", state: claim?.state || "claim_not_acquired", transfersSent: false };
 
   const record = (kind, evidence) => rpc("b2c_one_bid_pilot_event", {
