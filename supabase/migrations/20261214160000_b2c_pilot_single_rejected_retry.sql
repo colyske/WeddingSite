@@ -39,7 +39,7 @@ begin
     return jsonb_build_object('state','provider_rejection_evidence_missing');
   end if;
   if public.simple_payout_state(t.couple_payout_id)<>'cancelled'
-    or exists(select 1 from public.simple_payout_receipts where payout_id=t.couple_payout_id) then
+    or exists(select 1 from public.simple_payout_receipts receipt where receipt.payout_id=t.couple_payout_id) then
     return jsonb_build_object('state','previous_payout_not_terminal');
   end if;
   select * into strict c from public.contributions where id=p_contribution for share;
