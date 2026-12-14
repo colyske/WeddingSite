@@ -12,6 +12,19 @@ import { paystackEnvironment, recordPaystackPayment, fetchPaystack, verifyPaysta
 
 export const config = { api: { bodyParser: false } };
 
+async function wakeVerifiedDarajaPayouts(reason) {
+  try {
+    const result = await wakeAutomaticB2cWorker();
+    console.info("Daraja automatic payout queue wake", {
+      reason, state: result?.state || result?.results?.[0]?.state || "queue_checked",
+      transferAccepted: result?.transferAccepted === true || result?.results?.some(item => item.transferAccepted === true) === true,
+      reconciliationRequired: result?.reconciliationRequired === true || result?.results?.some(item => item.reconciliationRequired === true) === true
+    });
+  } catch {
+    console.error("Daraja automatic payout queue wake failed; scheduled recovery remains active.");
+  }
+}
+
 async function rawBody(req, maxBytes = 1_000_000) {
   const chunks = [];
   let total = 0;
@@ -205,8 +218,7 @@ async function handleDarajaCallback(req, res) {
     if (contribution.payment_status !== "pending" && !recoverable) {
       if (contribution.payment_status === "paid" && contribution.verified_provider_payment === true &&
           contribution.payment_environment === "live" && contribution.currency === "KES") {
-        try { await wakeAutomaticB2cWorker(); }
-        catch { console.error("Immediate payout wake-up failed; scheduled recovery remains active."); }
+        await wakeVerifiedDarajaPayouts("duplicate_verified_callback");
       }
       return sendJson(res, 200, { received: true, processed: false });
     }
@@ -255,8 +267,7 @@ async function handleDarajaCallback(req, res) {
     if (recoverable) {
       const recovered = await recoverVerifiedDaraja(payment, contribution.id);
       if (recovered && live && contribution.currency === "KES") {
-        try { await wakeAutomaticB2cWorker(); }
-        catch { console.error("Immediate payout wake-up failed; scheduled recovery remains active."); }
+        await wakeVerifiedDarajaPayouts("recovered_payment");
       }
       return sendJson(res, 200, { received: true, processed: Boolean(recovered) });
     }
@@ -276,8 +287,7 @@ async function handleDarajaCallback(req, res) {
       }
     });
     if (recorded && live && contribution.currency === "KES") {
-      try { await wakeAutomaticB2cWorker(); }
-      catch { console.error("Immediate payout wake-up failed; scheduled recovery remains active."); }
+      await wakeVerifiedDarajaPayouts("verified_payment");
     }
     return sendJson(res, 200, { received: true, processed: Boolean(recorded) });
   } catch (error) {

@@ -161,11 +161,14 @@ async function runAutomaticPayouts({ env, rpc, fetcher, encryptCredential }) {
   try { candidates = await rpc("b2c_auto_candidates", {}, undefined, true); }
   catch { return { mode: "automatic", state: "candidate_lookup_failed", transfersSent: false }; }
   if (!Array.isArray(candidates)) return { mode: "automatic", state: "invalid_candidate_list", transfersSent: false };
+  let lastBlocker = null;
   for (const contributionId of candidates.slice(0, 50)) {
     if (typeof contributionId !== "string" || !/^[0-9a-f-]{36}$/i.test(contributionId)) continue;
     const result = await runOneBidPilot({ env, rpc, fetcher, encryptCredential, contributionId });
     if (result.transferAccepted || result.reconciliationRequired) return { ...result, mode: "automatic" };
+    if (result.state) lastBlocker = result;
   }
+  if (lastBlocker) return { ...lastBlocker, mode: "automatic", candidatesChecked: Math.min(candidates.length, 50), transfersSent: false };
   return { mode: "automatic", state: "no_eligible_transfer", candidatesChecked: Math.min(candidates.length, 50), transfersSent: false };
 }
 
