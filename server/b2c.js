@@ -146,7 +146,7 @@ async function runContributionPayout({ env, rpc, fetcher, encryptCredential = en
   }
   const readiness = b2cReadiness(env);
   if (!readiness.ready || !readiness.autoApprovalGate) {
-    return { mode: "one_bid_pilot", state: "dispatch_off", transfersSent: false };
+    return { mode: "automatic", state: "dispatch_off", transfersSent: false };
   }
   let contributions;
   try {
@@ -154,23 +154,23 @@ async function runContributionPayout({ env, rpc, fetcher, encryptCredential = en
       `/rest/v1/contributions?id=eq.${contributionId}&select=id,wedding_id,provider_name,provider_reference,pledged_amount_minor,currency,payment_status,verified_provider_payment,provider_fee_pending,provider_fee_minor,payment_environment,daraja_shortcode,daraja_merchant_request_id,settlement_route,funds_available_at`,
       { service: true });
   } catch {
-    return { mode: "one_bid_pilot", state: "contribution_lookup_failed", transfersSent: false };
+    return { mode: "automatic", state: "contribution_lookup_failed", transfersSent: false };
   }
   const c = contributions?.[0];
   if (!c || c.provider_name !== "daraja" || c.payment_environment !== "live" ||
       c.settlement_route !== "platform_wallet" || c.payment_status !== "paid" ||
       c.verified_provider_payment !== true) {
-    return { mode: "one_bid_pilot", state: "confirmed_collection_missing", transfersSent: false };
+    return { mode: "automatic", state: "confirmed_collection_missing", transfersSent: false };
   }
   if (c.provider_fee_pending || c.provider_fee_minor === null) {
     let feeAssessment;
     try {
       feeAssessment = await rpc("record_daraja_pilot_tariff_fee", { p_contribution: c.id }, undefined, true);
     } catch {
-      return { mode: "one_bid_pilot", state: "collection_fee_assessment_failed", transfersSent: false };
+      return { mode: "automatic", state: "collection_fee_assessment_failed", transfersSent: false };
     }
     if (!feeAssessment || !["assessed", "already_assessed"].includes(feeAssessment.state)) {
-      return { mode: "one_bid_pilot", state: feeAssessment?.state || "collection_fee_assessment_failed", transfersSent: false };
+      return { mode: "automatic", state: feeAssessment?.state || "collection_fee_assessment_failed", transfersSent: false };
     }
   }
   if (c.provider_fee_pending || c.provider_fee_minor === null) {
@@ -183,25 +183,25 @@ async function runContributionPayout({ env, rpc, fetcher, encryptCredential = en
   }
   let prepared;
   try { prepared = await rpc("b2c_one_bid_pilot_prepare", { p_contribution: contributionId }, undefined, true); }
-  catch { return { mode: "one_bid_pilot", state: "pilot_prepare_failed", transfersSent: false }; }
+  catch { return { mode: "automatic", state: "payout_prepare_failed", transfersSent: false }; }
   if (!prepared || !["ready", "already_staged"].includes(prepared.state)) {
-    return { mode: "one_bid_pilot", ...prepared, transfersSent: false };
+    return { mode: "automatic", ...prepared, transfersSent: false };
   }
   let next;
   try { next = await rpc("b2c_one_bid_pilot_next", { p_contribution: contributionId }, undefined, true); }
-  catch { return { mode: "one_bid_pilot", state: "pilot_queue_read_failed", transfersSent: false }; }
+  catch { return { mode: "automatic", state: "payout_queue_read_failed", transfersSent: false }; }
   if (next?.state !== "ready" || !next.id) {
-    return { mode: "one_bid_pilot", ...next, transfersSent: false,
+    return { mode: "automatic", ...next, transfersSent: false,
       confirmedCount: prepared.transfers?.filter(item => item.state === "confirmed").length || 0 };
   }
 
   // Prepare credentials before taking the irreversible, single-attempt claim.
   let credential;
   try { credential = encryptCredential(env); }
-  catch { return { mode: "one_bid_pilot", state: "security_credential_unavailable", transfersSent: false }; }
+  catch { return { mode: "automatic", state: "security_credential_unavailable", transfersSent: false }; }
   let accessToken;
   try { accessToken = await oauthToken({ env, fetcher }); }
-  catch { return { mode: "one_bid_pilot", state: "daraja_authentication_failed", transfersSent: false }; }
+  catch { return { mode: "automatic", state: "daraja_authentication_failed", transfersSent: false }; }
   const callbackToken = randomBytes(32).toString("hex");
   const callbackHash = capabilityHash(callbackToken);
   let claim;
@@ -211,8 +211,8 @@ async function runContributionPayout({ env, rpc, fetcher, encryptCredential = en
       p_shortcode: env.DARAJA_B2C_SHORTCODE || env.DARAJA_SHORTCODE,
       p_command: env.DARAJA_B2C_COMMAND_ID || "BusinessPayment"
     }, undefined, true);
-  } catch { return { mode: "one_bid_pilot", state: "pilot_claim_failed", transfersSent: false }; }
-  if (claim?.claimed !== true) return { mode: "one_bid_pilot", state: claim?.state || "claim_not_acquired", transfersSent: false };
+  } catch { return { mode: "automatic", state: "payout_claim_failed", transfersSent: false }; }
+  if (claim?.claimed !== true) return { mode: "automatic", state: claim?.state || "claim_not_acquired", transfersSent: false };
 
   const record = (kind, evidence) => rpc("b2c_one_bid_pilot_event", {
     p_id: claim.id, p_hash: callbackHash, p_kind: kind,
@@ -221,7 +221,7 @@ async function runContributionPayout({ env, rpc, fetcher, encryptCredential = en
   try {
     const request = paymentRequest({ id: claim.id, msisdn: claim.msisdn, amount_minor: claim.amount_minor,
       shortcode: claim.shortcode, command_id: claim.command_id }, callbackToken, credential, env);
-    for (const [field, action] of [["ResultURL", "pilot-result"], ["QueueTimeOutURL", "pilot-timeout"]]) {
+    for (const [field, action] of [["ResultURL", "automatic-result"], ["QueueTimeOutURL", "automatic-timeout"]]) {
       const url = new URL(request[field]);
       url.searchParams.set("action", action);
       url.searchParams.set("transfer", claim.id);
@@ -230,13 +230,13 @@ async function runContributionPayout({ env, rpc, fetcher, encryptCredential = en
     }
     const accepted = await submitPayment(request, accessToken, { env, fetcher });
     const state = await record("accepted", accepted);
-    return { mode: "one_bid_pilot", state, lane: next.lane, amountMinor: claim.amount_minor,
+    return { mode: "automatic", state, lane: next.lane, amountMinor: claim.amount_minor,
       transferAccepted: true, transferConfirmed: false };
   } catch {
     // Once claimed, do not retry an ambiguous provider submission. Reconciliation
     // or the callback must resolve it before any later attempt is considered.
     await record("uncertain", { reason: "provider_acceptance_or_persistence_uncertain" }).catch(() => {});
-    return { mode: "one_bid_pilot", state: "uncertain", lane: next.lane,
+    return { mode: "automatic", state: "uncertain", lane: next.lane,
       transferAccepted: false, reconciliationRequired: true };
   }
 }
