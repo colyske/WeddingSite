@@ -92,6 +92,22 @@ export async function runB2cWorker({ env = process.env, rpc = rpcDefault, fetche
     return inspectB2cPilot({ weddingId: env.DARAJA_B2C_SHADOW_WEDDING_ID, rpc,
       providerReady: readiness.ready, automaticApprovalGate: readiness.autoApprovalGate });
   }
+  // An explicitly bounded staging mode never runs the normal dispatch loop.
+  if (env.DARAJA_B2C_STAGE_WEDDING_ID !== undefined || env.DARAJA_B2C_STAGE_CONTRIBUTION_ID !== undefined) {
+    const validId = v => typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
+    if (!validId(env.DARAJA_B2C_STAGE_WEDDING_ID) || !validId(env.DARAJA_B2C_STAGE_CONTRIBUTION_ID)) {
+      return { mode: "staging", state: "invalid_target", transferSent: false };
+    }
+    const readiness = b2cReadiness(env);
+    if (!readiness.ready || !readiness.autoApprovalGate) {
+      return { mode: "staging", state: "automatic_policy_off", transferSent: false };
+    }
+    const staged = await rpc("stage_b2c_couple_pilot", {
+      p_wedding: env.DARAJA_B2C_STAGE_WEDDING_ID,
+      p_contribution: env.DARAJA_B2C_STAGE_CONTRIBUTION_ID
+    }, undefined, true);
+    return { ...staged, mode: "staging", transferSent: false };
+  }
   await rpc("b2c_mark_stale", {}, undefined, true);
   if (!b2cReadiness(env).ready) return { held: true, reason: "deployment_prerequisites" };
   const candidates = await rpc("b2c_candidates", {}, undefined, true);
