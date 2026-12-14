@@ -7,6 +7,7 @@ import {
 } from "../server/payment-adapters.js";
 import { recordPublicationPayment, reconcilePublicationCallback } from "../server/publication-payments.js";
 import { recoverVerifiedDaraja } from "../server/daraja-recovery.js";
+import { wakeAutomaticB2cWorker } from "../server/b2c.js";
 import { paystackEnvironment, recordPaystackPayment, fetchPaystack, verifyPaystackContext, parsePaystackJson } from "../server/paystack.js";
 
 export const config = { api: { bodyParser: false } };
@@ -195,13 +196,18 @@ async function handleDarajaCallback(req, res) {
       return sendJson(res, 400, { error: "Invalid Daraja callback reference." });
     }
     const contributions = await supabaseRequest(
-      `/rest/v1/contributions?provider_name=eq.daraja&provider_reference=eq.${encodeURIComponent(checkoutRequestId)}&select=id,pledged_amount_minor,currency,payment_status,payment_environment,daraja_shortcode,daraja_merchant_request_id&limit=1`,
+      `/rest/v1/contributions?provider_name=eq.daraja&provider_reference=eq.${encodeURIComponent(checkoutRequestId)}&select=id,pledged_amount_minor,currency,payment_status,verified_provider_payment,payment_environment,daraja_shortcode,daraja_merchant_request_id&limit=1`,
       { service: true }
     );
     const contribution = contributions?.[0];
     if (!contribution) return sendJson(res, 200, { received: true, processed: false });
     const recoverable = contribution.payment_status === "cancelled";
     if (contribution.payment_status !== "pending" && !recoverable) {
+      if (contribution.payment_status === "paid" && contribution.verified_provider_payment === true &&
+          contribution.payment_environment === "live" && contribution.currency === "KES") {
+        try { await wakeAutomaticB2cWorker(); }
+        catch { console.error("Immediate payout wake-up failed; scheduled recovery remains active."); }
+      }
       return sendJson(res, 200, { received: true, processed: false });
     }
     contributionId = contribution.id;
@@ -248,6 +254,10 @@ async function handleDarajaCallback(req, res) {
     if (!payment.verified) return sendJson(res, 200, { received: true, processed: false });
     if (recoverable) {
       const recovered = await recoverVerifiedDaraja(payment, contribution.id);
+      if (recovered && live && contribution.currency === "KES") {
+        try { await wakeAutomaticB2cWorker(); }
+        catch { console.error("Immediate payout wake-up failed; scheduled recovery remains active."); }
+      }
       return sendJson(res, 200, { received: true, processed: Boolean(recovered) });
     }
     const recorded = await supabaseRequest("/rest/v1/rpc/record_verified_payment", {
@@ -265,6 +275,10 @@ async function handleDarajaCallback(req, res) {
         p_provider_payment_reference: payment.providerPaymentReference
       }
     });
+    if (recorded && live && contribution.currency === "KES") {
+      try { await wakeAutomaticB2cWorker(); }
+      catch { console.error("Immediate payout wake-up failed; scheduled recovery remains active."); }
+    }
     return sendJson(res, 200, { received: true, processed: Boolean(recorded) });
   } catch (error) {
     console.error("Daraja callback reconciliation failed", contributionId || "unmatched");
@@ -283,3 +297,4 @@ export default async function handler(req, res) {
   if (provider === "daraja") return handleDarajaCallback(req, res);
   return sendJson(res, 400, { error: "Unknown payment provider." });
 }
+

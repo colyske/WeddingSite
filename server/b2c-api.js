@@ -1,6 +1,6 @@
 import { authenticatedUser, methodOnly, sendJson, supabaseConfig, supabaseRequest } from "./supabase.js";
 import { timingSafeEqual } from "node:crypto";
-import { b2cReadiness, dispatchB2c, receiveB2cCallback, receiveB2cOneBidPilotCallback, runB2cWorker } from "./b2c.js";
+import { b2cReadiness, dispatchB2c, receiveB2cCallback, receiveB2cOneBidPilotCallback, runB2cWorker, wakeAutomaticB2cWorker } from "./b2c.js";
 import { lookupB2cRecipient } from "./daraja-b2c.js";
 import { inspectB2cPilot } from "./b2c-pilot.js";
 import { referralError } from "./referral-errors.js";
@@ -55,6 +55,10 @@ export default async function handler(req, res) {
       if (!uuid(req.query.dispatch) || !req.body || typeof req.body !== "object" || Array.isArray(req.body) ||
         Buffer.byteLength(JSON.stringify(req.body)) > 16000) return sendJson(res, 400, { error: "Invalid callback." });
       const observation = await receiveB2cCallback(req.query.dispatch, req.query.token, action, req.body);
+      if (observation.state === "confirmed") {
+        try { await wakeAutomaticB2cWorker(); }
+        catch { console.error("Follow-up payout wake-up failed; scheduled recovery remains active."); }
+      }
       return sendJson(res, 200, { received: true, ...observation });
     }
     const session = await authenticatedUser(req);
@@ -192,3 +196,4 @@ export default async function handler(req, res) {
         : "B2C action held. Check authorization, policy revision, independently checked evidence, available custody, recipient and reservations." });
   }
 }
+

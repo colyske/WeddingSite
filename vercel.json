@@ -52,6 +52,9 @@
     }
   ],
   "functions": {
+    "api/webhooks.js": {
+      "maxDuration": 60
+    },
     "api/guest.js": {
       "includeFiles": "{guest,index}.html"
     },
@@ -89,3 +92,4 @@
     }
   ]
 }
+

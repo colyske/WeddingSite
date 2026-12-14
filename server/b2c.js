@@ -141,6 +141,17 @@ export async function runB2cWorker({ env = process.env, rpc = rpcDefault, fetche
   return { results };
 }
 
+// Event-driven wake-up used only after a verified live collection or confirmed
+// B2C transfer. The scheduled worker remains the recovery path if this invocation
+// fails or the automatic policy is disabled.
+export async function wakeAutomaticB2cWorker(options = {}) {
+  const env = options.env || process.env;
+  if (env.DARAJA_B2C_PILOT_ONLY === "true" || env.DARAJA_B2C_AUTOMATIC_ENABLED !== "true") {
+    return { mode: "automatic", state: "event_trigger_disabled", transfersSent: false };
+  }
+  return runB2cWorker(options);
+}
+
 async function runAutomaticPayouts({ env, rpc, fetcher, encryptCredential }) {
   const readiness = b2cReadiness(env);
   if (!readiness.ready || !readiness.autoApprovalGate) {
