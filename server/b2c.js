@@ -2,7 +2,6 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { supabaseRequest } from "./supabase.js";
 import { inspectB2cPilot } from "./b2c-pilot.js";
 import { encryptInitiatorCredential, oauthToken, paymentRequest, providerReadiness, submitPayment, validConversation } from "./daraja-b2c.js";
-import { verifyProviderPayment } from "./payment-adapters.js";
 
 export const capabilityHash = value => createHash("sha256").update(value).digest("hex");
 const rpcDefault = (name, body, token, service = false) =>
@@ -163,26 +162,14 @@ async function runOneBidPilot({ env, rpc, fetcher, encryptCredential = encryptIn
     return { mode: "one_bid_pilot", state: "confirmed_collection_missing", transfersSent: false };
   }
   if (c.provider_fee_pending || c.provider_fee_minor === null) {
-    let payment;
+    let feeAssessment;
     try {
-      payment = await verifyProviderPayment("daraja", c.provider_reference, c.id,
-        c.pledged_amount_minor, c.currency, { environment: "live", shortcode: c.daraja_shortcode,
-          merchantRequestId: c.daraja_merchant_request_id });
+      feeAssessment = await rpc("record_daraja_pilot_tariff_fee", { p_contribution: c.id }, undefined, true);
     } catch {
-      return { mode: "one_bid_pilot", state: "collection_query_failed", transfersSent: false };
+      return { mode: "one_bid_pilot", state: "collection_fee_assessment_failed", transfersSent: false };
     }
-    if (!payment.verified || payment.providerFeeMinor === null) {
-      return { mode: "one_bid_pilot", state: "collection_reconciliation_pending", transfersSent: false };
-    }
-    try {
-      await supabaseRequest("/rest/v1/rpc/record_verified_payment", { service: true, method: "POST", body: {
-        p_provider: payment.provider, p_provider_event_id: payment.eventId, p_contribution_id: c.id,
-        p_amount_minor: payment.amountMinor, p_currency: payment.currency, p_provider_reference: payment.reference,
-        p_provider_fee_minor: payment.providerFeeMinor, p_provider_paid_at: payment.providerPaidAt,
-        p_provider_payment_reference: payment.providerPaymentReference
-      }});
-    } catch {
-      return { mode: "one_bid_pilot", state: "collection_fee_record_failed", transfersSent: false };
+    if (!feeAssessment || !["assessed", "already_assessed"].includes(feeAssessment.state)) {
+      return { mode: "one_bid_pilot", state: feeAssessment?.state || "collection_fee_assessment_failed", transfersSent: false };
     }
   }
   let prepared;
