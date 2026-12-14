@@ -96,6 +96,9 @@ export async function runB2cWorker({ env = process.env, rpc = rpcDefault, fetche
   if (env.DARAJA_B2C_PILOT_ONLY === "true") {
     return runOneBidPilot({ env, rpc, fetcher, encryptCredential });
   }
+  if (env.DARAJA_B2C_AUTOMATIC_ENABLED === "true") {
+    return runAutomaticPayouts({ env, rpc, fetcher, encryptCredential });
+  }
   // Setting the one-wedding shadow mode cannot dispatch even if both gates are accidentally on.
   if (env.DARAJA_B2C_SHADOW_WEDDING_ID !== undefined) {
     const readiness = b2cReadiness(env);
@@ -138,9 +141,25 @@ export async function runB2cWorker({ env = process.env, rpc = rpcDefault, fetche
   return { results };
 }
 
-async function runOneBidPilot({ env, rpc, fetcher, encryptCredential = encryptInitiatorCredential }) {
-  const contributionId = env.DARAJA_B2C_PILOT_CONTRIBUTION_ID;
-  if (contributionId !== "d650bb8e-2d11-401d-beb3-dc682f726f2f") {
+async function runAutomaticPayouts({ env, rpc, fetcher, encryptCredential }) {
+  const readiness = b2cReadiness(env);
+  if (!readiness.ready || !readiness.autoApprovalGate) {
+    return { mode: "automatic", state: "dispatch_off", transfersSent: false };
+  }
+  let candidates;
+  try { candidates = await rpc("b2c_auto_candidates", {}, undefined, true); }
+  catch { return { mode: "automatic", state: "candidate_lookup_failed", transfersSent: false }; }
+  if (!Array.isArray(candidates)) return { mode: "automatic", state: "invalid_candidate_list", transfersSent: false };
+  for (const contributionId of candidates.slice(0, 50)) {
+    if (typeof contributionId !== "string" || !/^[0-9a-f-]{36}$/i.test(contributionId)) continue;
+    const result = await runOneBidPilot({ env, rpc, fetcher, encryptCredential, contributionId });
+    if (result.transferAccepted || result.reconciliationRequired) return { ...result, mode: "automatic" };
+  }
+  return { mode: "automatic", state: "no_eligible_transfer", candidatesChecked: Math.min(candidates.length, 50), transfersSent: false };
+}
+
+async function runOneBidPilot({ env, rpc, fetcher, encryptCredential = encryptInitiatorCredential, contributionId = env.DARAJA_B2C_PILOT_CONTRIBUTION_ID }) {
+  if (typeof contributionId !== "string" || !/^[0-9a-f-]{36}$/i.test(contributionId)) {
     return { mode: "one_bid_pilot", state: "pilot_target_not_configured", transfersSent: false };
   }
   const readiness = b2cReadiness(env);
@@ -175,7 +194,9 @@ async function runOneBidPilot({ env, rpc, fetcher, encryptCredential = encryptIn
   let prepared;
   try { prepared = await rpc("b2c_one_bid_pilot_prepare", { p_contribution: contributionId }, undefined, true); }
   catch { return { mode: "one_bid_pilot", state: "pilot_prepare_failed", transfersSent: false }; }
-  if (prepared?.state !== "ready") return { mode: "one_bid_pilot", ...prepared, transfersSent: false };
+  if (!prepared || !["ready", "already_staged"].includes(prepared.state)) {
+    return { mode: "one_bid_pilot", ...prepared, transfersSent: false };
+  }
   let next;
   try { next = await rpc("b2c_one_bid_pilot_next", { p_contribution: contributionId }, undefined, true); }
   catch { return { mode: "one_bid_pilot", state: "pilot_queue_read_failed", transfersSent: false }; }
@@ -245,3 +266,4 @@ export async function receiveB2cOneBidPilotCallback(transferId, token, kind, bod
   }, undefined, true);
   return { state, transferConfirmed: state === "confirmed", settled: state === "confirmed" };
 }
+

@@ -92,8 +92,8 @@ begin
     or exists(select 1 from public.manual_payout_requests r where r.wedding_id=w.id)
     or exists(select 1 from public.simple_payout_deficits d where d.wedding_id=w.id)
     or exists(select 1 from public.simple_payout_incidents i where i.provider='daraja')
-    or exists(select 1 from public.manual_payout_account_holds h join public.manual_payout_custody a on a.id=h.custody_id
-      where a.provider='daraja') then
+    or exists(select 1 from public.manual_payout_account_holds h join public.manual_payout_custody custody on custody.id=h.custody_id
+      where custody.provider='daraja') then
     return jsonb_build_object('state','outside_single_bid_pilot');
   end if;
   select * into saved from payout_setup_private.wedding_destinations
@@ -377,3 +377,4 @@ grant execute on function public.b2c_one_bid_pilot_claim(uuid,text,text,text) to
 grant execute on function public.b2c_one_bid_pilot_event(uuid,text,text,text,jsonb) to service_role;
 grant execute on function public.b2c_one_bid_pilot_context(uuid,text) to service_role;
 grant execute on function public.b2c_one_bid_pilot_next(uuid) to service_role;
+
