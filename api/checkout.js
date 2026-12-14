@@ -46,7 +46,7 @@ function configuredAdapters(currency, market) {
       markets: setOf(process.env.PAYSTACK_SUPPORTED_MARKETS)
     },
     {
-      id: "daraja", name: darajaEnvironment() === "production" ? "M-Pesa · Safaricom Daraja" : "M-Pesa · Safaricom Daraja (Sandbox)",
+      id: "daraja", name: darajaEnvironment() === "production" ? "M-Pesa" : "M-Pesa (Sandbox)",
       ready: Boolean(darajaSandboxReady),
       currencies: new Set(["KES"]),
       markets: new Set(["KE"])
@@ -656,8 +656,8 @@ async function handleCheckout(req, res) {
         paymentStatus: "pending",
         paymentId: contributionId,
         message: liveDaraja
-          ? "M-Pesa prompt sent. Check the phone you entered and approve it; the action remains pending until Safaricom confirms it."
-          : "M-Pesa sandbox STK Push sent. Check the phone you entered and approve the prompt; the action remains pending until Safaricom confirms it."
+          ? "M-Pesa prompt sent. Check the phone you entered and approve it; the action remains pending until the payment is confirmed."
+          : "M-Pesa sandbox prompt sent. Check the phone you entered and approve it; the action remains pending until the payment is confirmed."
       }
       : { provider: body.provider, checkoutUrl: checkout.url, paymentStatus: "pending", paymentId: contributionId });
   } catch (error) {
@@ -775,3 +775,4 @@ export default async function handler(req, res) {
   if (action === "custom-sponsor") return handleCustomSponsor(req, res);
   return sendJson(res, 400, { error: "Unknown action." });
 }
+

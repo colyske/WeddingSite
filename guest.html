@@ -15,15 +15,22 @@
     .past-badge { display:inline-block; padding:.25rem .75rem; border-radius:999px; background:var(--green); color:#fff; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; }
     #toast { position:fixed; left:50%; bottom:1.5rem; transform:translateX(-50%); background:#203a31; color:#fff; padding:.75rem 1.25rem; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.25); z-index:1000; max-width:90vw; }
     #toast.bad { background:#8a2a2a; }
-    #pay-dialog { border:1px solid #d8cfb4; border-radius:14px; max-width:min(440px,92vw); padding:1.25rem; }
-    #pay-dialog input, #pay-dialog select { width:100%; box-sizing:border-box; }
+    #pay-dialog { position:fixed; inset:50% auto auto 50%; transform:translate(-50%,-50%); margin:0; border:1px solid #d5bd7d; border-top:5px solid #c2a153; border-radius:28px 28px 18px 28px; max-width:min(500px,calc(100vw - 28px)); width:100%; max-height:min(90dvh,820px); overflow:auto; padding:clamp(1.2rem,4vw,2rem); color:var(--green); background:radial-gradient(ellipse at 100% 0%,#f4ead0 0,transparent 40%),#fffdf8; box-shadow:0 28px 90px #11231c55; }
+    #pay-dialog::backdrop { background:#13251dcc; backdrop-filter:blur(5px); }
+    #pay-dialog h3 { margin:.15rem 0 .5rem; color:var(--green); font:clamp(1.65rem,6vw,2.15rem)/1.12 Georgia,serif; }
+    #pay-dialog #pay-summary { margin:.4rem 0 1rem; color:#58665e; }
+    #pay-dialog label { display:block; margin:.85rem 0 .35rem; color:#30473b; font-weight:650; }
+    #pay-dialog input:not([type="checkbox"]), #pay-dialog select, #pay-dialog textarea { width:100%; box-sizing:border-box; min-height:46px; border:1px solid #d9ceb4; border-radius:12px; padding:.7rem .8rem; color:#233c31; background:#fffefa; }
+    #pay-dialog input[type="checkbox"] { accent-color:#a47a27; }
+    #pay-dialog #pay-submit { border:1px solid #a47b2a; border-radius:999px; padding:.78rem 1.1rem; color:#1e3b2f; background:linear-gradient(105deg,#c5a251,#eddda7,#bd9544); font-weight:750; box-shadow:0 9px 22px #aa853333; }
+    #pay-dialog #pay-cancel { border:1px solid #d7c99d; border-radius:999px; padding:.7rem 1rem; color:#385448; background:#fffdf8; text-decoration:none; }
     #payment-success-dialog { border:1px solid #c9ad68; border-radius:24px; max-width:min(520px,92vw); padding:clamp(1.5rem,5vw,2.5rem); color:var(--green); background:linear-gradient(145deg,#fffdf8,#f7f0dd); box-shadow:0 24px 80px #172c2340; text-align:center; }
     #payment-success-dialog::backdrop { background:#14251dcc; backdrop-filter:blur(5px); }
     #payment-success-dialog .success-mark { display:grid; place-items:center; width:58px; height:58px; margin:0 auto 1rem; border:1px solid #c6a75d; border-radius:50%; color:#916b20; font-size:1.8rem; }
     #payment-success-dialog h2 { margin:.2rem 0 .75rem; font:clamp(1.7rem,6vw,2.4rem)/1.1 Georgia,serif; }
     #payment-success-dialog .success-actions { display:grid; gap:.7rem; margin-top:1.5rem; }
     #payment-success-dialog .success-actions button { min-height:48px; border:1px solid #b9923d; border-radius:999px; padding:.75rem 1rem; font:600 .95rem/1.25 system-ui,sans-serif; cursor:pointer; }
-    #payment-success-dialog [data-payment-return] { color:white; background:var(--green); border-color:var(--green); }
+    #payment-success-dialog [data-payment-return] { color:var(--green); background:#fffdf8; }
     #payment-success-dialog [data-payment-ledger] { color:var(--green); background:#fffdf8; }
     #personal-contribution-receipt { margin:0 0 1rem; border:1px solid #d7bf83; border-left:4px solid #ba9140; border-radius:14px; padding:1rem 1.1rem; background:#fbf6e8; color:var(--green); }
     .buy-btn { margin-top:.75rem; }
@@ -508,14 +515,13 @@
       <p id="pay-summary"></p>
       <label for="pay-provider">Payment method *</label><select id="pay-provider" required></select>
       <label for="pay-name">Your name / organization *</label><input id="pay-name" maxlength="100" autocomplete="name">
-      <label for="pay-private" style="display:flex;align-items:flex-start;gap:.65rem;margin:.5rem 0"><input id="pay-private" type="checkbox" style="width:auto;margin:.2rem 0 0"><span>Keep my name and contribution private</span></label>
-      <p class="fine" style="margin:.2rem 0 .75rem">By default, your name and contribution will appear in the wedding&rsquo;s thank-you list. Choose private above if you prefer.</p>
+      <label for="pay-show-name" style="display:flex;align-items:center;gap:.65rem;margin:.65rem 0"><input id="pay-show-name" type="checkbox" checked style="width:auto;margin:0"><span>Show my name</span></label>
       <label for="pay-email">Email (needed for some payment options)</label><input id="pay-email" type="email" maxlength="200" autocomplete="email">
       <label for="pay-amount">Amount (<span id="pay-currency"></span>) *</label><input id="pay-amount" type="number" min="1" step="0.01" required>
       <div id="pay-daraja-fields" hidden>
-        <label for="pay-mpesa-phone">Safaricom M-Pesa phone number *</label>
+        <label for="pay-mpesa-phone">M-Pesa phone number *</label>
         <input id="pay-mpesa-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="18">
-        <p class="fine" id="pay-daraja-note">Sandbox test: use only a Safaricom test number; a real phone can still be charged. The action stays pending until payment is confirmed.</p>
+        <p class="fine" id="pay-daraja-note">Sandbox test: use a designated test number; a real phone can still be charged. The action stays pending until payment is confirmed.</p>
       </div>
       <div id="pay-sponsor-fields" hidden>
         <label for="pay-phone">Public contact phone (optional)</label><input id="pay-phone" type="tel" maxlength="30">
@@ -535,7 +541,7 @@
     <h2 id="payment-success-title">Thank you for your generosity</h2>
     <p id="payment-success-message"></p>
     <div class="success-actions">
-      <button type="button" data-payment-return>Return to where I was</button>
+      <button type="button" data-payment-return>Go back</button>
       <button type="button" data-payment-ledger>See my details in Our Generous Guests</button>
     </div>
   </dialog>
@@ -1223,15 +1229,15 @@ window.WSCurrentWeddingSlug = slug;
   }
 
   let paymentSuccessContext = null;
-  function savedPaymentPosition() {
-    const section = paymentReturnFocus?.closest?.("section[id]") || document.elementFromPoint(24, Math.min(window.innerHeight * 0.35, 260))?.closest?.("section[id]");
+  function savePaymentPosition() {
+    const section = paymentReturnFocus?.closest?.("section[id]");
     const sectionTop = section ? section.getBoundingClientRect().top + window.scrollY : 0;
     return { sectionId: section?.id || "", offset: window.scrollY - sectionTop };
   }
-  function returnToPaymentPosition() {
+  function restorePaymentPosition() {
     const position = paymentSuccessContext?.saved?.returnPosition;
     const section = position?.sectionId ? document.getElementById(position.sectionId) : null;
-    const top = section ? section.getBoundingClientRect().top + window.scrollY + Number(position.offset || 0) : Number(position?.scrollY || 0);
+    const top = section ? section.getBoundingClientRect().top + window.scrollY + Number(position.offset || 0) : 0;
     window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
   }
   function showPersonalContributionReceipt(context) {
@@ -1250,8 +1256,8 @@ window.WSCurrentWeddingSlug = slug;
     const amountText = Number.isFinite(amount) && amount > 0 ? WS.money(amount, wedding.currency || "KES") : "your gift";
     const actionText = context.data.action === "song_bid" && context.saved.songTitle
       ? `your bid for “${context.saved.songTitle}”` : `your contribution of ${amountText}`;
-    receipt.textContent = context.saved.keepPrivate
-      ? `Thank you, ${guest} — ${actionText} is confirmed. You chose to keep this contribution private.`
+    receipt.textContent = context.saved.showMyName === false
+      ? `Thank you, ${guest} — ${actionText} is confirmed and appears anonymously in the public thank-you list.`
       : `Thank you, ${guest} — ${actionText} is confirmed and appears in the public thank-you list.`;
     receipt.hidden = false;
     ledger.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -1264,20 +1270,15 @@ window.WSCurrentWeddingSlug = slug;
     $("payment-success-title").textContent = guest ? `Thank you, ${guest}` : "Thank you for your generosity";
     $("payment-success-message").textContent = data?.action === "song_bid" && saved?.songTitle
       ? `Your payment for “${saved.songTitle}” is confirmed. Your support has been added to the wedding celebration.`
-      : saved?.keepPrivate
-        ? `Your payment of ${amountText} is confirmed. Your contribution is private.`
-      : saved?.guestName
+      : saved?.showMyName !== false && saved?.guestName
         ? `Your payment of ${amountText} is confirmed. Your name and contribution are in the wedding's thank-you list.`
         : `Your payment of ${amountText} is confirmed and appears anonymously in the wedding's thank-you list.`;
     const dialog = $("payment-success-dialog");
     if (dialog && !dialog.open) dialog.showModal();
   }
   $("payment-success-dialog").querySelector("[data-payment-return]").addEventListener("click", () => {
-    const song = paymentSuccessContext?.data?.action === "song_bid";
-    const context = paymentSuccessContext;
     $("payment-success-dialog").close();
-    if (song && context?.saved?.songTitle) highlightSong(context.saved.songTitle, context.saved.artist);
-    else returnToPaymentPosition();
+    restorePaymentPosition();
   });
   $("payment-success-dialog").querySelector("[data-payment-ledger]").addEventListener("click", () => {
     const context = paymentSuccessContext;
@@ -1397,7 +1398,7 @@ const payIntent = WSPaymentIntent.create({ name: slug });
     $("pay-title").textContent = next.title || "Complete your payment";
     $("pay-currency").textContent = wedding.currency || "USD";
     $("pay-name").value = next.data?.guestName || $("guest-name")?.value || "";
-    $("pay-private").checked = false;
+    $("pay-show-name").checked = true;
     $("pay-email").value = next.data?.guestEmail || $("guest-email")?.value || "";
     $("pay-phone").value = "";
     $("pay-mpesa-phone").value = next.data?.guestPhone || "";
@@ -1484,7 +1485,7 @@ const payIntent = WSPaymentIntent.create({ name: slug });
     };
     const min = Number(btn.dataset.min || 0) / 100;
     if (kind === "fund" || kind === "registry") {
-      next.summary = kind === "fund" ? "Your contribution is added to this campaign only after the payment is confirmed." : "Your gift is recorded only after the payment is confirmed.";
+      next.summary = "";
       next.exact = false;
     } else if (kind === "sponsor") {
       next.summary = `Minimum package amount ${min.toFixed(2)} ${wedding.currency || "USD"}. Enter any amount at or above the minimum. This package includes the benefits listed; sponsors are ordered by verified paid amount, and package level does not set list order.`;
@@ -1507,8 +1508,7 @@ const payIntent = WSPaymentIntent.create({ name: slug });
     $("pay-amount").step = isDaraja ? "1" : "0.01";
     $("pay-submit").textContent = WSPaymentIntent.payLabel(provider, payMode);
     $("pay-submit").classList.toggle("pay-mpesa", isDaraja);
-    $("pay-mode-note").textContent = payMode !== "live" ? "Test payment: no real money is collected." :
-      provider ? "Real payment: money will be collected." : "";
+    $("pay-mode-note").textContent = payMode !== "live" ? "Test payment: no real money is collected." : "";
     $("pay-mode-note").hidden = !$("pay-mode-note").textContent;
     $("pay-daraja-note").textContent = WSPaymentIntent.darajaNote(payMode);
     $("pay-daraja-note").hidden = !$("pay-daraja-note").textContent;
@@ -1535,8 +1535,8 @@ const payIntent = WSPaymentIntent.create({ name: slug });
       return;
     }
     const amountMinor = Math.round(Number($("pay-amount").value) * 100);
-    const keepPrivate = $("pay-private").checked;
-    const visibility = keepPrivate ? "hidden" : name ? "name" : "anonymous";
+    const showMyName = $("pay-show-name").checked;
+    const visibility = showMyName && name ? "name" : "anonymous";
     if (!Number.isSafeInteger(amountMinor) || amountMinor < 1) {
       $("pay-error").textContent = "Enter a valid payment amount.";
       $("pay-error").hidden = false;
@@ -1557,7 +1557,7 @@ const payIntent = WSPaymentIntent.create({ name: slug });
       const payload = {
         weddingId: wedding.id, weddingSlug: slug, currency: wedding.currency || "USD", provider, market,
         purchaseAction: buying.action, custom: buying.custom === true ? true : undefined, captchaToken,
-        visibility, publicConsent: !keepPrivate,
+        visibility, publicConsent: true,
         amountMinor, guestName: name, displayName: name,
         email: $("pay-email").value.trim(), guestEmail: $("pay-email").value.trim(),
         mpesaPhone: $("pay-mpesa-phone").value.trim(),
@@ -1576,8 +1576,8 @@ const payIntent = WSPaymentIntent.create({ name: slug });
         // The server retained this payment but could not confirm the prompt: never start another.
         try {
           sessionStorage.setItem(`ws-payment:${data.paymentId}`, JSON.stringify({
-            action: buying.action, guestName: buying.data?.guestName || name, amountMinor, provider, live: payMode === "live", keepPrivate,
-            returnPosition: savedPaymentPosition(), songTitle: buying.data?.songTitle, artist: buying.data?.artist
+            action: buying.action, guestName: buying.data?.guestName || name, amountMinor, provider, live: payMode === "live", showMyName,
+            songTitle: buying.data?.songTitle, artist: buying.data?.artist, returnPosition: savePaymentPosition()
           }));
         } catch (_) {}
         $("pay-error").className = "notice bad";
@@ -1603,8 +1603,8 @@ const payIntent = WSPaymentIntent.create({ name: slug });
       if (outcome.kind !== "started") throw new Error(outcome.message || "Checkout could not be started.");
       try {
         sessionStorage.setItem(`ws-payment:${data.paymentId}`, JSON.stringify({
-          action: buying.action, guestName: buying.data?.guestName || name, amountMinor, provider, live: payMode === "live", keepPrivate,
-          songTitle: buying.data?.songTitle, artist: buying.data?.artist, returnPosition: savedPaymentPosition()
+          action: buying.action, guestName: buying.data?.guestName || name, amountMinor, provider, live: payMode === "live", showMyName,
+          songTitle: buying.data?.songTitle, artist: buying.data?.artist, returnPosition: savePaymentPosition()
         }));
       } catch (_) {}
       if (data.checkoutUrl) {
@@ -1853,7 +1853,7 @@ const payIntent = WSPaymentIntent.create({ name: slug });
     <p>Use this public setup's colours, event/activity types and order, shared venue groups, sponsor offering structures, RSVP options, features and gift/fundraising goal structures in a new private draft. Public visibility is not permission to copy personal content: titles and descriptions become generic editable prompts; identities, photos, personal instructions, exact dates/times/addresses, private settings and activity history are never copied. Add your own venue details. Public prices/goals retain their original currency only after you choose that currently supported currency and review them; choosing a different currency clears all amounts, never converts them. Unpriced structures remain editable.</p>
     <a class="btn" href="/dashboard.html">Use this style</a>
   </aside>
-  <footer class="ws-promo"><div class="foot-top"><span class="foot-mono" id="footer-monogram">W</span><a href="#top" class="foot-up">Back to top &#8593;</a></div><span>Planning your own wedding? <a href="/signin.html" data-platform-link>Create your wedding site at joinourwedding.site</a></span><a class="platform-logo" href="/" data-platform-link><img src="/assets/brand/logo-160.jpg" srcset="/assets/brand/logo-160.jpg 1x, /assets/brand/logo-320.jpg 2x" width="46" height="40" alt="Join Our Wedding" loading="lazy"></a><span class="credit">Made with love on <a href="/" data-platform-link>Join Our Wedding</a> &middot; <a href="/privacy.html" data-platform-link>Privacy</a> &middot; <a href="/terms.html" data-platform-link>Terms</a></span></footer>
+  <footer class="ws-promo"><div class="foot-top"><span class="foot-mono" id="footer-monogram">W</span><a href="#top" class="foot-up">Back to top &#8593;</a></div><span>Planning your own wedding? <a href="/signin.html" data-platform-link>Create your wedding site at joinourwedding.site</a></span><a class="platform-logo" href="/" data-platform-link><img src="/assets/brand/logo-160.jpg" srcset="/assets/brand/logo-160.jpg 1x, /assets/brand/logo-320.jpg 2x" width="46" height="40" alt="Join Our Wedding" loading="lazy"></a><span class="credit">Powered by Aster Azure Ltd</span><span class="credit">Made with love on <a href="/" data-platform-link>Join Our Wedding</a> &middot; <a href="/privacy.html" data-platform-link>Privacy</a> &middot; <a href="/terms.html" data-platform-link>Terms</a></span></footer>
   <script>
 (function () {
   const MAP = {
