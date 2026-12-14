@@ -17,6 +17,8 @@ async function wakeVerifiedDarajaPayouts(reason) {
     const result = await wakeAutomaticB2cWorker();
     console.info("Daraja automatic payout queue wake", {
       reason, state: result?.state || result?.results?.[0]?.state || "queue_checked",
+      retryCount: result?.retryCount || 0,
+      firstAttemptState: result?.firstAttemptState || null,
       transferAccepted: result?.transferAccepted === true || result?.results?.some(item => item.transferAccepted === true) === true,
       reconciliationRequired: result?.reconciliationRequired === true || result?.results?.some(item => item.reconciliationRequired === true) === true
     });

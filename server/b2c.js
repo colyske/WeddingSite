@@ -149,7 +149,18 @@ export async function wakeAutomaticB2cWorker(options = {}) {
   if (env.DARAJA_B2C_PILOT_ONLY === "true" || env.DARAJA_B2C_AUTOMATIC_ENABLED !== "true") {
     return { mode: "automatic", state: "event_trigger_disabled", transfersSent: false };
   }
-  return runB2cWorker(options);
+  const first = await runB2cWorker(options);
+  if (first.transferAccepted || first.reconciliationRequired || first.results?.some(item =>
+      item.transferAccepted || item.reconciliationRequired)) return first;
+  const retryable = new Set([
+    "no_eligible_transfer", "candidate_lookup_failed", "invalid_candidate_list",
+    "collection_fee_assessment_failed", "pilot_prepare_failed", "pilot_queue_read_failed",
+    "pilot_claim_failed", "daraja_authentication_failed"
+  ]);
+  if (!retryable.has(first.state)) return first;
+  await new Promise(resolve => setTimeout(resolve, 750));
+  const retry = await runB2cWorker(options);
+  return { ...retry, retryCount: 1, firstAttemptState: first.state };
 }
 
 async function runAutomaticPayouts({ env, rpc, fetcher, encryptCredential }) {
