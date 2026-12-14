@@ -508,6 +508,8 @@
       <p id="pay-summary"></p>
       <label for="pay-provider">Payment method *</label><select id="pay-provider" required></select>
       <label for="pay-name">Your name / organization *</label><input id="pay-name" maxlength="100" autocomplete="name">
+      <label for="pay-private" style="display:flex;align-items:flex-start;gap:.65rem;margin:.5rem 0"><input id="pay-private" type="checkbox" style="width:auto;margin:.2rem 0 0"><span>Keep my name and contribution private</span></label>
+      <p class="fine" style="margin:.2rem 0 .75rem">By default, your name and contribution will appear in the wedding&rsquo;s thank-you list. Choose private above if you prefer.</p>
       <label for="pay-email">Email (needed for some payment options)</label><input id="pay-email" type="email" maxlength="200" autocomplete="email">
       <label for="pay-amount">Amount (<span id="pay-currency"></span>) *</label><input id="pay-amount" type="number" min="1" step="0.01" required>
       <div id="pay-daraja-fields" hidden>
@@ -1248,7 +1250,9 @@ window.WSCurrentWeddingSlug = slug;
     const amountText = Number.isFinite(amount) && amount > 0 ? WS.money(amount, wedding.currency || "KES") : "your gift";
     const actionText = context.data.action === "song_bid" && context.saved.songTitle
       ? `your bid for “${context.saved.songTitle}”` : `your contribution of ${amountText}`;
-    receipt.textContent = `Thank you, ${guest} — ${actionText} is confirmed. This personal confirmation is visible only in your browser.`;
+    receipt.textContent = context.saved.keepPrivate
+      ? `Thank you, ${guest} — ${actionText} is confirmed. You chose to keep this contribution private.`
+      : `Thank you, ${guest} — ${actionText} is confirmed and appears in the public thank-you list.`;
     receipt.hidden = false;
     ledger.scrollIntoView({ block: "start", behavior: "smooth" });
   }
@@ -1260,7 +1264,9 @@ window.WSCurrentWeddingSlug = slug;
     $("payment-success-title").textContent = guest ? `Thank you, ${guest}` : "Thank you for your generosity";
     $("payment-success-message").textContent = data?.action === "song_bid" && saved?.songTitle
       ? `Your payment for “${saved.songTitle}” is confirmed. Your support has been added to the wedding celebration.`
-      : `Your payment of ${amountText} is confirmed. Your contribution has been added to the celebration.`;
+      : saved?.keepPrivate
+        ? `Your payment of ${amountText} is confirmed. Your contribution is private.`
+        : `Your payment of ${amountText} is confirmed. Your name and contribution are in the wedding's thank-you list.`;
     const dialog = $("payment-success-dialog");
     if (dialog && !dialog.open) dialog.showModal();
   }
@@ -1389,6 +1395,7 @@ const payIntent = WSPaymentIntent.create({ name: slug });
     $("pay-title").textContent = next.title || "Complete your payment";
     $("pay-currency").textContent = wedding.currency || "USD";
     $("pay-name").value = next.data?.guestName || $("guest-name")?.value || "";
+    $("pay-private").checked = false;
     $("pay-email").value = next.data?.guestEmail || $("guest-email")?.value || "";
     $("pay-phone").value = "";
     $("pay-mpesa-phone").value = next.data?.guestPhone || "";
@@ -1526,6 +1533,8 @@ const payIntent = WSPaymentIntent.create({ name: slug });
       return;
     }
     const amountMinor = Math.round(Number($("pay-amount").value) * 100);
+    const keepPrivate = $("pay-private").checked;
+    const visibility = keepPrivate ? "hidden" : name ? "name" : "anonymous";
     if (!Number.isSafeInteger(amountMinor) || amountMinor < 1) {
       $("pay-error").textContent = "Enter a valid payment amount.";
       $("pay-error").hidden = false;
@@ -1546,7 +1555,7 @@ const payIntent = WSPaymentIntent.create({ name: slug });
       const payload = {
         weddingId: wedding.id, weddingSlug: slug, currency: wedding.currency || "USD", provider, market,
         purchaseAction: buying.action, custom: buying.custom === true ? true : undefined, captchaToken,
-        visibility: "hidden", publicConsent: false,
+        visibility, publicConsent: !keepPrivate,
         amountMinor, guestName: name, displayName: name,
         email: $("pay-email").value.trim(), guestEmail: $("pay-email").value.trim(),
         mpesaPhone: $("pay-mpesa-phone").value.trim(),
@@ -1565,7 +1574,7 @@ const payIntent = WSPaymentIntent.create({ name: slug });
         // The server retained this payment but could not confirm the prompt: never start another.
         try {
           sessionStorage.setItem(`ws-payment:${data.paymentId}`, JSON.stringify({
-            action: buying.action, guestName: buying.data?.guestName || name, amountMinor, provider, live: payMode === "live",
+            action: buying.action, guestName: buying.data?.guestName || name, amountMinor, provider, live: payMode === "live", keepPrivate,
             returnPosition: savedPaymentPosition(), songTitle: buying.data?.songTitle, artist: buying.data?.artist
           }));
         } catch (_) {}
@@ -1592,7 +1601,7 @@ const payIntent = WSPaymentIntent.create({ name: slug });
       if (outcome.kind !== "started") throw new Error(outcome.message || "Checkout could not be started.");
       try {
         sessionStorage.setItem(`ws-payment:${data.paymentId}`, JSON.stringify({
-          action: buying.action, guestName: buying.data?.guestName || name, amountMinor, provider, live: payMode === "live",
+          action: buying.action, guestName: buying.data?.guestName || name, amountMinor, provider, live: payMode === "live", keepPrivate,
           songTitle: buying.data?.songTitle, artist: buying.data?.artist, returnPosition: savedPaymentPosition()
         }));
       } catch (_) {}
