@@ -94,7 +94,7 @@ async function mountPayoutDestination(el, { weddingId, api, esc, data }) {
   if (!partners.length) return;
   region.hidden = false;
   region.innerHTML = `<h3>Save your M-Pesa payout number</h3>
-    <p>Choose who should receive wedding payouts. Saving this number does not request or send a transfer. Automatic transfers are not active yet.</p>
+    <p>Choose who should receive wedding payouts. Saving this number does not request or send a transfer. Eligible KSh M-Pesa payouts are active once the couple’s private identity and registered recipient details pass the required checks.</p>
     <p data-destination-saved role="status" aria-live="polite"></p>
     <form data-destination-form>
       <label>Receive wedding payouts at<select name="destinationPartner" required>
@@ -176,7 +176,7 @@ export async function mountCouple(el, { weddingId, api, money, esc }) {
     <p>Available wedding balance: <strong data-simple-balance>${esc(money(data.available_minor, data.currency))}</strong>.
       This deducts platform commission, time holds, true couple obligations and payout reservations, not company provider costs. It is not a bank liquidity guarantee.</p>
     <p data-simple-balance-detail></p><button type="button" data-refresh-balance>Refresh balance (keep form)</button>
-    <p>Request → Hold or Processing → Paid. We do not send money automatically. Paid means the operator reports sending it and records the transaction ID.</p>
+    <p>Eligible KSh M-Pesa shares are sent automatically after payment confirmation and payout checks. Use this request form only when the available balance has not reached its automatic payout milestone. A request is not an instant transfer; follow its status here.</p>
     ${!data.supported ? '<p role="alert">This simple path currently supports KES/M-Pesa only. Contact support for other receiving methods. Do not enter bank details here.</p>' : ""}
     ${!data.kyc_complete ? '<p role="alert">Complete both partners’ <a href="#kyc-section">private identity details and consent</a> before requesting.</p>' : ""}
     <details data-treasurer-settings open><summary>Treasurer payout number</summary>
