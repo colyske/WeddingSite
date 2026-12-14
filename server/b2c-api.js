@@ -1,6 +1,6 @@
 import { authenticatedUser, methodOnly, sendJson, supabaseConfig, supabaseRequest } from "./supabase.js";
 import { timingSafeEqual } from "node:crypto";
-import { b2cReadiness, dispatchB2c, receiveB2cCallback, runB2cWorker } from "./b2c.js";
+import { b2cReadiness, dispatchB2c, receiveB2cCallback, receiveB2cOneBidPilotCallback, runB2cWorker } from "./b2c.js";
 import { lookupB2cRecipient } from "./daraja-b2c.js";
 import { inspectB2cPilot } from "./b2c-pilot.js";
 import { referralError } from "./referral-errors.js";
@@ -21,6 +21,18 @@ async function phoneAuth(path, token, method, body) {
 export default async function handler(req, res) {
   const action = req.query?.action || "status";
   try {
+    if (action === "pilot-run") {
+      if (!methodOnly(req, res, "POST")) return;
+      const actual = Buffer.from(String(req.headers["x-pilot-trigger-token"] || ""));
+      const expected = Buffer.from(process.env.DARAJA_B2C_PILOT_TRIGGER_TOKEN || "");
+      if (process.env.DARAJA_B2C_PILOT_ONLY !== "true" ||
+          process.env.DARAJA_B2C_PILOT_CONTRIBUTION_ID !== "d650bb8e-2d11-401d-beb3-dc682f726f2f" ||
+          !expected.length || actual.length !== expected.length || !timingSafeEqual(actual, expected)) {
+        return sendJson(res, 401, { error: "Pilot trigger authentication required." });
+      }
+      res.setHeader("Cache-Control", "private, no-store, max-age=0");
+      return sendJson(res, 200, await runB2cWorker());
+    }
     if (action === "worker") {
       if (!methodOnly(req, res, "GET")) return;
       const actual = Buffer.from(req.headers.authorization || "");
@@ -29,6 +41,14 @@ export default async function handler(req, res) {
         return sendJson(res, 401, { error: "Scheduler authentication required." });
       }
       return sendJson(res, 200, await runB2cWorker());
+    }
+    if (action === "pilot-result" || action === "pilot-timeout") {
+      if (!methodOnly(req, res, "POST")) return;
+      if (!uuid(req.query.transfer) || !req.body || typeof req.body !== "object" || Array.isArray(req.body) ||
+        Buffer.byteLength(JSON.stringify(req.body)) > 16000) return sendJson(res, 400, { error: "Invalid callback." });
+      const observation = await receiveB2cOneBidPilotCallback(req.query.transfer, req.query.token,
+        action === "pilot-result" ? "result" : "timeout", req.body);
+      return sendJson(res, 200, { received: true, ...observation });
     }
     if (action === "result" || action === "timeout") {
       if (!methodOnly(req, res, "POST")) return;

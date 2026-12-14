@@ -1,5 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { paystackEnvironment, paystackCredentialFingerprint, verifyPaystackContext, parsePaystackJson } from "./paystack.js";
+import { safaricomPaybillCollectionFeeMinor } from "./safaricom-tariffs.js";
 
 const providerHealthCache = new Map();
 let darajaAccessToken = "";
@@ -441,7 +442,11 @@ export async function verifyProviderPayment(provider, reference, contributionId,
       reference: String(reference),
       providerPaymentReference: String(reference),
       providerPaidAt: null,
-      providerFeeMinor: null
+      // Safaricom's Paybill Standard Tariff charges KES 0 to the merchant for
+      // collections from KES 1–100, regardless of which bouquet is selected.
+      // Above that band we keep the fee pending because the shortcode's tariff
+      // selection determines who bears the higher-band charge.
+      providerFeeMinor: safaricomPaybillCollectionFeeMinor(Number(expectedAmountMinor))
     };
   }
   const paystackConfigured = provider === "paystack" && paystackEnvironment();

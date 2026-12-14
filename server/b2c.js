@@ -2,6 +2,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { supabaseRequest } from "./supabase.js";
 import { inspectB2cPilot } from "./b2c-pilot.js";
 import { encryptInitiatorCredential, oauthToken, paymentRequest, providerReadiness, submitPayment, validConversation } from "./daraja-b2c.js";
+import { verifyProviderPayment } from "./payment-adapters.js";
 
 export const capabilityHash = value => createHash("sha256").update(value).digest("hex");
 const rpcDefault = (name, body, token, service = false) =>
@@ -50,11 +51,16 @@ export function callbackEvidence(body) {
       !validConversation(result.ConversationID) || !validConversation(result.OriginatorConversationID)) return null;
   const code = result.ResultCode;
   if (!(Number.isSafeInteger(code) || (typeof code === "string" && /^-?\d{1,8}$/.test(code)))) return null;
+  const parameters = result.ResultParameters?.ResultParameter;
+  const receipt = Array.isArray(parameters)
+    ? parameters.find(item => item?.Key === "TransactionReceipt")?.Value
+    : null;
+  const transactionId = typeof result.TransactionID === "string" ? result.TransactionID : receipt;
   return {
     conversation_id: result.ConversationID, originator_id: result.OriginatorConversationID,
     result_code: String(Number(code)),
-    transaction_id: typeof result.TransactionID === "string" && /^[A-Za-z0-9]{1,120}$/.test(result.TransactionID)
-      ? result.TransactionID : null,
+    transaction_id: typeof transactionId === "string" && /^[A-Za-z0-9]{1,120}$/.test(transactionId)
+      ? transactionId : null,
     // Parameter meanings/recipient identity are NOT inferred from position or name text.
     payload_sha256: capabilityHash(JSON.stringify(body))
   };
@@ -86,6 +92,11 @@ export async function receiveB2cCallback(dispatchId, token, kind, body, { rpc = 
 }
 
 export async function runB2cWorker({ env = process.env, rpc = rpcDefault, fetcher = fetch, encryptCredential } = {}) {
+  // Hard fail closed to the named, one-bid pilot. While this switch is enabled,
+  // the general payout candidate queue is never read or dispatched.
+  if (env.DARAJA_B2C_PILOT_ONLY === "true") {
+    return runOneBidPilot({ env, rpc, fetcher, encryptCredential });
+  }
   // Setting the one-wedding shadow mode cannot dispatch even if both gates are accidentally on.
   if (env.DARAJA_B2C_SHADOW_WEDDING_ID !== undefined) {
     const readiness = b2cReadiness(env);
@@ -126,4 +137,99 @@ export async function runB2cWorker({ env = process.env, rpc = rpcDefault, fetche
     }
   }
   return { results };
+}
+
+async function runOneBidPilot({ env, rpc, fetcher, encryptCredential = encryptInitiatorCredential }) {
+  const contributionId = env.DARAJA_B2C_PILOT_CONTRIBUTION_ID;
+  if (contributionId !== "d650bb8e-2d11-401d-beb3-dc682f726f2f") {
+    return { mode: "one_bid_pilot", state: "pilot_target_not_configured", transfersSent: false };
+  }
+  const readiness = b2cReadiness(env);
+  if (!readiness.ready || !readiness.autoApprovalGate) {
+    return { mode: "one_bid_pilot", state: "dispatch_off", transfersSent: false };
+  }
+  const contributions = await supabaseRequest(
+    `/rest/v1/contributions?id=eq.${contributionId}&select=id,wedding_id,provider_name,provider_reference,pledged_amount_minor,currency,payment_status,verified_provider_payment,provider_fee_pending,provider_fee_minor,payment_environment,daraja_shortcode,daraja_merchant_request_id,settlement_route,funds_available_at`,
+    { service: true });
+  const c = contributions?.[0];
+  if (!c || c.provider_name !== "daraja" || c.payment_environment !== "live" ||
+      c.settlement_route !== "platform_wallet" || c.payment_status !== "paid" ||
+      c.verified_provider_payment !== true) {
+    return { mode: "one_bid_pilot", state: "confirmed_collection_missing", transfersSent: false };
+  }
+  if (c.provider_fee_pending || c.provider_fee_minor === null) {
+    const payment = await verifyProviderPayment("daraja", c.provider_reference, c.id,
+      c.pledged_amount_minor, c.currency, { environment: "live", shortcode: c.daraja_shortcode,
+        merchantRequestId: c.daraja_merchant_request_id });
+    if (!payment.verified || payment.providerFeeMinor === null) {
+      return { mode: "one_bid_pilot", state: "collection_reconciliation_pending", transfersSent: false };
+    }
+    await supabaseRequest("/rest/v1/rpc/record_verified_payment", { service: true, method: "POST", body: {
+      p_provider: payment.provider, p_provider_event_id: payment.eventId, p_contribution_id: c.id,
+      p_amount_minor: payment.amountMinor, p_currency: payment.currency, p_provider_reference: payment.reference,
+      p_provider_fee_minor: payment.providerFeeMinor, p_provider_paid_at: payment.providerPaidAt,
+      p_provider_payment_reference: payment.providerPaymentReference
+    }});
+  }
+  const prepared = await rpc("b2c_one_bid_pilot_prepare", { p_contribution: contributionId }, undefined, true);
+  if (prepared?.state !== "ready") return { mode: "one_bid_pilot", ...prepared, transfersSent: false };
+  const next = await rpc("b2c_one_bid_pilot_next", { p_contribution: contributionId }, undefined, true);
+  if (next?.state !== "ready" || !next.id) {
+    return { mode: "one_bid_pilot", ...next, transfersSent: false,
+      confirmedCount: prepared.transfers?.filter(item => item.state === "confirmed").length || 0 };
+  }
+
+  // Prepare credentials before taking the irreversible, single-attempt claim.
+  const credential = encryptCredential(env);
+  const accessToken = await oauthToken({ env, fetcher });
+  const callbackToken = randomBytes(32).toString("hex");
+  const callbackHash = capabilityHash(callbackToken);
+  const claim = await rpc("b2c_one_bid_pilot_claim", {
+    p_id: next.id, p_hash: callbackHash,
+    p_shortcode: env.DARAJA_B2C_SHORTCODE || env.DARAJA_SHORTCODE,
+    p_command: env.DARAJA_B2C_COMMAND_ID || "BusinessPayment"
+  }, undefined, true);
+  if (claim?.claimed !== true) return { mode: "one_bid_pilot", state: claim?.state || "claim_not_acquired", transfersSent: false };
+
+  const record = (kind, evidence) => rpc("b2c_one_bid_pilot_event", {
+    p_id: claim.id, p_hash: callbackHash, p_kind: kind,
+    p_key: capabilityHash(JSON.stringify({ kind, evidence })), p_evidence: evidence
+  }, undefined, true);
+  try {
+    const request = paymentRequest({ id: claim.id, msisdn: claim.msisdn, amount_minor: claim.amount_minor,
+      shortcode: claim.shortcode, command_id: claim.command_id }, callbackToken, credential, env);
+    for (const [field, action] of [["ResultURL", "pilot-result"], ["QueueTimeOutURL", "pilot-timeout"]]) {
+      const url = new URL(request[field]);
+      url.searchParams.set("action", action);
+      url.searchParams.set("transfer", claim.id);
+      url.searchParams.delete("dispatch");
+      request[field] = url.toString();
+    }
+    const accepted = await submitPayment(request, accessToken, { env, fetcher });
+    const state = await record("accepted", accepted);
+    return { mode: "one_bid_pilot", state, lane: next.lane, amountMinor: claim.amount_minor,
+      transferAccepted: true, transferConfirmed: false };
+  } catch {
+    // Once claimed, do not retry an ambiguous provider submission. Reconciliation
+    // or the callback must resolve it before any later attempt is considered.
+    await record("uncertain", { reason: "provider_acceptance_or_persistence_uncertain" }).catch(() => {});
+    return { mode: "one_bid_pilot", state: "uncertain", lane: next.lane,
+      transferAccepted: false, reconciliationRequired: true };
+  }
+}
+
+export async function receiveB2cOneBidPilotCallback(transferId, token, kind, body, { rpc = rpcDefault } = {}) {
+  if (!/^[a-f0-9]{64}$/.test(token || "") || !["result", "timeout"].includes(kind)) {
+    throw new Error("B2C pilot: Invalid callback capability.");
+  }
+  const hash = capabilityHash(token);
+  const context = await rpc("b2c_one_bid_pilot_context", { p_id: transferId, p_hash: hash }, undefined, true);
+  if (!context?.id) throw new Error("B2C pilot: Invalid callback capability.");
+  const parsed = callbackEvidence(body);
+  const evidence = parsed || { reason: "unverified_callback_schema", payload_sha256: capabilityHash(JSON.stringify(body)) };
+  const state = await rpc("b2c_one_bid_pilot_event", {
+    p_id: transferId, p_hash: hash, p_kind: kind,
+    p_key: capabilityHash(JSON.stringify({ kind, body })), p_evidence: evidence
+  }, undefined, true);
+  return { state, transferConfirmed: state === "confirmed", settled: state === "confirmed" };
 }
