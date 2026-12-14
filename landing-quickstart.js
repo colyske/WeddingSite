@@ -44,7 +44,7 @@
     error.textContent = message;
     error.hidden = false;
     submit.disabled = false;
-    submit.textContent = "Publish my wedding";
+    submit.textContent = "Continue to publish";
   };
 
   form.addEventListener("submit", event => {
