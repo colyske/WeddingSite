@@ -1252,3 +1252,12 @@ body.guest-page #bids #leaderboard-table .lb-total { font-size: clamp(.68rem, .8
   .guest-page nav.sticky-nav .nav-links a,
   .guest-page nav.sticky-nav .nav-links a::after { transition: none; }
 }
+
+/* Keep the briefly highlighted paid song readable on every wedding palette. */
+.guest-page #leaderboard-table tr.song-highlight td {
+  background: #f7e7b4 !important;
+}
+.guest-page #leaderboard-table tr.song-highlight td:not(.lb-bid),
+.guest-page #leaderboard-table tr.song-highlight td:not(.lb-bid) * {
+  color: #243b32 !important;
+}
