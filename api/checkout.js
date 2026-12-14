@@ -3,6 +3,7 @@ import { methodOnly, sendJson, supabaseRequest } from "../server/supabase.js";
 import { checkProviderHealth, darajaConfiguredEnvironment, darajaEnvironment, initiateDarajaStkPush, isSecurePublicOrigin, verifyProviderPayment } from "../server/payment-adapters.js";
 import { normalizePhone } from "../server/phone.js";
 import { recoverVerifiedDaraja } from "../server/daraja-recovery.js";
+import { wakeAutomaticB2cWorker } from "../server/b2c.js";
 import { CUSTOM_SPONSOR_FLOOR, CustomSponsorFxUnavailable, customSponsorMinimum, sponsorPackageCount } from "../server/custom-sponsorship.js";
 import { isPastWedding } from "../server/wedding-time.js";
 import { platformOrigins, weddingOriginSlug } from "../server/site-hosts.js";
@@ -693,6 +694,10 @@ async function handleStatus(req, res) {
       );
       if (payment.verified && recoverableDaraja) {
         await recoverVerifiedDaraja(payment, row.id);
+        if (row.payment_environment === "live" && row.currency === "KES") {
+          try { await wakeAutomaticB2cWorker(); }
+          catch { console.error("Daraja payout wake failed after verified payment; scheduled recovery remains active."); }
+        }
       } else if (payment.verified) {
         if (row.paystack_context) await recordPaystackPayment(payment, row.id);
         else await supabaseRequest("/rest/v1/rpc/record_verified_payment", {
@@ -706,6 +711,10 @@ async function handleStatus(req, res) {
             p_provider_payment_reference: payment.providerPaymentReference
           }
         });
+        if (payment.provider === "daraja" && row.payment_environment === "live" && row.currency === "KES") {
+          try { await wakeAutomaticB2cWorker(); }
+          catch { console.error("Daraja payout wake failed after verified payment; scheduled recovery remains active."); }
+        }
       } else if (payment.terminal && row.payment_status === "pending") {
         providerResultCode = payment.resultCode || null;
         console.info("payment terminal result", { provider: row.provider_name, resultCode: providerResultCode });
