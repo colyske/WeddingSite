@@ -685,7 +685,7 @@ async function handleStatus(req, res) {
     const shouldVerify = row.payment_status === "pending" || recoverableDaraja ||
       (row.provider_name !== "daraja" && row.provider_fee_pending);
     if (row.payment_status === "paid" && row.provider_name === "daraja" &&
-        row.payment_environment === "live" && row.currency === "KES" && row.provider_fee_pending) {
+        row.payment_environment === "live" && row.currency === "KES") {
       try { await wakeAutomaticB2cWorker(); }
       catch { console.error("Daraja payout wake failed for pending settlement; scheduled recovery remains active."); }
     }
