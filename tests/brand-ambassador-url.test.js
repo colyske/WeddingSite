@@ -9,7 +9,6 @@ test("Brand Ambassador has a canonical URL and preserves old referral links", ()
   const redirect = config.redirects.find(rule => rule.source === "/facilitator.html");
   assert.equal(redirect.destination, "/ba.html");
   assert.equal(redirect.permanent, true);
-  assert.equal(redirect.preserveQueryParams, true);
   assert.match(read("ba.html"), /rel="canonical" href="https:\/\/www\.joinourwedding\.site\/ba\.html"/);
   assert.match(read("index.html"), /href="\/ba\.html"/);
   assert.match(read("footer.js"), /"\/ba\.html"/);

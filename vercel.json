@@ -8,8 +8,7 @@
     {
       "source": "/facilitator.html",
       "destination": "/ba.html",
-      "permanent": true,
-      "preserveQueryParams": true
+      "permanent": true
     },
     {
       "source": "/inspiration.html",
