@@ -6,7 +6,7 @@ The owner invites a person through Wedding team using the new **Wedding Website 
 
 The manager uses their own account. They can edit only selected public copy fields: welcome story, cover image URL, guest instructions, public location, attire notes and travel information. They can create or edit update drafts, publish, unpublish and pin posts, and select one of the supported internal action destinations.
 
-The manager is not a committee coordinator. They cannot edit wedding currency, payout details, payment configuration, wedding ownership, guest or RSVP records, bid amounts, private committee notes or team permissions. Facilitators do not get access automatically.
+The manager is not a committee coordinator. They cannot edit wedding currency, payout details, payment configuration, wedding ownership, guest or RSVP records, bid amounts, private committee notes or team permissions. Brand Ambassadors do not get access automatically.
 
 ## Public updates
 

@@ -1,6 +1,6 @@
 # Controlled manual external payouts (default OFF)
 
-## Couple-basis facilitator calculation preview
+## Brand Ambassador calculation preview
 
 The referral page shows an informational preview based on released, verified
 live platform-wallet contribution net, using each contribution's saved referral

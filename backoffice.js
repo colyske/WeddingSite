@@ -288,7 +288,7 @@
       const reconciliations = q.reconciliations || [];
       const payouts = q.payouts || [];
       const workerControl = `<section class="card" id="b2c-worker-control"><h3>Automatic M-Pesa payout queue</h3>
-        <p>Use this if a couple or facilitator reports a delay. It checks the live queue using the same balance, recipient and duplicate-transfer safeguards as automatic runs. It can submit one eligible payout.</p>
+        <p>Use this if a couple or Brand Ambassador reports a delay. It checks the live queue using the same balance, recipient and duplicate-transfer safeguards as automatic runs. It can submit one eligible payout.</p>
         <button type="button" id="b2c-run-queue">Run payout queue now</button>
         <p id="b2c-run-queue-status" class="notice" role="status" aria-live="polite"></p></section>`;
       if (role === "owner") {
@@ -578,10 +578,10 @@
         facilitatorPanel.id = "facilitator-payout-admin";
         el.appendChild(facilitatorPanel);
         try {
-          const facilitatorPayouts = await import("./facilitator-payouts.js");
+          const facilitatorPayouts = await import("./facilitator-payouts.js?v=ambassador-wording-20261216");
           await facilitatorPayouts.mountAdmin(facilitatorPanel, { api: WS.api, money: WS.money, esc, role });
         } catch {
-          facilitatorPanel.textContent = "Facilitator payout workspace unavailable. Refresh before recording any payment.";
+          facilitatorPanel.textContent = "Brand Ambassador payout workspace unavailable. Refresh before recording any payment.";
         }
       }
     },

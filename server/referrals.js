@@ -48,7 +48,7 @@ export default async function handler(req, res) {
         const profile = await rpc("facilitator_own_payout_profile", session.token);
         return profile
           ? sendJson(res, 200, publicFacilitatorProfile(profile))
-          : sendJson(res, 403, { error: "Activate your facilitator dashboard before adding your details." });
+          : sendJson(res, 403, { error: "Activate your Brand Ambassador Dashboard before adding your details." });
       }
       let profileBody;
       try { profileBody = typeof req.body === "string" ? JSON.parse(req.body) : req.body; }
@@ -62,13 +62,13 @@ export default async function handler(req, res) {
       });
       return profile
         ? sendJson(res, 200, { ok: true, ...publicFacilitatorProfile(profile) })
-        : sendJson(res, 403, { error: "Activate your facilitator dashboard before adding your details." });
+        : sendJson(res, 403, { error: "Activate your Brand Ambassador Dashboard before adding your details." });
     }
     if (action === "facilitator-name-lookup") {
       if (!methodOnly(req, res, "POST")) return;
       let body;
       try { body = typeof req.body === "string" ? JSON.parse(req.body) : req.body; }
-      catch { return sendJson(res, 400, { error: "Save your facilitator details before checking the number." }); }
+      catch { return sendJson(res, 400, { error: "Save your Brand Ambassador details before checking the number." }); }
       if (body?.confirmed !== true) return sendJson(res, 400, { error: "Confirm that you want Safaricom to check your saved M-Pesa number." });
       const profile = await rpc("facilitator_own_payout_profile", session.token);
       const mpesaNumber = normalizePhone(profile?.mpesaNumber);
@@ -109,7 +109,7 @@ export default async function handler(req, res) {
   } catch (error) {
     const [status, message] = referralError(error);
     if (action === "facilitator-name-lookup" && error?.name === "RecipientLookupError") {
-      console.error("Facilitator recipient check failed:", error.recipientLookupCode, error.providerStatus || "no_http_status");
+      console.error("Brand Ambassador recipient check failed:", error.recipientLookupCode, error.providerStatus || "no_http_status");
     } else console.error("Referral request failed:", action, status);
     return sendJson(res, status, { error: message });
   }

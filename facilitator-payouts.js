@@ -9,7 +9,7 @@ export async function mountAdmin(el, { api, money, esc, role }) {
       ? { cache: "no-store" }
       : { method: "POST", body: JSON.stringify(body) });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "Facilitator payout request failed.");
+    if (!response.ok) throw new Error(data.error || "Brand Ambassador payout request failed.");
     return data;
   };
   const notice = document.createElement("p");
@@ -19,13 +19,13 @@ export async function mountAdmin(el, { api, money, esc, role }) {
   const statusName = state => String(state || "requested").replaceAll("_", " ");
   function render(data) {
     const facilitators = Array.isArray(data.facilitators) ? data.facilitators : [];
-    el.innerHTML = `<h3>Facilitator manual M-Pesa payouts</h3>
-      <p>Commission follows each contribution’s recorded percentage. Create a request from the facilitator’s earned KES balance, then send it manually outside this site and record the actual M-Pesa reference. This never uses a couple’s wedding balance.</p>
+    el.innerHTML = `<h3>Brand Ambassador manual M-Pesa payouts</h3>
+      <p>Commission follows each contribution’s recorded percentage. Create a request from the Brand Ambassador’s earned KES balance, then send it manually outside this site and record the actual M-Pesa reference. This never uses a couple’s wedding balance.</p>
       <p class="fine">Check the displayed recipient and amount before processing. If a transfer outcome is uncertain, place it on hold and do not resend.</p>`;
     el.appendChild(notice);
     if (!facilitators.length) {
       const empty = document.createElement("p");
-      empty.textContent = "No facilitator accounts are available.";
+      empty.textContent = "No Brand Ambassador accounts are available.";
       el.appendChild(empty);
       return;
     }
@@ -36,7 +36,7 @@ export async function mountAdmin(el, { api, money, esc, role }) {
       const section = document.createElement("section");
       section.style.cssText = "margin:1rem 0;padding:1rem;border:1px solid #d8c39a;border-radius:12px;background:#fffdf8;";
       const heading = document.createElement("h4");
-      heading.textContent = facilitator.full_name || "Facilitator";
+      heading.textContent = facilitator.full_name || "Brand Ambassador";
       section.appendChild(heading);
       const contact = document.createElement("p");
       contact.textContent = "M-Pesa: " + (facilitator.mpesa_number || "Not provided");
@@ -59,7 +59,7 @@ export async function mountAdmin(el, { api, money, esc, role }) {
         section.appendChild(form);
       } else if (!facilitator.mpesa_number || !facilitator.full_name) {
         const missing = document.createElement("p");
-        missing.textContent = "The facilitator must save a full name and M-Pesa number before a payout request can be created.";
+        missing.textContent = "The Brand Ambassador must save a full name and M-Pesa number before a payout request can be created.";
         section.appendChild(missing);
       }
 
@@ -188,5 +188,5 @@ export async function mountAdmin(el, { api, money, esc, role }) {
   });
 
   try { await refresh(); }
-  catch (error) { el.textContent = error.message || "Facilitator payout workspace could not be loaded."; }
+  catch (error) { el.textContent = error.message || "Brand Ambassador payout workspace could not be loaded."; }
 }

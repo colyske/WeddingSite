@@ -93,7 +93,7 @@ const GET_ACTIONS = {
           facilitator_metrics_available: Boolean(metric) };
       }) };
     } catch (error) {
-      console.error("Admin facilitator metrics could not be loaded:", error.message);
+      console.error("Admin Brand Ambassador metrics could not be loaded:", error.message);
       return { users: (users || []).map(user => ({ ...user, facilitator_status: "Unavailable",
         referred_wedding_count: null, facilitator_earnings: null, facilitator_metrics_available: false })) };
     }
@@ -200,7 +200,7 @@ export default async function handler(req, res) {
       if (!UUID.test(String(body.facilitatorId || "")) || !UUID.test(String(body.key || "")) ||
           !Number.isSafeInteger(body.amountMinor) || body.amountMinor < 1 || body.confirmed !== true ||
           !/^[0-9a-f]{64}$/i.test(String(body.recipientHash || ""))) {
-        return sendJson(res, 400, { error: "Confirm a valid amount and the displayed facilitator recipient." });
+        return sendJson(res, 400, { error: "Confirm a valid amount and the displayed Brand Ambassador recipient." });
       }
       const payoutId = await rpc("facilitator_payout_submit", token, {
         p_key: body.key, p_user: body.facilitatorId, p_amount: body.amountMinor,

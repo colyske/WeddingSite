@@ -22,7 +22,7 @@ Relevant source: `api/guest.js`, `api/weddings.js`, `api/team.js`, `api/guest.js
 | RSVP, e-card, QR check-in | Fully implemented | Guest uses invitation details; owner/team handles guest operations | Protect guest identity and pass details. |
 | Guestbook, travel, FAQ, calendar and programme | Fully implemented | Owner controls public content; guests view enabled sections | Keep public copy separate from private committee records. |
 | Wedding team roles | Fully implemented | Owner invites email-bound helpers, controls expiration/revocation; task-based API/RPC permissions | Existing coordinator role can see private committee budget/contribution notes. |
-| Facilitator referrals and estimates | Fully implemented | Referral attribution and facilitator dashboard follow existing rules | Do not alter rates, attribution, eligibility or payout terms; dashboard estimates are not a new payout promise. |
+| Brand Ambassador referrals and estimates | Fully implemented | Referral attribution and Brand Ambassador dashboard follow existing rules | Do not alter rates, attribution, eligibility or payout terms; dashboard estimates are not a new payout promise. |
 | KYC and payout requests | Fully implemented | Private organizer workflow; both partners' KYC is required before payout request | KYC is not a guest-facing section or publication prerequisite. No automatic transfer promise. |
 | Admin/operations controls | Fully implemented | Restricted platform roles | Keep moderation, operations and privileged data out of public views. |
 | Website manager | Implemented on this branch; requires migration | Owner explicitly invites a separate `site_manager`; new role can edit an allowlist of public copy and manage updates | Not a committee coordinator; no payout, finance, wedding ownership, guest, RSVP or bid data access. Migration has not been applied. |
@@ -33,7 +33,7 @@ Relevant source: `api/guest.js`, `api/weddings.js`, `api/team.js`, `api/guest.js
 - **Couple:** start a ready-made page, enter core details, publish under the current flow, share the page and continue setup. Details may be edited later. KYC is required for withdrawal requests, not guest access.
 - **Guest:** visit the public link, read current public details, RSVP or use configured guest features. Payment options vary by currency and setup. Private records and unconfirmed transactions are not public contribution history.
 - **Committee helper:** receives an explicit, email-bound invitation and only the permissions attached to the assigned role. Coordinator is a broader private role; choose carefully.
-- **Facilitator:** uses referral links and dashboard under existing programme rules. Facilitator status alone does not grant access to a wedding.
+- **Brand Ambassador:** uses referral links and dashboard under existing programme rules. Brand Ambassador status alone does not grant access to a wedding.
 - **Website manager:** owner explicitly invites the person. The role is narrowly scoped to selected public copy and guest updates.
 
 ## Security and compatibility observations

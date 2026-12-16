@@ -28,14 +28,14 @@ This backlog records useful next steps verified against current source. Prioriti
 
 Let a couple appoint a **Treasurer** as a distinct wedding committee role, separate from a website manager. If the couple chooses, allow payouts to go to the Treasurer’s M-Pesa number. Before implementation, define owner authorization and change/revocation controls, recipient phone verification and consent, any identity/KYC requirements, payout eligibility and audit records. Keep the couple in control of the payout destination, and present the option as a way to work with the committee’s existing treasurer rather than replace their role. This is a future financial workflow and is not part of the current site-manager release.
 
-## P3 — Guest and facilitator experience
+## P3 — Guest and Brand Ambassador experience
 
 1. More contextual help at the point a couple configures payment methods, fundraising choices and guest visibility.
-2. Facilitator onboarding guide links and tracked, privacy-safe guide engagement.
+2. Brand Ambassador onboarding guide links and tracked, privacy-safe guide engagement.
 3. Improve empty states where a wedding has not configured a particular guest feature.
 4. Guide content review cadence so it stays aligned with production behavior.
 
 ## Explicitly excluded
 
-- Commission disclosure requirements, revised facilitator rates or attribution, new fees, payout schedules, eligibility rules, written consent, or multi-level recruitment commissions.
+- Commission disclosure requirements, revised Brand Ambassador rates or attribution, new fees, payout schedules, eligibility rules, written consent, or multi-level recruitment commissions.
 - Automatic payout, guaranteed fundraising outcomes, automatic guest notifications, or features not supported by the current product.
