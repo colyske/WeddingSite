@@ -65,6 +65,9 @@
     },
     "api/admin.js": {
       "maxDuration": 60
+    },
+    "api/journal-publish.js": {
+      "maxDuration": 60
     }
   },
   "crons": [
@@ -75,6 +78,10 @@
     {
       "path": "/api/b2c?action=worker",
       "schedule": "0 15 * * *"
+    },
+    {
+      "path": "/api/journal-publish",
+      "schedule": "15 5 * * *"
     }
   ],
   "headers": [
