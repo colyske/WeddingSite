@@ -7,7 +7,7 @@
     document.body.appendChild(forms);
   };
   document.body.appendChild(policy);
-  if (document.getElementById("ws-site-footer")) return;
+  if (document.getElementById("ws-site-footer") || document.querySelector(".guest-page .ws-promo")) return;
   const f = document.createElement("footer");
   f.id = "ws-site-footer";
   f.setAttribute("role", "contentinfo");

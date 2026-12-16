@@ -1,8 +1,9 @@
 // Virtual, read-only sample: no database wedding, identity, ledger or payout records.
-export const SHOWCASE_SLUG = "showcase-wedding";
+export const SHOWCASE_SLUG = "ladyandgent";
+export const LEGACY_SHOWCASE_SLUG = "showcase-wedding";
 export const SHOWCASE_ID = "00000000-0000-4000-8000-000000000001";
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
-export const isShowcase = value => [SHOWCASE_SLUG, SHOWCASE_ID].includes(String(value || "").toLowerCase());
+export const isShowcase = value => [SHOWCASE_SLUG, LEGACY_SHOWCASE_SLUG, SHOWCASE_ID].includes(String(value || "").toLowerCase());
 export const showcase = {
   id: SHOWCASE_ID, slug: SHOWCASE_SLUG, is_showcase: true, couple_names: "Alice & Martin",
   wedding_date: "2027-03-06", time_zone: "Africa/Nairobi", currency: "KES",

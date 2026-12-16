@@ -155,7 +155,7 @@
   function defaultFundTarget(currency = draftCurrency()) {
     if (!selectedStarter) return "";
     let setup;
-    if (selectedStarter.source?.styleSlug === "showcase-wedding") {
+    if (["showcase-wedding", "ladyandgent"].includes(selectedStarter.source?.styleSlug)) {
       setup = WSStarterSetup.showcase(selectedStarter.setup, currency);
     } else if (selectedStarter.inspirationId) {
       setup = WSStarterSetup.fictional(selectedStarter.inspirationId, currency);
@@ -195,7 +195,7 @@
   }
   function starterConfig() {
     if (!selectedStarter) return null;
-    const showcase = selectedStarter.source?.styleSlug === "showcase-wedding";
+    const showcase = ["showcase-wedding", "ladyandgent"].includes(selectedStarter.source?.styleSlug);
     const setup = showcase
       ? WSStarterSetup.showcase(selectedStarter.setup, draftCurrency())
       : selectedStarter.inspirationId
@@ -220,7 +220,7 @@
   }
   function renderStarterReview() {
     const item = pendingStarter || selectedStarter;
-    const isDefaultPage = !pendingStarter && selectedStarter?.source?.styleSlug === "showcase-wedding";
+    const isDefaultPage = !pendingStarter && ["showcase-wedding", "ladyandgent"].includes(selectedStarter?.source?.styleSlug);
     $("inspiration-selection").hidden = !item || isDefaultPage;
     $("apply-inspiration").hidden = !pendingStarter;
     $("keep-current-answers").hidden = !pendingStarter;
@@ -298,7 +298,7 @@
           }
         }
       } else if (params.get("scratch") === "showcase" || (!selectedStarter && !legacyAnswers)) {
-        const source = { styleSlug: "showcase-wedding" };
+        const source = { styleSlug: "ladyandgent" };
         if (!selectedStarter || JSON.stringify(selectedStarter.source) !== JSON.stringify(source)) {
           await chooseStarter(await loadStarter(source));
         }
@@ -351,7 +351,7 @@
 
   function renderSubmit() {
     $("create-submit").disabled = state.submitting || !!state.created || starterLoading;
-    const instantPublish = quickStartDetails || selectedStarter?.source?.styleSlug === "showcase-wedding";
+    const instantPublish = quickStartDetails || ["showcase-wedding", "ladyandgent"].includes(selectedStarter?.source?.styleSlug);
     $("create-submit").textContent = state.created
       ? (state.created.published ? "Wedding published" : "Page created")
       : state.submitting ? "Preparing your wedding…" : instantPublish ? "Publish my wedding" : "Continue to your wedding page";
@@ -453,7 +453,7 @@
       venues
     };
     if (selectedStarter) {
-      const isShowcase = selectedStarter.source?.styleSlug === "showcase-wedding";
+      const isShowcase = ["showcase-wedding", "ladyandgent"].includes(selectedStarter.source?.styleSlug);
       Object.assign(payload, selectedStarter.source, {
         currency: fields.currency || draftCurrency(), palette: [...selectedStarter.palette],
         weddingDate: $("create-wedding-date").value || fields.date || null,

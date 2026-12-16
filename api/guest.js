@@ -7,7 +7,7 @@ import { normalizePhone, phoneKeyEmail } from "../server/phone.js";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { canonicalWeddingUrl, classifyHost, isSubdomainSlug, weddingBaseDomain } from "../server/site-hosts.js";
-import { isShowcase, currentShowcase, showcaseBids, showcaseLedger, showcaseFundraising, showcaseExtras } from "../server/showcase.js";
+import { SHOWCASE_SLUG, LEGACY_SHOWCASE_SLUG, isShowcase, currentShowcase, showcaseBids, showcaseLedger, showcaseFundraising, showcaseExtras } from "../server/showcase.js";
 import { contentError } from "../server/content-policy.js";
 import "../social-links.js";
 import { publicWeddingStyle } from "../server/wedding-style.js";
@@ -198,6 +198,17 @@ export default async function handler(req, res) {
         return res.end();
       }
       const slug = host.kind === "wedding" ? host.slug : "";
+      if (slug === LEGACY_SHOWCASE_SLUG) {
+        const destination = new URL(canonicalWeddingUrl(SHOWCASE_SLUG, { base }));
+        for (const [key, value] of Object.entries(req.query || {})) {
+          if (key === "action" || value == null) continue;
+          for (const item of Array.isArray(value) ? value : [value]) destination.searchParams.append(key, String(item));
+        }
+        res.statusCode = 308;
+        res.setHeader("Location", destination.toString());
+        res.setHeader("Cache-Control", "public, max-age=300");
+        return res.end();
+      }
       const site = isShowcase(slug) ? currentShowcase() : slug ? await rpc("get_public_wedding_site", { p_slug: slug }).catch(() => null) : null;
       res.setHeader("Content-Type", "text/html; charset=utf-8");
       res.setHeader("Cache-Control", "public, max-age=0, s-maxage=60");
@@ -222,7 +233,7 @@ export default async function handler(req, res) {
       const ref = REF.test(String(req.query.ref || "")) ? String(req.query.ref) : "";
       if (site?.id && weddingBaseDomain() && isSubdomainSlug(slug)) {
         res.statusCode = 308;
-        res.setHeader("Location", canonicalWeddingUrl(slug, { params: { ref } }));
+        res.setHeader("Location", canonicalWeddingUrl(site.slug || slug, { params: { ref } }));
         res.setHeader("Cache-Control", "public, max-age=300");
         return res.end();
       }

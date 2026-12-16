@@ -11,7 +11,7 @@
     const key = incoming.has("cf") ? "cf" : "client_ref";
     document.querySelectorAll("a[href]").forEach(link => {
       const url = new URL(link.href, window.location.href);
-      if (url.origin !== "https://showcase-wedding.joinourwedding.site" || url.pathname !== "/") return;
+      if (url.origin !== "https://ladyandgent.joinourwedding.site" || url.pathname !== "/") return;
       url.searchParams.set(key, referralCode.toLowerCase());
       link.href = url.toString();
     });

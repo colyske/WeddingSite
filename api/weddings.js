@@ -249,7 +249,7 @@ export default async function handler(req, res) {
       res.setHeader("Cache-Control", "private, no-store");
       const slug = typeof req.query.slug === "string" ? req.query.slug.trim().toLowerCase() : "";
       if (slug && slug === owned[0].slug) return sendJson(res, 200, { state: "current", available: true, slug });
-      if (isReservedLabel(slug) || ["guest", "demo", "form-diagnostics", "index", "showcase-wedding"].includes(slug)) {
+      if (isReservedLabel(slug) || ["guest", "demo", "form-diagnostics", "index"].includes(slug) || isShowcase(slug)) {
         return sendJson(res, 200, { state: "reserved", available: false, slug, message: "That address is reserved." });
       }
       if (!isSubdomainSlug(slug)) return sendJson(res, 200, {
@@ -561,7 +561,7 @@ export default async function handler(req, res) {
           return sendJson(res, 400, { error: "Slug must be 3-80 lowercase letters, numbers, and hyphens." });
         }
         const reserved = ["admin", "api", "auth", "dashboard", "signin", "guest", "demo", "form-diagnostics", "index", "showcase-wedding"];
-        if (newSlug && (reserved.includes(newSlug) || isReservedLabel(newSlug))) {
+        if (newSlug && (reserved.includes(newSlug) || isReservedLabel(newSlug) || isShowcase(newSlug))) {
           return sendJson(res, 400, { error: "That web address is reserved. Please choose a different one." });
         }
         if (!newSlug) patch.slug = null;

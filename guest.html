@@ -203,7 +203,7 @@
     }
   </style>
   <link rel="stylesheet" href="guest-celebration.css">
-  <link rel="stylesheet" href="wedding-tabs.css?v=20261216-1">
+  <link rel="stylesheet" href="wedding-tabs.css?v=20261216-2">
 </head>
 <body class="guest-page" id="top">
   <a class="wedding-skip" href="#wedding-content">Skip to wedding</a>
@@ -381,6 +381,7 @@
       <!-- DJ leaderboard -->
       <div style="margin-top: 1rem;">
         <h3>On the playlist</h3>
+        <div class="playlist-search"><label for="playlist-search">Find a song or artist</label><input id="playlist-search" type="search" placeholder="Search the playlist" autocomplete="off"><span id="playlist-search-status" role="status" aria-live="polite"></span></div>
         <div style="overflow-x:auto;" role="region" aria-label="Paid song leaderboard" tabindex="0">
         <table id="leaderboard-table" style="width: 100%; border-collapse: collapse;">
           <thead>
@@ -1296,6 +1297,7 @@ window.WSCurrentWeddingSlug = slug;
 
   const normSong = s => String(s || "").trim().replace(/\s+/g, " ").toLowerCase();
   function highlightSong(title, artist) {
+    if (playlistSearch?.value) { playlistSearch.value = ""; paintPlaylist(); }
     const state = paginatedLists.get("leaderboard-body");
     const index = state?.items.findIndex(item => normSong(item.song_title) === normSong(title) && normSong(item.artist_name) === normSong(artist)) ?? -1;
     if (index >= 0 && state) {
@@ -1729,32 +1731,45 @@ const payIntent = WSPaymentIntent.create({ name: slug });
   });
 
   // Load DJ bids/leaderboard
+  let playlistBids = [];
+  const playlistSearch = $("playlist-search");
+  playlistSearch?.addEventListener("input", () => {
+    const state = paginatedLists.get("leaderboard-body");
+    if (state) state.page = 1;
+    paintPlaylist();
+  });
   async function loadBids() {
     try {
       const res = await fetch(`/api/guest?action=leaderboard&slug=${encodeURIComponent(slug)}`, { cache: "no-store" });
       const data = await res.json();
       if (!res.ok) return;
 
-      const bids = data.bids || [];
-      if (bids.length === 0) {
+      playlistBids = (data.bids || []).map((bid, index) => ({ ...bid, rank: index + 1 }));
+      paintPlaylist();
+    } catch (err) {
+      console.error("Load bids failed:", err);
+    }
+  }
+  function paintPlaylist() {
+      const term = (playlistSearch?.value || "").trim().toLocaleLowerCase();
+      const bids = playlistBids.filter(b => !term || (String(b.song_title || "") + " " + String(b.artist_name || "")).toLocaleLowerCase().includes(term));
+      $("playlist-search-status").textContent = term ? bids.length + " matching songs" : "";
+      if (!bids.length) {
         $("leaderboard-body").replaceChildren();
-        $("no-bids").hidden = false;
+        $("leaderboard-body-pagination").hidden = true;
+        $("no-bids").hidden = !!term && playlistBids.length > 0;
         return;
       }
-
       $("no-bids").hidden = true;
       renderPaginated("leaderboard-body", bids, (b, i) => `
         <tr style="border-bottom: 1px solid #e3dcc7;" data-title="${esc(b.song_title)}" data-artist="${esc(b.artist_name || "")}">
-          <td class="lb-rank" style="padding: 0.75rem; color: var(--gold);">${i + 1}</td>
+          <td class="lb-rank" style="padding: 0.75rem; color: var(--gold);">${b.rank}</td>
           <td class="lb-song" style="padding: 0.75rem;">${esc(b.song_title)}${Number(b.bid_count) > 1 ? ` <small class="fine">(${Number(b.bid_count)} bids)</small>` : ""}</td>
           <td class="lb-artist" style="padding: 0.75rem; color: var(--sage);">${esc(b.artist_name || "—")}</td>
           <td class="lb-total" style="padding: 0.75rem; text-align: right; font-weight: 600; color: var(--gold);">${WS.money(b.bid_amount_minor, b.currency || wedding.currency)}</td>
           <td class="lb-bid" style="padding: 0.75rem;">${wedding.is_past ? "Closed" : `<button type="button" class="buy-btn" data-song-bid data-title="${esc(b.song_title)}" data-artist="${esc(b.artist_name || "")}">Enter a bid</button>`}</td>
         </tr>
       `, 8, "Song leaderboard");
-    } catch (err) {
-      console.error("Load bids failed:", err);
-    }
   }
 
   // Load contribution ledger
@@ -1856,12 +1871,17 @@ const payIntent = WSPaymentIntent.create({ name: slug });
 })();
   </script>
   <div class="prop-row" data-props="ringsLine,cake,bouquet,dove,bell2" style="background:var(--green-deep);margin:0;padding:1.6rem 0 0;color:#e1cf9f"></div>
-  <aside id="reuse-wedding-style" class="notice" hidden>
-    <strong>Planning your own wedding?</strong>
-    <p>Use this public setup's colours, event/activity types and order, shared venue groups, sponsor offering structures, RSVP options, features and gift/fundraising goal structures in a new private draft. Public visibility is not permission to copy personal content: titles and descriptions become generic editable prompts; identities, photos, personal instructions, exact dates/times/addresses, private settings and activity history are never copied. Add your own venue details. Public prices/goals retain their original currency only after you choose that currently supported currency and review them; choosing a different currency clears all amounts, never converts them. Unpriced structures remain editable.</p>
-    <a class="btn" href="/dashboard.html">Use this style</a>
-  </aside>
-  <footer class="ws-promo"><div class="foot-top"><span class="foot-mono" id="footer-monogram">W</span><a href="#top" class="foot-up">Back to top &#8593;</a></div><span>Planning your own wedding? <a href="/signin.html" data-platform-link>Create your wedding site at joinourwedding.site</a></span><a class="platform-logo" href="/" data-platform-link><img src="/assets/brand/logo-160.jpg" srcset="/assets/brand/logo-160.jpg 1x, /assets/brand/logo-320.jpg 2x" width="46" height="40" alt="Join Our Wedding" loading="lazy"></a><span class="credit">Powered by Aster Azure Ltd</span><span class="credit">Made with love on <a href="/" data-platform-link>Join Our Wedding</a> &middot; <a href="/privacy.html" data-platform-link>Privacy</a> &middot; <a href="/terms.html" data-platform-link>Terms</a></span></footer>
+
+  <footer class="ws-promo">
+    <div class="ws-footer-line">
+      <a class="platform-logo" href="/" data-platform-link><img src="/assets/brand/logo-160.jpg" width="34" height="30" alt="Join Our Wedding" loading="lazy"></a>
+      <span>Made with <span aria-label="love">♥</span> by <a href="/" data-platform-link>Join Our Wedding</a></span>
+      <span id="reuse-wedding-style" hidden><a href="/dashboard.html">Use this style</a></span>
+      <a href="/privacy.html" data-platform-link>Privacy</a><a href="/terms.html" data-platform-link>Terms</a>
+      <a href="#top" class="foot-up">Back to top ↑</a>
+      <small>Powered by Aster Azure Ltd</small>
+    </div>
+  </footer>
   <script>
 (function () {
   const MAP = {
@@ -1932,7 +1952,7 @@ const payIntent = WSPaymentIntent.create({ name: slug });
   <script src="wedding-updates-public.js"></script>
   <script src="guest-extras.js"></script>
   <script src="guest-celebration.js?v=section-order-20261206-v2"></script>
-  <script src="wedding-tabs.js?v=20261216-1"></script>
+  <script src="wedding-tabs.js?v=20261216-2"></script>
   <script src="footer.js"></script>
 <script src="/feedback.js"></script>
 </body>

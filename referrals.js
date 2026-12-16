@@ -149,7 +149,7 @@
       const shortCode = account.short_code || account.code;
       $("referral-short-code").textContent = shortCode || "Unavailable";
       currentDirectLink = account.opted_in ? `${location.origin}/dashboard.html?cf=${encodeURIComponent(shortCode)}` : "";
-      currentSampleLink = account.opted_in ? `https://showcase-wedding.joinourwedding.site/?cf=${encodeURIComponent(shortCode)}` : "";
+      currentSampleLink = account.opted_in ? `https://ladyandgent.joinourwedding.site/?cf=${encodeURIComponent(shortCode)}` : "";
 
       $("showcase-referral-link").value = currentSampleLink;
       $("showcase-share-wrap").hidden = !account.opted_in;

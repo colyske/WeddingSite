@@ -72,9 +72,31 @@
     if (original) original.click();
     if (location.hash === "#" + id) current(id);
   });
+  let pending = false;
+  function syncVisible() {
+    pending = false;
+    if (!workspace.open || !nav.getClientRects().length) return;
+    const threshold = nav.getBoundingClientRect().bottom + 18;
+    let selected = "workspace-overview";
+    let closest = -Infinity;
+    for (const [id] of items) {
+      const panel = document.getElementById(id);
+      if (!panel || panel.hidden || !panel.getClientRects().length) continue;
+      const top = panel.getBoundingClientRect().top;
+      if (top <= threshold && top > closest) { selected = id; closest = top; }
+    }
+    current(selected);
+  }
+  function schedule() {
+    if (!pending) { pending = true; requestAnimationFrame(syncVisible); }
+  }
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule);
+  workspace.addEventListener("toggle", schedule);
   function syncCurrent() {
     const id = location.hash.slice(1);
     if (items.some(item => item[0] === id)) current(id);
+    schedule();
   }
   window.addEventListener("hashchange", syncCurrent);
   syncCurrent();

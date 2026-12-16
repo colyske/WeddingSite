@@ -63,7 +63,7 @@ export const blogArticles = [
       ]}
     ],
     cta: "Explore the fundraising features",
-    ctaHref: "https://showcase-wedding.joinourwedding.site/",
+    ctaHref: "https://ladyandgent.joinourwedding.site/",
     related: ["publish-your-wedding-page-before-everything-is-perfect", "make-wedding-fundraising-feel-welcoming"]
   },
   {
@@ -97,7 +97,7 @@ export const blogArticles = [
       ]}
     ],
     cta: "See a wedding page with guest details",
-    ctaHref: "https://showcase-wedding.joinourwedding.site/",
+    ctaHref: "https://ladyandgent.joinourwedding.site/",
     related: ["publish-your-wedding-page-before-everything-is-perfect", "make-wedding-fundraising-feel-welcoming"]
   },
   {
@@ -131,7 +131,7 @@ export const blogArticles = [
       ]}
     ],
     cta: "Try the showcase wedding",
-    ctaHref: "https://showcase-wedding.joinourwedding.site/",
+    ctaHref: "https://ladyandgent.joinourwedding.site/",
     related: ["a-wedding-budget-that-can-change-with-your-plans", "publish-your-wedding-page-before-everything-is-perfect"]
   }
 ];

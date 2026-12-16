@@ -24,7 +24,7 @@
     var slug = String(names || "").trim().toLowerCase().replace(/&/g, " and ")
       .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 56).replace(/-+$/g, "");
     if (!slug) return "";
-    if (RESERVED.includes(slug) || ["guest", "demo", "form-diagnostics", "index", "showcase-wedding"].includes(slug)) slug += "-wedding";
+    if (RESERVED.includes(slug) || ["guest", "demo", "form-diagnostics", "index", "showcase-wedding", "ladyandgent"].includes(slug)) slug += "-wedding";
     return slug.padEnd(3, "x");
   }
   function currentSlug() {

@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const groups = [
-    { id: "wedding-overview", label: "Overview", sections: ["welcome", "countdown-band", "past-banner", "story", "reuse-wedding-style"] },
+    { id: "wedding-overview", label: "Overview", sections: ["welcome", "countdown-band", "past-banner", "story"] },
     { id: "wedding-day", label: "Wedding Day", sections: ["details", "venues", "prewedding"] },
     { id: "give-support", label: "Give & Support", sections: ["campaigns", "registry", "sponsors", "sponsor-tiers", "vip-section", "ledger"] },
     { id: "wedding-music", label: "Music", sections: ["bids"] },
@@ -59,6 +59,18 @@
     scroller.append(link);
     links.set(group.id, link);
   });
+  scroller.addEventListener("keydown", event => {
+    const link = event.target.closest("[data-wedding-tab]");
+    if (!link || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    const visible = [...links.values()].filter(item => !item.hidden);
+    const index = visible.indexOf(link);
+    const target = event.key === "Home" ? visible[0] : event.key === "End" ? visible.at(-1) :
+      visible[(index + (event.key === "ArrowRight" ? 1 : -1) + visible.length) % visible.length];
+    if (!target) return;
+    event.preventDefault();
+    target.focus({ preventScroll: true });
+    navigate(target.dataset.weddingTab, true, false);
+  });
   let active = "";
   function apply(id) {
     if (!groupById(id)) return false;
@@ -73,6 +85,7 @@
       else link.removeAttribute("aria-current");
     });
     updateHub();
+    updateNext();
     const selected = links.get(id);
     const left = selected.getBoundingClientRect().left - scroller.getBoundingClientRect().left + scroller.scrollLeft;
     if (left < scroller.scrollLeft || left + selected.offsetWidth > scroller.scrollLeft + scroller.clientWidth)
@@ -105,7 +118,7 @@
     initialTarget = "";
     if (push && location.hash !== "#" + id) history.pushState(null, "", "#" + encodeURIComponent(id));
     if (groupById(id)) {
-      const top = marker.getBoundingClientRect().top + window.scrollY - header.getBoundingClientRect().height;
+      const top = id === "wedding-overview" ? 0 : marker.getBoundingClientRect().top + window.scrollY - header.getBoundingClientRect().height;
       window.scrollTo({ top: Math.max(0, top), behavior: smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
     }
     else scrollTarget(id, smooth);
@@ -113,8 +126,15 @@
   }
   const marker = document.createElement("span");
   marker.className = "wedding-tabs-marker";
-  header.after(marker, bar);
+  const countdown = document.getElementById("countdown-band");
+  if (countdown?.parentElement === main) countdown.after(marker, bar);
+  else header.after(marker, bar);
   document.body.classList.add("ws-tabs-ready");
+  function placeBar() {
+    const countdown = document.getElementById("countdown-band");
+    if (countdown?.parentElement === main && countdown.nextElementSibling !== marker) countdown.after(marker, bar);
+  }
+  document.addEventListener("ws:sections-ordered", placeBar);
   function measure() {
     const height = header.getBoundingClientRect().height;
     document.documentElement.style.setProperty("--ws-header-height", height + "px");
@@ -144,10 +164,13 @@
   window.addEventListener("popstate", followHash);
   window.addEventListener("hashchange", followHash);
   // Dynamic guestbook, sharing and travel sections are added after the guest data loads.
-  new MutationObserver(() => {
+  new MutationObserver(records => {
+    if (!records.some(record => (record.type === "childList" && record.target === main) ||
+      (record.type === "attributes" && record.target.parentElement === main && record.target !== onward && record.target !== hub))) return;
+    if (onward.parentElement === main && main.lastElementChild !== onward) main.append(onward);
     apply(active || "wedding-overview");
     refreshAvailability();
-  }).observe(main, { childList: true });
+  }).observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
   // The hub links to the original contribution tools, preserving their forms and permissions.
   const hub = document.createElement("section");
   hub.className = "wedding-give-hub";
@@ -174,6 +197,26 @@
     cards.append(link);
   });
   main.prepend(hub);
+  const onward = document.createElement("nav");
+  onward.className = "wedding-onward";
+  onward.setAttribute("aria-label", "Continue to the next wedding section");
+  const onwardLink = document.createElement("a");
+  onward.append(onwardLink);
+  main.append(onward);
+  function updateNext() {
+    const available = groups.filter(group => group.id === "wedding-overview" || group.sections.some(id => {
+      const section = document.getElementById(id);
+      return section && !section.hidden;
+    }));
+    const index = available.findIndex(group => group.id === active);
+    const following = available[(index + 1) % available.length];
+    onward.hidden = !following || following.id === active;
+    if (following) {
+      onwardLink.href = "#" + following.id;
+      const label = (index === available.length - 1 ? "Back to " : "Next · ") + following.label + " →";
+      if (onwardLink.textContent !== label) onwardLink.textContent = label;
+    }
+  }
   function updateHub() {
     hub.toggleAttribute("data-ws-tab-hidden", active !== "give-support");
     for (const link of cards.children) {
@@ -183,7 +226,9 @@
   }
   let initialTarget = hashId();
   function refreshAvailability() {
+    placeBar();
     updateHub();
+    updateNext();
     for (const group of groups) {
       const link = links.get(group.id);
       const available = group.id === "wedding-overview" || group.sections.some(id => {

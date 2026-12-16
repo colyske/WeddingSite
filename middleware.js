@@ -12,6 +12,7 @@ export default function middleware(request) {
   const label = host.slice(0, -(BASE.length + 1));
   if (!label || label.includes(".")) return undefined;
   const destination = new URL("/api/guest", url);
+  destination.search = url.search;
   destination.searchParams.set("action", "page");
   return new Response(null, { headers: { "x-middleware-rewrite": destination.toString() } });
 }

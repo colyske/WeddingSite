@@ -12,7 +12,7 @@ import { publicWeddingStyle } from "../server/wedding-style.js";
 const showcaseStyle = await publicWeddingStyle("showcase-wedding");
 
 const WWW = "https://www.joinourwedding.site";
-const SHOWCASE = "https://showcase-wedding.joinourwedding.site";
+const SHOWCASE = "https://ladyandgent.joinourwedding.site";
 const WEDDING_ID = "550e8400-e29b-41d4-a716-446655440000";
 const USER = { id: "2f6d2cc1-dc56-4d38-8e2c-2ca8528cd112", email: "couple@example.test" };
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml" };
@@ -100,7 +100,7 @@ async function useShowcaseStyle(page) {
   const use = page.locator("#reuse-wedding-style a");
   await use.waitFor();
   assert.equal(await use.getAttribute("target"), null, "Use this style stays in the same tab");
-  assert.equal(await use.getAttribute("href"), "https://joinourwedding.site/dashboard.html?style=showcase-wedding#step=couple");
+  assert.equal(await use.getAttribute("href"), "https://joinourwedding.site/dashboard.html?style=ladyandgent#step=couple");
   await use.click();
 }
 

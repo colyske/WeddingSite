@@ -68,8 +68,8 @@ test("landing page is responsive, themed per wedding, accessible and honest", as
 
     const links = await page.$$eval("a", els => els.map(a => a.getAttribute("href")));
     assert.ok(links.filter(h => h === "/signin.html").length >= 3, "repeated create-site CTAs");
-    assert.ok(links.includes("https://showcase-wedding.joinourwedding.site/"));
-    const showcase = await page.$$eval("main a[href^='https://showcase-wedding']", els => els.map(a => ({ t: a.target, rel: a.rel, txt: a.textContent })));
+    assert.ok(links.includes("https://ladyandgent.joinourwedding.site/"));
+    const showcase = await page.$$eval("main a[href^='https://ladyandgent']", els => els.map(a => ({ t: a.target, rel: a.rel, txt: a.textContent })));
     assert.ok(showcase.length >= 3, "showcase entry points present");
     for (const s of showcase) {
       // Same tab keeps the per-tab sign-in session for "Use this style" on the showcase.

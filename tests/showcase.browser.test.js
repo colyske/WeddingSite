@@ -34,9 +34,14 @@ test("showcase is complete, read-only and compact at 320/375/768/1280px", async 
     const base = `http://127.0.0.1:${server.address().port}`;
     const clientRef = "a".repeat(32);
     await page.goto(`${base}/guest.html?slug=showcase-wedding&client_ref=${clientRef}`, { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => document.querySelector("#leaderboard-body tr") && window.WSWeddingTabs);
+    await page.evaluate(() => WSWeddingTabs.reveal("bids"));
     await page.locator("#leaderboard-body tr").first().waitFor();
+    await page.evaluate(() => WSWeddingTabs.reveal("ledger"));
     await page.locator("#ledger-body tr").first().waitFor();
+    await page.evaluate(() => WSWeddingTabs.reveal("rsvp"));
     await page.locator(".field-row").first().waitFor();
+    await page.evaluate(() => WSWeddingTabs.reveal("guestbook"));
     await page.locator("#guestbook").waitFor();
     assert.equal(await page.locator("#prewedding-display > *").count(), 4);
     assert.match(await page.locator("#prewedding-display-pagination").innerText(), /1–4 of 5/);
@@ -104,7 +109,7 @@ test("showcase is complete, read-only and compact at 320/375/768/1280px", async 
     assert.equal(onboarding.pathname, "/signin.html");
     assert.equal(onboarding.searchParams.get("mode"), "register");
     assert.equal(onboarding.searchParams.get("next"),
-      `/dashboard.html?style=showcase-wedding&client_ref=${clientRef}#step=couple`);
+      `/dashboard.html?style=ladyandgent&client_ref=${clientRef}#step=couple`);
     assert.equal(await page.locator(".showcase-create strong").innerText(), "Create yours");
     assert.equal(await page.locator(".showcase-create small").innerText(), "It’s simple & free!");
     assert.equal(await page.locator(".showcase-create small").evaluate(el => getComputedStyle(el).color), "rgb(224, 190, 123)");
@@ -112,10 +117,12 @@ test("showcase is complete, read-only and compact at 320/375/768/1280px", async 
     assert.equal(await page.locator("#prewedding > h2").innerText(), "Pre-wedding activities");
     await page.locator("#reuse-wedding-style a").waitFor();
     assert.equal(await page.locator("#reuse-wedding-style a").getAttribute("href"),
-      `/dashboard.html?style=showcase-wedding&client_ref=${clientRef}#step=couple`);
-    const footerSignup = new URL(await page.locator('footer a[data-platform-link][href*="signin.html"]').getAttribute("href"), base);
+      `/dashboard.html?style=ladyandgent&client_ref=${clientRef}#step=couple`);
+    const footerSignup = new URL(await page.locator(".showcase-create").getAttribute("href"), base);
     assert.equal(new URL(footerSignup.searchParams.get("next"), base).searchParams.get("client_ref"), clientRef);
     assert.ok(await page.locator("#pay-submit").isDisabled());
+    // Legacy visual checks measure all sections together after navigation is verified.
+    await page.addStyleTag({ content: "body.guest-page [data-ws-tab-hidden] { display: revert !important; } body.guest-page .wedding-give-hub[data-ws-tab-hidden] { display: none !important; }" });
     const contrast = await page.evaluate(() => {
       function luminance(rgb) {
         return rgb.map(v => { const s = v / 255; return s <= .04045 ? s / 12.92 : ((s + .055) / 1.055) ** 2.4; })
@@ -185,8 +192,8 @@ test("showcase is complete, read-only and compact at 320/375/768/1280px", async 
       assert.ok(metrics.songFields.every(Boolean), "song request labels remain beside their inputs");
       if (width > 640) assert.equal(new Set(metrics.songCells).size, 1, "desktop song title, artist and paid total align");
       else {
-        assert.equal(metrics.songCells[0], metrics.songCells[2], "song title and paid total align on mobile");
         assert.ok(metrics.songCells[1] > metrics.songCells[0], "mobile artist has its own readable line");
+        assert.ok(metrics.songCells[2] >= metrics.songCells[1], "mobile total follows artist");
       }
       assert.ok(new Set(metrics.surfaces).size >= 3, "sections are visually differentiated");
       assert.ok(await page.locator(".fund-legend li").evaluateAll(rows => rows.every(row => {
@@ -214,16 +221,15 @@ test("showcase is complete, read-only and compact at 320/375/768/1280px", async 
       "decorative frame/highlight preserves exact segment widths, including small sources");
       if (width <= 768) {
         assert.ok(await page.locator(".sticky-nav").evaluate(nav => nav.getBoundingClientRect().height <= 90), "compact closed mobile header");
-        const toggle = page.locator("#wedding-nav-toggle");
-        await toggle.click();
-        assert.equal(await toggle.getAttribute("aria-expanded"), "true");
-        await page.keyboard.press("Escape");
-        assert.equal(await toggle.getAttribute("aria-expanded"), "false");
-        assert.ok(await toggle.evaluate(el => el === document.activeElement));
-        await toggle.click();
-        await page.locator('#wedding-nav-links a[href="#bids"]').click();
-        assert.equal(await toggle.getAttribute("aria-expanded"), "false");
-        assert.equal(await page.evaluate(() => document.activeElement.id), "bids");
+        await page.locator('.wedding-tabs [data-wedding-tab="wedding-music"]').click();
+        assert.equal(await page.evaluate(() => WSWeddingTabs.active), "wedding-music");
+        await page.waitForTimeout(700);
+        const positions = await page.evaluate(() => ({
+          tabs: document.querySelector(".wedding-tabs").getBoundingClientRect().top,
+          header: document.querySelector(".sticky-nav").getBoundingClientRect().bottom
+        }));
+        assert.ok(Math.abs(positions.tabs - positions.header) < 3, "tabs stick beneath the header");
+        assert.equal(await page.locator("#wedding-nav-toggle").isHidden(), true);
       }
       if (process.env.WEDDING_SCREENSHOTS) {
         await page.screenshot({ path: join(process.env.WEDDING_SCREENSHOTS, `showcase-${width}.png`), fullPage: true });
@@ -326,15 +332,15 @@ test("showcase facilitator referral reaches signup, style reuse and footer links
     const base = `http://127.0.0.1:${server.address().port}`;
     const clientRef = "a".repeat(32);
     await page.goto(`${base}/guest.html?slug=showcase-wedding&client_ref=${clientRef}`, { waitUntil: "domcontentloaded" });
-    await page.locator("#leaderboard-body tr").first().waitFor();
+    await page.waitForFunction(() => window.WSWeddingTabs && document.querySelector("#leaderboard-body tr"));
     const onboarding = new URL(await page.locator(".showcase-create").getAttribute("href"), base);
     assert.equal(onboarding.searchParams.get("mode"), "register");
     assert.equal(onboarding.searchParams.get("next"),
-      `/dashboard.html?style=showcase-wedding&client_ref=${clientRef}#step=couple`);
+      `/dashboard.html?style=ladyandgent&client_ref=${clientRef}#step=couple`);
     await page.locator("#reuse-wedding-style a").waitFor();
     assert.equal(await page.locator("#reuse-wedding-style a").getAttribute("href"),
-      `/dashboard.html?style=showcase-wedding&client_ref=${clientRef}#step=couple`);
-    const footerSignup = new URL(await page.locator('footer a[data-platform-link][href*="signin.html"]').getAttribute("href"), base);
+      `/dashboard.html?style=ladyandgent&client_ref=${clientRef}#step=couple`);
+    const footerSignup = new URL(await page.locator(".showcase-create").getAttribute("href"), base);
     assert.equal(new URL(footerSignup.searchParams.get("next"), base).searchParams.get("client_ref"), clientRef);
 
     const invalidCode = "not-a-valid-code";
@@ -343,7 +349,7 @@ test("showcase facilitator referral reaches signup, style reuse and footer links
     assert.equal(new URL(invalidOnboarding.searchParams.get("next"), base).searchParams.get("client_ref"), invalidCode);
     await page.locator("#reuse-wedding-style a").waitFor();
     assert.equal(new URLSearchParams(new URL(await page.locator("#reuse-wedding-style a").getAttribute("href"), base).search).get("client_ref"), invalidCode);
-    const invalidFooterSignup = new URL(await page.locator('footer a[data-platform-link][href*="signin.html"]').getAttribute("href"), base);
+    const invalidFooterSignup = new URL(await page.locator(".showcase-create").getAttribute("href"), base);
     assert.equal(new URL(invalidFooterSignup.searchParams.get("next"), base).searchParams.get("client_ref"), invalidCode);
   } finally {
     await browser?.close();

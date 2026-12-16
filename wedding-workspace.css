@@ -30,3 +30,23 @@
   .workspace-shortcuts { scrollbar-width: none; }
   .workspace-shortcuts::-webkit-scrollbar { display: none; }
 }
+
+/* Keep workspace shortcuts visible throughout the workspace. */
+#wedding-workspace { overflow: clip; }
+#wedding-workspace .workspace-shortcuts {
+  position: sticky; top: 0; z-index: 12; flex-wrap: nowrap; overflow-x: auto;
+  background: linear-gradient(110deg,#f6ecd5,#fffaf1); border-bottom: 1px solid #c4a565;
+  box-shadow: 0 4px 12px #243f351a; padding: .45rem .65rem;
+}
+.workspace-shortcuts a { border: 1px solid transparent; }
+.workspace-shortcuts a[aria-current="location"] { background: #244b3a; color: #fff8e6; border-color: #b49a5e; }
+#wedding-workspace :is(#workspace-overview,#kyc-section,#rsvps-section,#campaigns-section,#bids-section,#seating-section,#withdrawals-section,#engage-section) { scroll-margin-top: 72px; }
+/* Guided setup keeps its section picker in view while editing a long form. */
+body:not([data-interactive-editor]) #create-form .guide-header,
+body:not([data-interactive-editor]) #edit-form .guide-header {
+  position: sticky; top: 0; z-index: 8; background: #fffaf1;
+  border-bottom: 1px solid #d9c99d; padding: .35rem .5rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-shortcuts { scroll-behavior: auto; }
+}
