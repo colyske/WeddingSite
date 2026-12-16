@@ -21,6 +21,19 @@ import {
 const isUuid = value => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value || ""));
 const isText = (value, max) => typeof value === "string" && value.trim().length > 0 && value.trim().length <= max;
 
+// Daraja displays AccountReference on the phone and limits it to 12 characters.
+// Payment reconciliation continues to use Safaricom's request IDs.
+export function darajaPromptDetails(slug, action) {
+  const reference = String(slug || "").normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]/g, "").toLowerCase().slice(0, 12);
+  const descriptions = {
+    fundraiser: "Wedding fund", registry: "Gift registry", song_bid: "Song bid",
+    rsvp: "Wedding RSVP", vip: "VIP seating", sponsor: "Sponsorship",
+    sponsor_featured_bid: "Sponsor bid"
+  };
+  return { accountReference: reference || "Wedding", description: descriptions[action] || "Wedding gift" };
+}
+
 const setOf = value => new Set(String(value || "").split(",").map(item => item.trim().toUpperCase()).filter(Boolean));
 
 function configuredAdapters(currency, market) {
@@ -605,8 +618,7 @@ async function handleCheckout(req, res) {
             amountMinor,
             phoneNumber: normalizePhone(body.mpesaPhone),
             callbackUrl: `${origin}/api/webhooks?provider=daraja`,
-            accountReference: `WS${contributionId.replaceAll("-", "").slice(0, 10)}`,
-            description: streamName
+            ...darajaPromptDetails(wedding.slug, purchaseAction)
           });
       const patch = {
         provider_reference: checkout.reference,
