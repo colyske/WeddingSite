@@ -234,12 +234,12 @@ export default async function handler(req, res) {
       return sendJson(res, 200, { result });
     }
     if (action === "referral-policy-save") {
-      if (typeof body.enabled !== "boolean" || !Number.isInteger(body.rateBasisPoints) ||
-          body.rateBasisPoints < 0 || body.rateBasisPoints > 10000 || !UUID.test(String(body.revision || "")) || body.confirmed !== true) {
+      if (typeof body.enabled !== "boolean" || !Number.isInteger(body.shareBasisPoints) ||
+          body.shareBasisPoints < 0 || body.shareBasisPoints > 10000 || !UUID.test(String(body.revision || "")) || body.confirmed !== true) {
         return sendJson(res, 400, { error: "Confirm valid referral settings and the current revision." });
       }
-      return sendJson(res, 200, { policy: await rpc("referral_owner_policy", token, {
-        p_enabled: body.enabled, p_rate_basis_points: body.rateBasisPoints, p_revision: body.revision, p_confirmed: true
+      return sendJson(res, 200, { policy: await rpc("referral_owner_share_policy", token, {
+        p_enabled: body.enabled, p_share_basis_points: body.shareBasisPoints, p_revision: body.revision, p_confirmed: true
       }) });
     }
 

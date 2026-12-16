@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#203a31">
-  <title>Facilitator Dashboard — Join Our Wedding</title>
+  <title>Brand Ambassador Dashboard — Join Our Wedding</title>
   <link rel="icon" type="image/png" sizes="120x120" href="/assets/brand/icon-120.png">
   <link rel="stylesheet" href="app-shell.css?v=account-menu-20261209-2">
   <link rel="stylesheet" href="styles.css">
@@ -253,7 +253,7 @@
           <nav id="account-menu" class="account-menu" aria-label="Account menu" hidden>
             <div class="account-menu-role" id="role-display"></div>
             <a href="/dashboard.html" class="account-menu-item">Your weddings</a>
-            <a href="/referrals.html" class="account-menu-item" aria-current="page">Facilitator dashboard</a>
+            <a href="/referrals.html" class="account-menu-item" aria-current="page">Brand Ambassador dashboard</a>
             <a href="/account.html" class="account-menu-item">Account settings</a>
             <button type="button" class="account-menu-item" id="change-password">Change password</button>
             <a href="/admin.html" class="account-menu-item" style="display:none" id="admin-dashboard" title="Admin dashboard">Admin dashboard</a>
@@ -266,17 +266,17 @@
     </div>
 
     <header class="ref-header">
-      <p class="ref-eyebrow">Your facilitator workspace</p>
-      <h1>Facilitator Dashboard</h1>
+      <p class="ref-eyebrow">Your Brand Ambassador workspace</p>
+      <h1>Brand Ambassador Dashboard</h1>
       <p class="ref-lead">Share your sample, help a couple publish in about 2 minutes, and track your referrals and the commission earned from eligible contributions here.</p>
     </header>
 
     <p id="referral-notice" class="ref-notice" role="status" aria-live="polite"></p>
 
     <form id="referral-consent-form" class="card">
-      <h2>Activate your facilitator links</h2>
+      <h2>Activate your Brand Ambassador links</h2>
       <p>Turn on your personal tracking links so every new couple you onboard is credited to your account.</p>
-      <label><input type="checkbox" id="referral-consent" required> I agree to the <a href="/terms.html#client-referrals">Facilitator &amp; Referral Terms</a> and <a href="/privacy.html">Privacy Policy</a> (client-referrals-v1).</label>
+      <label><input type="checkbox" id="referral-consent" required> I agree to the <a href="/terms.html#client-referrals">Brand Ambassador &amp; Referral Terms</a> and <a href="/privacy.html">Privacy Policy</a> (client-referrals-v1).</label>
       <button type="submit">Activate &amp; get my links</button>
     </form>
 
@@ -289,9 +289,9 @@
 
       <form id="facilitator-profile-form" class="ref-block facilitator-profile-form">
         <div class="ref-block-head">
-          <h3>Your facilitator details</h3>
+          <h3>Your Brand Ambassador details</h3>
         </div>
-        <p class="ref-hint">Add your full name and M-Pesa number to your private facilitator profile. The payout number must be registered on M-Pesa.</p>
+        <p class="ref-hint">Add your full name and M-Pesa number to your private Brand Ambassador profile. The payout number must be registered on M-Pesa.</p>
         <div class="facilitator-profile-fields">
           <label for="facilitator-full-name">Full name
             <input id="facilitator-full-name" name="fullName" type="text" maxlength="120" autocomplete="name" required>
@@ -309,8 +309,8 @@
       </form>
 
       <section class="ref-block featured">
-        <div class="ref-block-head"><h3>Your commission &amp; payouts</h3></div>
-        <p class="ref-hint">Your commission is calculated using the agreed percentage on eligible contributions. This dashboard tracks your earnings and payout status. Eligible KSh M-Pesa shares are sent automatically to your saved, registered number after payment and payout checks pass.</p>
+        <div class="ref-block-head"><h3>Your earnings &amp; payouts</h3></div>
+        <p class="ref-hint">Your earnings are your agreed share of the platform fee on eligible contributions. This dashboard tracks your earnings and payout status. Eligible KSh M-Pesa shares are sent automatically to your saved, registered number after payment and payout checks pass.</p>
         <div id="facilitator-payout-summary" aria-live="polite"></div>
       </section>
 
@@ -357,7 +357,7 @@
       </div>
 
       <details id="facilitator-tips" class="ref-block ref-tips" hidden>
-        <summary>Tips to succeed as a facilitator</summary>
+        <summary>Tips to succeed as a Brand Ambassador</summary>
         <p class="ref-hint">A few simple ways to make a first conversation helpful and easy.</p>
         <ul>
           <li>Ask the couple before sharing links or helping with their page.</li>
@@ -367,13 +367,13 @@
           <li>The couple controls their account and payout details. They can publish without KYC; identity verification is needed before withdrawing funds.</li>
           <li>Follow up with the couple after launch. Offer practical help with updates, sharing and any other steps that will help make their wedding successful, always following their wishes.</li>
           <li>Suggest sharing the link with their family and community, and mention song requests, gifts or sponsor spaces when those features suit them.</li>
-          <li>Be clear and never promise a fundraising result. Do not handle guest contributions, use your own details for the couple’s account, self-refer, or recruit facilitators for a cut.</li>
+          <li>Be clear and never promise a fundraising result. Do not handle guest contributions, use your own details for the couple’s account, self-refer, or recruit Brand Ambassadors for a cut.</li>
         </ul>
       </details>
 
       <div class="ref-footer-actions">
         <small>Share your link with your networks and social platforms to reach more clients.</small>
-        <button id="referral-withdraw" type="button" class="btn-subtle">Pause facilitator links</button>
+        <button id="referral-withdraw" type="button" class="btn-subtle">Pause Brand Ambassador links</button>
       </div>
     </section>
 
@@ -389,12 +389,12 @@
       </div>
 
       <div class="ref-metrics-section" style="margin-bottom:0;">
-        <h3>Commission earned by wedding</h3>
+        <h3>Earnings by wedding</h3>
         <div id="couple-basis-results"></div>
       </div>
 
       <div class="ref-footer-actions">
-        <small>Your commission uses the agreed percentage on eligible contributions, after recorded refunds and disputes.</small>
+        <small>Your share of the platform fee is calculated after recorded refunds and disputes.</small>
       </div>
     </section>
   </main>
@@ -434,7 +434,7 @@
     })();
   </script>
   <script src="referral-client.js"></script>
-  <script src="referrals.js?v=facilitator-profile-20261209-1"></script>
+  <script src="referrals.js?v=ambassador-20261216"></script>
   <script src="footer.js"></script>
 </body>
 </html>

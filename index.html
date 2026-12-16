@@ -201,7 +201,7 @@
           <div class="lp-faq">
             <details><summary>Is it free to start?</summary><p>Yes! Creating and using your wedding page is free. When guests contribute, a small platform maintenance fee applies (around 4–8% depending on setup) and you see your numbers clearly on your dashboard. Full details are on our <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a> pages.</p></details>
             <details><summary>How do guests pay, and when does it count?</summary><p>Guests can pay using supported methods for your currency (such as M-Pesa for Kenyan shillings and Credit/ Debit Cards where enabled). A contribution counts as soon as the payment is confirmed.</p></details>
-            <details><summary>How do we get our money?</summary><p>For eligible KSh M-Pesa contributions, the couple’s share is sent automatically to the saved registered payout number after the payment is confirmed and payout checks pass. Facilitator earnings are tracked in the Facilitator Dashboard, and eligible shares are sent automatically too. Complete private identity checks and payout details in your dashboard before receiving funds; other currencies and payment methods may work differently.</p></details>
+            <details><summary>How do we get our money?</summary><p>For eligible KSh M-Pesa contributions, the couple’s share is sent automatically to the saved registered payout number after the payment is confirmed and payout checks pass. Brand Ambassador earnings are tracked in the Brand Ambassador Dashboard, and eligible shares are sent automatically too. Complete private identity checks and payout details in your dashboard before receiving funds; other currencies and payment methods may work differently.</p></details>
             <details><summary>Do guests need to download an app or create an account?</summary><p>No! Guests just tap your link, view the schedule, RSVP, check their seat or QR entry pass, and contribute. It is in English and Swahili.</p></details>
             <details><summary>Can we publish before every detail is ready?</summary><p>Yes. Add the couple’s names and wedding date, preview the prefilled page, and publish in about 2 minutes. You can add venues, photos and other details later. Explore the <a href="https://showcase-wedding.joinourwedding.site/">sample wedding</a> first if you like.</p></details>
           </div>
@@ -238,10 +238,10 @@
           <div class="lp-facilitator-card lp-reveal">
             <div class="lp-facilitator-copy">
               <p class="eyebrow">Looking for a side hustle?</p>
-              <h2 id="facilitator-invite-title">Become a Join Our Wedding Facilitator &amp; earn <span data-referral-rate>the current rate</span>.</h2>
-              <p>Introduce couples to our website, show them a sample and help them fill in three simple details using your referral link. Earn <strong><span data-referral-rate>the current rate</span></strong> on qualifying contributions. Free to join, no technical skills and no targets.</p>
+              <h2 id="facilitator-invite-title">Become a Brand Ambassador.</h2>
+              <p>Introduce couples to our website, show them a sample and help them fill in three simple details using your referral link. Earn <strong><span data-referral-rate>the current share</span></strong> of our platform fee on qualifying contributions. Free to join, no technical skills and no targets.</p>
             </div>
-            <a class="btn primary" href="/facilitator.html">See how to earn <span data-referral-rate>more</span></a>
+            <a class="btn primary" href="/facilitator.html">See how to earn</a>
           </div>
         </div>
       </section>
@@ -276,11 +276,11 @@
         });
         if (!res.ok) throw new Error("Rate request failed.");
         const policy = await res.json();
-        if (policy?.enabled !== true || !Number.isInteger(policy.rate_basis_points)
-          || policy.rate_basis_points < 1 || policy.rate_basis_points > 10000) {
+        if (policy?.enabled !== true || !Number.isInteger(policy.ambassador_share_basis_points)
+          || policy.ambassador_share_basis_points < 1 || policy.ambassador_share_basis_points > 10000) {
           throw new Error("Rate is unavailable.");
         }
-        const rateText = formatRate(policy.rate_basis_points);
+        const rateText = formatRate(policy.ambassador_share_basis_points);
         for (const el of rateEls) el.textContent = rateText;
         for (const el of activeEls) el.hidden = false;
       } catch {

@@ -249,22 +249,19 @@
         const value = BigInt(minor), absolute = value < 0n ? -value : value;
         return `${currency} ${value < 0n ? "-" : ""}${(absolute / 100n).toLocaleString()}.${String(absolute % 100n).padStart(2, "0")}`;
       };
-      el.innerHTML = `<h2>Facilitator commission</h2>
-        <p>Commission earned is calculated using the communicated percentage recorded for each eligible contribution. These are actual earned amounts, not estimates; recorded refunds and disputes reduce the eligible net. Manual payout records reduce the available balance. Commission is never deducted from a couple's wedding balance, and transfers are handled manually.</p>
+      el.innerHTML = `<h2>Brand Ambassador earnings</h2>
+        <p>Set the ambassador’s share of the platform fee. The platform percentage and fixed fee are managed under Fees &amp; settings. Each contribution keeps the share in effect when it was created.</p>
         <form id="referral-policy-form" data-revision="${esc(policy.revision)}"><fieldset${owner ? "" : " disabled"}>
-          <legend>Owner-controlled prospective policy</legend>
-          <label><input type="checkbox" name="enabled"${policy.enabled ? " checked" : ""}> Enable commission on new eligible contributions</label>
-          <label>Referral percentage (%)<input name="percent" type="number" min="0" max="100" step="0.01" value="${(policy.rate_basis_points / 100).toFixed(2)}" required></label>
-          <p>Default OFF/0. A change affects newly admitted contributions only, including new contributions to eligible existing referred weddings. Old contributions are not repriced.
-          Weddings created before first activation are permanently ineligible.</p>
-          <label><input name="confirmed" type="checkbox" required> Confirm this revision-checked policy change; it does not enable payouts.</label>
-          <button type="submit">${owner ? "Save referral policy" : "Owner access required"}</button></fieldset></form>
-        <p>First effective time: ${esc(policy.first_effective_at || "Not activated")}. Terms ${esc(policy.terms_version)}.</p>
-        <h3>Append-only policy history</h3>${table(["Time", "Old rate (basis points)", "New rate (basis points)", "Enabled"], history.map(h => `<tr><td>${esc(h.created_at)}</td><td>${esc(h.old_values.rate_basis_points)}</td><td>${esc(h.new_values.rate_basis_points)}</td><td>${esc(h.new_values.enabled)}</td></tr>`))}
-        <h3>Commission journal (latest 100)</h3>${table(["ID", "Wedding reference", "Currency", "Commission change", "Net verified basis", "Hold reasons"], ledger.entries.map(l => `<tr><td>${esc(l.id)}</td><td>${esc(l.wedding_id)}</td><td>${esc(l.currency)}</td><td>${esc(format(l.estimate_delta_minor, l.currency))}</td><td>${esc(format(l.basis_minor, l.currency))}</td><td>${esc(l.hold_reasons.join(", "))}</td></tr>`))}
+          <legend>Brand Ambassador share</legend>
+          <label><input type="checkbox" name="enabled"${policy.enabled ? " checked" : ""}> Enable earnings on new eligible contributions</label>
+          <label>Share of platform fees (%)<input name="percent" type="number" min="0" max="100" step="0.01" value="${(policy.ambassador_share_basis_points / 100).toFixed(2)}" required></label>
+          <p>For example, a 4% platform fee and a 30% ambassador share give the ambassador 1.2% of the contribution from the platform fee.</p>
+          <label><input name="confirmed" type="checkbox" required> Confirm this change for new contributions</label>
+          <button type="submit">${owner ? "Save ambassador settings" : "Owner access required"}</button></fieldset></form>
+        <h3>Policy history</h3>${table(["Time", "Previous share", "New share", "Enabled"], history.map(h => `<tr><td>${esc(h.created_at)}</td><td>${h.old_values.ambassador_share_basis_points == null ? "Legacy gross rate" : esc((h.old_values.ambassador_share_basis_points / 100).toFixed(2) + "%")}</td><td>${h.new_values.ambassador_share_basis_points == null ? "Legacy gross rate" : esc((h.new_values.ambassador_share_basis_points / 100).toFixed(2) + "%")}</td><td>${esc(h.new_values.enabled)}</td></tr>`))}
+        <h3>Earnings journal (latest 100)</h3>${table(["ID", "Wedding reference", "Currency", "Earnings change", "Net eligible contributions", "Hold reasons"], ledger.entries.map(l => `<tr><td>${esc(l.id)}</td><td>${esc(l.wedding_id)}</td><td>${esc(l.currency)}</td><td>${esc(format(l.estimate_delta_minor, l.currency))}</td><td>${esc(format(l.basis_minor, l.currency))}</td><td>${esc(l.hold_reasons.join(", "))}</td></tr>`))}
         ${ledger.entries.length === 100 ? `<button type="button" id="referral-older" data-before="${esc(ledger.entries.at(-1).id)}">Load older journal entries</button><pre id="referral-older-entries"></pre>` : ""}
-        <p>Partner accounts are not explicitly linked on this schema. Self-referral checks use creator, owner and client-authority account IDs only, not email. Ordinary helper grants do not invalidate a referral.
-        Contribution-level rates are recorded when eligible contributions are admitted; policy changes apply prospectively. Manual facilitator payout requests and payment references are recorded in the Facilitator payouts panel.</p>`;
+        <p>Refunds and disputes adjust eligible earnings. Existing contribution terms remain recorded. Manage payout records in the payouts panel.</p>`;
     },
     async overview(el) {
       const o = cache.overview || (cache.overview = await get("overview"));
@@ -375,7 +372,7 @@
       mountPaged(el, "users", {
         title: "Clients & roles",
         intro: canRole ? "SuperAdmins can manage clients and regular Admins. Only the protected Owner manages SuperAdmins. Self-changes and Owner reassignment are prohibited; changes are audited." : "Client and regular Admin roles are visible for support. Only SuperAdmins and the protected Owner may change roles.",
-        head: ["Email", "Name", "Role", "Weddings owned", "Facilitator", "Referred weddings", "Earnings balance", "Joined"],
+        head: ["Email", "Name", "Role", "Weddings owned", "Brand Ambassador", "Referred weddings", "Earnings balance", "Joined"],
         items: users,
         text: (u) => [u.email, u.display_name, u.platform_role, u.facilitator_status, u.referred_wedding_count].join(" "),
         row: (u) => {
@@ -390,7 +387,7 @@
               : "—");
           return `<tr><td>${esc(u.email || "-")}</td><td>${esc(u.display_name || "-")}</td><td>${sel}</td>
             <td>${u.wedding_count ?? 0}</td><td>${esc(facilitatorStatus)}</td><td>${esc(referredCount)}</td>
-            <td title="Earned facilitator commission available after paid and pending manual payouts">${esc(earnings)}</td><td>${date(u.created_at)}</td></tr>`;
+            <td title="Earned ambassador share available after paid and pending manual payouts">${esc(earnings)}</td><td>${date(u.created_at)}</td></tr>`;
         }
       });
     },
@@ -418,7 +415,7 @@
         ${g("p-ff-months", "Far-future threshold (months)", p.far_future_months, "Weddings further away than this are charged the far-future fee.")}
         ${f("p-ff-fee", "Far-future fee (USD)", p.far_future_fee_minor, "USD base; applies before the free allowance.")}
         ${g("p-free", "Free publications per client", p.free_publications_per_client, "First N published weddings per client are free.")}
-        <label for="p-percent">Platform commission (%)</label><input id="p-percent" type="number" min="0" max="100" step="0.01" value="${esc(percent)}" required><span class="fine">Deducted from each verified payment. Stored to the nearest 0.01% (basis points).</span>
+        <label for="p-percent">Platform fee (% of money raised)</label><input id="p-percent" type="number" min="0" max="100" step="0.01" value="${esc(percent)}" required><span class="fine">Deducted from each verified payment. Stored to the nearest 0.01% (basis points).</span>
         ${extendedPolicy ? `${f("p-fixed-fee", "Optional fixed commission", p.contribution_fixed_fee_minor, "Wallet payments apply this only in the policy currency. Live Paystack requires a USD base and converts it at immutable quoted FX.")}<label for="p-fixed-currency">Fixed commission currency</label><input id="p-fixed-currency" type="text" minlength="3" maxlength="3" pattern="[A-Za-z]{3}" value="${esc(p.contribution_fixed_fee_currency || "USD")}" required><span class="fine">Live Paystack holds a nonzero non-USD fixed-fee policy; historical payments and other providers are not converted or repriced.</span>` : '<p class="fine">Fixed commission and settlement-hold controls will appear after the financial policy migration is validated and applied.</p>'}
         ${f("p-max", "Max single contribution", p.max_contribution_minor, "Safety cap per payment.")}
         ${f("p-max-payout", "Maximum withdrawal", p.max_payout_minor, "Per-request limit; available balance and holds are checked separately.")}
@@ -834,11 +831,11 @@
         try {
           const enabled = form.elements.enabled.checked;
           await post("referral-policy-save", {
-            enabled, rateBasisPoints: enabled ? Math.round(Number(form.elements.percent.value) * 100) : 0,
+            enabled, shareBasisPoints: Math.round(Number(form.elements.percent.value) * 100),
             revision: form.dataset.revision, confirmed: form.elements.confirmed.checked
           });
           await show("referrals");
-          toast("Referral policy saved. It applies to newly admitted eligible contributions; existing contribution rates are unchanged.");
+          toast("Ambassador settings saved for new eligible contributions.");
         } catch (error) { toast(error.message, true); button.disabled = false; }
         return;
       }
