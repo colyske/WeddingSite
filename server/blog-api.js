@@ -184,7 +184,7 @@ export async function handleBlogAction(req, res, requestedAction) {
   if (action === "sitemap") return send(res, 200, blogSitemap(await allArticles()), "application/xml; charset=utf-8");
   if (action === "list") {
     const articles = (await allArticles()).map(({ sections, ...article }) => ({ ...article, url: `/blog/${article.slug}` }));
-    return send(res, 200, { articles });
+    return send(res, 200, { articles }, "application/json; charset=utf-8", "no-store");
   }
   if (action === "trending") {
     try {
