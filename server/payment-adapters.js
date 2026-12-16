@@ -87,11 +87,18 @@ async function getDarajaAccessToken() {
     cache: "no-store",
     signal: AbortSignal.timeout(8000)
   });
-  const result = await response.json();
+  if (!response.ok) {
+    const error = new Error("Daraja OAuth request failed.");
+    error.darajaHealthCode = `oauth_http_${response.status}`;
+    throw error;
+  }
+  let result;
+  try { result = await response.json(); }
+  catch { throw Object.assign(new Error("Invalid Daraja OAuth response."), { darajaHealthCode: "oauth_invalid_json" }); }
   const expiresIn = Number(result.expires_in);
-  if (!response.ok || typeof result.access_token !== "string" ||
+  if (typeof result.access_token !== "string" || !result.access_token ||
       !Number.isFinite(expiresIn) || expiresIn <= 0) {
-    throw new Error("Daraja sandbox could not issue an access token.");
+    throw Object.assign(new Error("Invalid Daraja OAuth response."), { darajaHealthCode: "oauth_invalid_token_response" });
   }
   darajaAccessToken = result.access_token;
   darajaAccessTokenKey = cacheKey;
@@ -189,7 +196,10 @@ export async function checkProviderHealth(provider) {
       await getDarajaAccessToken();
       providerHealthCache.set(cacheKey, { healthy: true, expiresAt: now + 30_000 });
       return true;
-    } catch {
+    } catch (error) {
+      // Log only a controlled category. Provider responses and credentials must never be logged.
+      const reason = error?.darajaHealthCode || (error?.name === "TimeoutError" || error?.name === "AbortError" ? "oauth_timeout" : "oauth_network_error");
+      console.warn("Daraja health check failed", { reason });
       providerHealthCache.set(cacheKey, { healthy: false, expiresAt: now + 10_000 });
       return false;
     }
