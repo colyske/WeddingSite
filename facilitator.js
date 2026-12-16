@@ -1,4 +1,21 @@
 (() => {
+  // Keep an incoming ambassador link attached when opening the sample wedding.
+  const incoming = new URLSearchParams(window.location.search);
+  const validCode = value => /^(?:[a-f0-9]{32}|[a-hjkmnp-z2-9]{4,32})$/i.test(value || "");
+  const cf = incoming.get("cf");
+  const legacy = incoming.get("client_ref");
+  const conflict = incoming.has("cf") && incoming.has("client_ref") &&
+    (!validCode(cf) || !validCode(legacy) || cf.toLowerCase() !== legacy.toLowerCase());
+  const referralCode = incoming.has("cf") ? cf : legacy;
+  if (!conflict && validCode(referralCode)) {
+    const key = incoming.has("cf") ? "cf" : "client_ref";
+    document.querySelectorAll("a[href]").forEach(link => {
+      const url = new URL(link.href, window.location.href);
+      if (url.origin !== "https://showcase-wedding.joinourwedding.site" || url.pathname !== "/") return;
+      url.searchParams.set(key, referralCode.toLowerCase());
+      link.href = url.toString();
+    });
+  }
   const rateStatus = document.getElementById("facilitator-rate-status");
   const reward = document.getElementById("facilitator-reward");
   const earningLead = document.getElementById("facilitator-earning-lead");
