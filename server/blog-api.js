@@ -1,4 +1,16 @@
-import { BLOG_ORIGIN, BLOG_UPDATED, blogArticles, findArticle } from "../server/blog-content.js";
+import { BLOG_ORIGIN, BLOG_UPDATED, blogArticles } from "./blog-content.js";
+import { publishedJournalArticles } from "./journal-publisher.js";
+
+async function allArticles() {
+  try {
+    const published = await publishedJournalArticles();
+    return [...published, ...blogArticles];
+  } catch {
+    console.error("Published journal articles could not be loaded.");
+    return [...blogArticles];
+  }
+}
+const latestDate = articles => articles.reduce((day, article) => article.published > day ? article.published : day, BLOG_UPDATED);
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -19,7 +31,7 @@ const prettyDate = value => new Date(`${value}T00:00:00Z`).toLocaleDateString("e
   day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
 });
 
-function articleMarkup(article) {
+function articleMarkup(article, articles) {
   const title = esc(article.title);
   const description = esc(article.dek);
   const canonical = articleUrl(article);
@@ -29,14 +41,14 @@ function articleMarkup(article) {
       ${(section.paragraphs || []).map(paragraph => `<p>${esc(paragraph)}</p>`).join("")}
       ${section.bullets?.length ? `<ul>${section.bullets.map(item => `<li>${esc(item)}</li>`).join("")}</ul>` : ""}
     </section>`).join("");
-  const related = article.related.map(slug => findArticle(slug)).filter(Boolean);
+  const related = article.related.map(slug => articles.find(item => item.slug === slug)).filter(Boolean);
   const structured = JSON.stringify({
     "@context": "https://schema.org",
     "@type": "Article",
     headline: article.title,
     description: article.dek,
     datePublished: article.published,
-    dateModified: BLOG_UPDATED,
+    dateModified: article.published,
     author: { "@type": "Organization", name: "Join Our Wedding Editorial" },
     publisher: { "@type": "Organization", name: "Join Our Wedding", url: BLOG_ORIGIN },
     mainEntityOfPage: canonical,
@@ -82,8 +94,8 @@ function articleMarkup(article) {
 </html>`;
 }
 
-function blogFeed() {
-  const newest = [...blogArticles].sort((a, b) => b.published.localeCompare(a.published));
+function blogFeed(articles) {
+  const newest = [...articles].sort((a, b) => b.published.localeCompare(a.published));
   const items = newest.map(article => `<item>
     <title>${xml(article.title)}</title><link>${xml(articleUrl(article))}</link>
     <guid isPermaLink="true">${xml(articleUrl(article))}</guid>
@@ -95,16 +107,16 @@ function blogFeed() {
 <rss version="2.0"><channel>
   <title>Join Our Wedding Journal</title><link>${BLOG_ORIGIN}/blog.html</link>
   <description>Practical wedding planning, fundraising, guest experience, and celebrations across Kenya and East Africa.</description>
-  <language>en-ke</language><lastBuildDate>${new Date(`${BLOG_UPDATED}T12:00:00Z`).toUTCString()}</lastBuildDate>
+  <language>en-ke</language><lastBuildDate>${new Date(`${latestDate(articles)}T12:00:00Z`).toUTCString()}</lastBuildDate>
   ${items}
 </channel></rss>`;
 }
 
-function blogSitemap() {
+function blogSitemap(articles) {
   const urls = [
-    { loc: `${BLOG_ORIGIN}/`, date: BLOG_UPDATED, priority: "1.0" },
+    { loc: `${BLOG_ORIGIN}/`, date: latestDate(articles), priority: "1.0" },
     { loc: `${BLOG_ORIGIN}/blog.html`, date: BLOG_UPDATED, priority: "0.9" },
-    ...blogArticles.map(article => ({ loc: articleUrl(article), date: article.published, priority: "0.7" }))
+    ...articles.map(article => ({ loc: articleUrl(article), date: article.published, priority: "0.7" }))
   ].map(item => `<url><loc>${xml(item.loc)}</loc><lastmod>${item.date}</lastmod><changefreq>monthly</changefreq><priority>${item.priority}</priority></url>`).join("");
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`;
@@ -163,14 +175,15 @@ export async function handleBlogAction(req, res, requestedAction) {
   }
   const action = String(requestedAction || "").replace(/^journal-/, "");
   if (action === "article") {
-    const article = findArticle(req.query?.slug);
+    const articles = await allArticles();
+    const article = articles.find(item => item.slug === req.query?.slug);
     if (!article) return send(res, 404, "Article not found.", "text/plain; charset=utf-8", "public, max-age=60");
-    return send(res, 200, articleMarkup(article), "text/html; charset=utf-8");
+    return send(res, 200, articleMarkup(article, articles), "text/html; charset=utf-8");
   }
-  if (action === "feed") return send(res, 200, blogFeed(), "application/rss+xml; charset=utf-8");
-  if (action === "sitemap") return send(res, 200, blogSitemap(), "application/xml; charset=utf-8");
+  if (action === "feed") return send(res, 200, blogFeed(await allArticles()), "application/rss+xml; charset=utf-8");
+  if (action === "sitemap") return send(res, 200, blogSitemap(await allArticles()), "application/xml; charset=utf-8");
   if (action === "list") {
-    const articles = blogArticles.map(({ sections, ...article }) => ({ ...article, url: `/blog/${article.slug}` }));
+    const articles = (await allArticles()).map(({ sections, ...article }) => ({ ...article, url: `/blog/${article.slug}` }));
     return send(res, 200, { articles });
   }
   if (action === "trending") {
