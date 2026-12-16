@@ -1,0 +1,95 @@
+/* Wedding section navigation and giving hub */
+.guest-page.ws-tabs-ready nav.sticky-nav { position: sticky !important; top: 0; z-index: 110; }
+.guest-page .wedding-tabs {
+  position: sticky; top: var(--ws-header-height, 76px); z-index: 100;
+  background: #fffaf1; border-bottom: 1px solid #d9c89e;
+  box-shadow: 0 5px 15px #243f3512; padding: 0 max(1rem, calc((100% - 1120px)/2));
+}
+.wedding-tabs-scroll {
+  display: flex; align-items: stretch; gap: .25rem; overflow-x: auto;
+  scrollbar-width: thin; scrollbar-color: #b79b60 transparent; position: relative;
+}
+.guest-page .wedding-tabs a {
+  flex: 0 0 auto; display: flex; align-items: center; min-height: 48px;
+  padding: .65rem .9rem; border-bottom: 3px solid transparent;
+  color: #385448 !important; font: 650 .85rem/1.25 system-ui,sans-serif;
+  text-decoration: none; letter-spacing: .01em; white-space: nowrap;
+}
+.guest-page .wedding-tabs a[hidden], .guest-page .ws-hub-cards a[hidden] { display: none !important; }
+.guest-page .wedding-tabs a[aria-current="page"] {
+  color: #203a31 !important; border-color: #a57d2e; background: #f2e7cc;
+}
+.guest-page .wedding-tabs a:focus-visible, .guest-page .ws-hub-cards a:focus-visible {
+  outline: 2px solid #775819; outline-offset: -3px;
+}
+.guest-page [data-ws-tab-hidden] { display: none !important; }
+.guest-page #wedding-content :is(section, aside, [id]) { scroll-margin-top: calc(var(--ws-header-height, 76px) + 60px); }
+.guest-page .wedding-give-hub {
+  padding: clamp(2rem, 5vw, 4rem) var(--section-pad, 1.25rem);
+  background: linear-gradient(125deg,#e9e4d4,#fffaf1);
+  color: #34473b; border-bottom: 1px solid #d5c498;
+}
+.wedding-give-hub .ws-hub-kicker { color: #795b20; font: 700 .7rem/1.4 system-ui,sans-serif; text-transform: uppercase; letter-spacing: .15em; }
+.wedding-give-hub h2 { font: 500 clamp(2rem,5vw,3.6rem)/1.1 Georgia,serif; color: #244b3a; margin: .4rem 0; }
+.ws-hub-cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 190px),1fr)); gap: .8rem; margin-top: 1.3rem; }
+.guest-page .ws-hub-cards a {
+  display: grid; align-content: start; gap: .3rem; padding: 1rem;
+  border: 1px solid #d7c69e; border-radius: 12px; background: #fffdf8;
+  color: #244b3a !important; text-decoration: none; box-shadow: 0 3px 0 #c9b68830;
+}
+.ws-hub-cards a strong { font: 600 1.15rem/1.25 Georgia,serif; }
+.ws-hub-cards a span { color: #526158; font: .85rem/1.45 system-ui,sans-serif; }
+@media (max-width: 640px) {
+  .guest-page .wedding-tabs { padding: 0 .45rem; }
+  .guest-page .wedding-tabs a { padding: .55rem .75rem; min-height: 44px; }
+  .wedding-tabs-scroll { scrollbar-width: none; }
+  .wedding-tabs-scroll::-webkit-scrollbar { display: none; }
+}
+@media print {
+  .guest-page .wedding-tabs { display: none !important; }
+  .guest-page [data-ws-tab-hidden] { display: revert !important; }
+}
+
+.guest-page.ws-tabs-ready #wedding-nav-toggle,
+.guest-page.ws-tabs-ready #wedding-nav-links { display: none !important; }
+.wedding-tabs-marker { display: block; height: 0; }
+
+.guest-page .wedding-tabs { display: flex; align-items: stretch; }
+.wedding-tabs-scroll { flex: 1; min-width: 0; }
+.guest-page .wedding-tabs-arrow { display: none; min-height: 44px; width: 34px; flex: 0 0 34px; margin: 0; padding: 0; border: 0; border-radius: 0 !important; color: #244b3a; background: transparent; font: 500 1.5rem/1 Georgia,serif; }
+.guest-page .wedding-tabs.has-overflow .wedding-tabs-arrow { display: block; }
+.guest-page .wedding-tabs-arrow:disabled { opacity: .35; background: transparent !important; border: 0 !important; }
+@media (prefers-reduced-motion: reduce) { .wedding-tabs-scroll { scroll-behavior: auto !important; } }
+
+/* Keep contribution values intact and give song titles the most room. */
+body.guest-page #bids #leaderboard-table { table-layout: auto; }
+@media (min-width: 641px) {
+  body.guest-page #bids #leaderboard-table th:first-child,
+  body.guest-page #bids #leaderboard-table .lb-rank { width: 3rem; white-space: nowrap; }
+  body.guest-page #bids #leaderboard-table .lb-song { min-width: 10rem; font-weight: 700; }
+  body.guest-page #bids #leaderboard-table .lb-total,
+  body.guest-page #bids #leaderboard-table .lb-bid { white-space: nowrap; }
+  body.guest-page #ledger-table { table-layout: auto; }
+  body.guest-page #ledger-table :is(th,td):nth-child(2),
+  body.guest-page #ledger-table :is(th,td):nth-child(4) { white-space: nowrap; }
+}
+@media (max-width: 640px) {
+  body.guest-page #ledger-table tbody tr {
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important;
+    gap: .65rem .8rem !important;
+  }
+  body.guest-page #ledger-table tbody td:nth-child(1),
+  body.guest-page #ledger-table tbody td:nth-child(3) {
+    grid-column: 1 !important; width: auto !important; align-items: flex-start !important; text-align: left !important;
+  }
+  body.guest-page #ledger-table tbody td:nth-child(2),
+  body.guest-page #ledger-table tbody td:nth-child(4) {
+    grid-column: 2 !important; width: auto !important; align-items: flex-end !important; text-align: right !important;
+    overflow-wrap: normal !important; word-break: normal !important;
+  }
+  body.guest-page #ledger-table tbody td::before { white-space: nowrap; }
+}
+@media (max-width: 350px) {
+  body.guest-page #ledger-table tbody tr { grid-template-columns: minmax(0,1fr) !important; }
+  body.guest-page #ledger-table tbody td:nth-child(n) { grid-column: 1 !important; align-items: flex-start !important; text-align: left !important; }
+}

@@ -7,6 +7,7 @@
   <title>Join Our Wedding — Workspace</title>
   <link rel="stylesheet" href="app-shell.css?v=account-menu-20261209-1"><link rel="stylesheet" href="theme.css?v=clear-cards-20261208"><link rel="stylesheet" href="editorial.css?v=20261208-2"><script src="ornaments.js" defer></script>
   <link rel="stylesheet" href="guided-setup.css">
+  <link rel="stylesheet" href="wedding-workspace.css?v=20261216-1">
   <link rel="stylesheet" href="quick-setup-gift.css?v=dashboard-gift-20261209-4">
   <style>
     .color-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin: 1.5rem 0; }
@@ -134,7 +135,15 @@
 
     <div id="weddings-container" hidden>
       <h2>Your weddings</h2>
+      <div class="wedding-list-filters" role="group" aria-label="Filter weddings">
+        <button type="button" data-wedding-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-wedding-filter="published" aria-pressed="false">Published</button>
+        <button type="button" data-wedding-filter="draft" aria-pressed="false">Drafts</button>
+        <button type="button" data-wedding-filter="archived" aria-pressed="false">Archived</button>
+        <span id="wedding-filter-status" role="status" aria-live="polite"></span>
+      </div>
       <div class="grid" id="weddings-grid"></div>
+      <p id="wedding-filter-empty" class="fine" hidden>No weddings match this filter.</p>
     </div>
     <p id="empty" class="fine">Loading your weddings…</p>
   </div>
@@ -149,7 +158,8 @@
   <script src="guided-setup.js"></script>
   <script src="inspiration-fixtures.js"></script>
   <script src="starter-setup.js"></script>
-  <script src="dashboard.js?v=automatic-referral-20261213"></script>
+  <script src="dashboard.js?v=wedding-workspace-20261216-1"></script>
+  <script src="wedding-workspace.js?v=20261216-1"></script>
   <script src="footer.js"></script>
 <script src="/feedback.js"></script>
 </body>

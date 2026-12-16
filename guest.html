@@ -203,6 +203,7 @@
     }
   </style>
   <link rel="stylesheet" href="guest-celebration.css">
+  <link rel="stylesheet" href="wedding-tabs.css?v=20261216-1">
 </head>
 <body class="guest-page" id="top">
   <a class="wedding-skip" href="#wedding-content">Skip to wedding</a>
@@ -1156,7 +1157,7 @@ window.WSCurrentWeddingSlug = slug;
     if (cancelledId) {
       toast("Checkout was cancelled. No paid action was completed.", true);
       params.delete("paymentCancel");
-      history.replaceState(null, "", `${location.pathname}?${params.toString()}`);
+      history.replaceState(null, "", `${location.pathname}?${params.toString()}${location.hash}`);
       return;
     }
     if (!paymentId) return;
@@ -1189,11 +1190,14 @@ window.WSCurrentWeddingSlug = slug;
           }
           payIntent.release();
           await Promise.all([loadBids(), loadLedger(), loadFundraising()]);
-          if (data.action === "song_bid") highlightSong(saved.songTitle, saved.artist);
+          if (data.action === "song_bid") {
+            window.WSWeddingTabs?.reveal("bids");
+            highlightSong(saved.songTitle, saved.artist);
+          }
           showPaymentSuccess(saved, data);
           try { sessionStorage.removeItem(`ws-payment:${paymentId}`); } catch (_) {}
           params.delete("paymentReturn");
-          history.replaceState(null, "", `${location.pathname}?${params.toString()}`);
+          history.replaceState(null, "", `${location.pathname}?${params.toString()}${location.hash}`);
           return;
         }
         if (data.paymentStatus === "cancelled") {
@@ -1212,7 +1216,7 @@ window.WSCurrentWeddingSlug = slug;
           if (turnstileWidget !== null && window.turnstile) window.turnstile.reset(turnstileWidget);
           try { sessionStorage.removeItem(`ws-payment:${paymentId}`); } catch (_) {}
           params.delete("paymentReturn");
-          history.replaceState(null, "", `${location.pathname}?${params.toString()}`);
+          history.replaceState(null, "", `${location.pathname}?${params.toString()}${location.hash}`);
           return;
         }
         if (data.paymentStatus === "paid" && data.actionStatus === "review_required") {
@@ -1238,6 +1242,7 @@ window.WSCurrentWeddingSlug = slug;
   }
   function restorePaymentPosition() {
     const position = paymentSuccessContext?.saved?.returnPosition;
+    if (position?.sectionId) window.WSWeddingTabs?.reveal(position.sectionId);
     const section = position?.sectionId ? document.getElementById(position.sectionId) : null;
     const top = section ? section.getBoundingClientRect().top + window.scrollY + Number(position.offset || 0) : 0;
     window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
@@ -1245,6 +1250,7 @@ window.WSCurrentWeddingSlug = slug;
   function showPersonalContributionReceipt(context) {
     const section = $("ledger");
     if (!section || !context) return;
+    window.WSWeddingTabs?.reveal("ledger");
     section.hidden = false;
     let receipt = $("personal-contribution-receipt");
     if (!receipt) {
@@ -1589,7 +1595,7 @@ const payIntent = WSPaymentIntent.create({ name: slug });
         const heldParams = new URLSearchParams(location.search);
         heldParams.set("paymentReturn", data.paymentId);
         params.set("paymentReturn", data.paymentId);
-        history.replaceState(null, "", `${location.pathname}?${heldParams.toString()}`);
+        history.replaceState(null, "", `${location.pathname}?${heldParams.toString()}${location.hash}`);
         await handlePaymentReturn();
         return;
       }
@@ -1619,7 +1625,7 @@ const payIntent = WSPaymentIntent.create({ name: slug });
         const nextParams = new URLSearchParams(location.search);
         nextParams.set("paymentReturn", data.paymentId);
         params.set("paymentReturn", data.paymentId);
-        history.replaceState(null, "", `${location.pathname}?${nextParams.toString()}`);
+        history.replaceState(null, "", `${location.pathname}?${nextParams.toString()}${location.hash}`);
         await handlePaymentReturn();
       } else {
         throw new Error("We could not start that payment. Please try again.");
@@ -1926,6 +1932,7 @@ const payIntent = WSPaymentIntent.create({ name: slug });
   <script src="wedding-updates-public.js"></script>
   <script src="guest-extras.js"></script>
   <script src="guest-celebration.js?v=section-order-20261206-v2"></script>
+  <script src="wedding-tabs.js?v=20261216-1"></script>
   <script src="footer.js"></script>
 <script src="/feedback.js"></script>
 </body>

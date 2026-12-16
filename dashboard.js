@@ -367,6 +367,13 @@
       `<a class="btn" href="/wedding.html?id=${encodeURIComponent(state.created.weddingId)}#step=couple">Open my wedding editor</a>`;
   }
 
+  function weddingListState(wedding) {
+    if (wedding.archived_at) return "archived";
+    if (wedding.lifecycle_admin_restricted) return "attention";
+    if (wedding.published_at) return "published";
+    return "draft";
+  }
+
   function renderWeddings() {
     const list = state.weddings;
     $("empty").hidden = list !== null && list.length > 0;
@@ -375,7 +382,7 @@
     $("weddings-container").hidden = !list || list.length === 0;
     if (!list) return;
     $("weddings-grid").innerHTML = list.map(wedding => `
-      <div class="card">
+      <div class="card wedding-list-card" data-wedding-state="${weddingListState(wedding)}">
         <div class="top" style="margin-bottom:.5rem">
           <span class="tag ${wedding.published_at && !wedding.archived_at ? "live" : ""}">${statusLabel(wedding)}</span>
           <span class="fine">${esc(new Date(wedding.created_at).toLocaleDateString())}</span>
@@ -390,7 +397,7 @@
         ${wedding.couple_names?.trim() ? WSShare.panelHTML(WSShare.guestUrl(wedding.slug), { title: wedding.couple_names, published: !!wedding.published_at }) : ""}
         <div class="row" style="margin-top:1.25rem">
           <a class="btn" href="/wedding.html?id=${encodeURIComponent(wedding.id)}#step=couple">Edit wedding</a>
-          <a class="btn btn-secondary" href="/wedding.html?id=${encodeURIComponent(wedding.id)}#wedding-workspace">Open wedding workspace</a>
+          <a class="btn btn-secondary" href="/wedding.html?id=${encodeURIComponent(wedding.id)}#workspace-overview">Open wedding workspace</a>
           ${wedding.published_at && !wedding.archived_at ? `<button class="btn btn-secondary" type="button" data-unpublish-wedding="${esc(wedding.id)}">Unpublish wedding</button>` : ""}
         </div>
       </div>`).join("");

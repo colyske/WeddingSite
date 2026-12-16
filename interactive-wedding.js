@@ -54,6 +54,7 @@
         <button type="button" data-edit-basics aria-label="Edit couple names">Names</button>
         <button type="button" data-edit-currency>Currency</button>
         <button type="button" data-finish aria-label="Finish setup, private identity details and publication review">Finish setup</button>
+        <button type="button" data-open-workspace>Workspace</button>
         <button type="button" data-publish-wedding aria-label="Publish your wedding">Publish</button>
         </div><iframe title="Your private wedding preview" referrerpolicy="no-referrer"></iframe>`;
       const dialog = document.createElement("dialog");
@@ -165,10 +166,11 @@
         try {
           const view = previewFrame.contentWindow, doc = previewFrame.contentDocument;
           if (!view || !doc) return null;
-          const section = [...doc.querySelectorAll("#wedding-content > section:not([hidden])")]
+          const section = [...doc.querySelectorAll("#wedding-content > section:not([hidden]):not([data-ws-tab-hidden])")]
             .find(item => { const rect = item.getBoundingClientRect(); return rect.bottom > 0 && rect.top < view.innerHeight; });
           return {
             x: view.scrollX, y: view.scrollY,
+            tab: view.WSWeddingTabs?.active || "",
             sectionId: section?.id || "",
             sectionTop: section?.getBoundingClientRect().top ?? 0
           };
@@ -182,6 +184,7 @@
           if (early) view.scrollTo(position.x || 0, Math.max(0, position.y || 0));
           return;
         }
+        if (position.tab) view.WSWeddingTabs?.reveal(position.tab);
         const section = position.sectionId && doc.getElementById(position.sectionId);
         const top = section
           ? view.scrollY + section.getBoundingClientRect().top - position.sectionTop
@@ -424,6 +427,12 @@
         if (workspace) workspace.open = true;
         open("review");
         requestAnimationFrame(() => $("publish-btn")?.click());
+      });
+      surface.querySelector("[data-open-workspace]").addEventListener("click", () => {
+        document.body.dataset.finishing = "true";
+        const workspace = $("wedding-workspace");
+        if (workspace) workspace.open = true;
+        dismissDialog(() => $("workspace-overview")?.scrollIntoView({ block: "start" }));
       });
       surface.querySelector("[data-finish]").addEventListener("click", () => {
         document.body.dataset.finishing = "true";

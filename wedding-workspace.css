@@ -1,0 +1,32 @@
+/* Wedding workspace and wedding list */
+.wedding-list-filters, .workspace-shortcuts {
+  display: flex; align-items: center; gap: .4rem; flex-wrap: wrap;
+}
+.wedding-list-filters { margin: .75rem 0 1rem; }
+.wedding-list-filters button {
+  min-height: 40px; padding: .45rem .85rem; border: 1px solid #cdbb8c;
+  border-radius: 999px; background: #fffaf1; color: #244b3a; font-weight: 650;
+}
+.wedding-list-filters button[aria-pressed="true"] { background: #244b3a; border-color: #244b3a; color: #fffaf1; }
+#wedding-filter-status { color: #59675e; font-size: .8rem; margin-left: .3rem; }
+#weddings-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+#weddings-grid .wedding-list-card { min-width: 0; overflow-wrap: anywhere; }
+#weddings-grid .wedding-list-card[hidden], #wedding-filter-empty[hidden] { display: none !important; }
+.workspace-shortcuts {
+  position: sticky; top: 0; z-index: 5; flex-wrap: nowrap; overflow-x: auto;
+  padding: .5rem .75rem; background: #fffaf1; border-bottom: 1px solid #d9c99d;
+  scrollbar-width: thin;
+}
+.workspace-shortcuts a {
+  flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 40px;
+  padding: .4rem .7rem; border-radius: 999px; color: #244b3a;
+  text-decoration: none; font: 650 .82rem/1.3 system-ui,sans-serif;
+}
+.workspace-shortcuts a[aria-current="location"] { background: #e9ddba; color: #203a31; }
+.workspace-shortcuts a:focus-visible, .wedding-list-filters button:focus-visible { outline: 2px solid #795b20; outline-offset: 2px; }
+#wedding-workspace :is(#workspace-overview, #kyc-section, #rsvps-section, #campaigns-section, #bids-section, #seating-section, #withdrawals-section, #engage-section) { scroll-margin-top: 64px; }
+@media (max-width: 720px) {
+  #weddings-grid { grid-template-columns: minmax(0,1fr); }
+  .workspace-shortcuts { scrollbar-width: none; }
+  .workspace-shortcuts::-webkit-scrollbar { display: none; }
+}
