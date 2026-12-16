@@ -19,7 +19,7 @@ for (const page of ["privacy.html", "terms.html"]) {
 }
 
 test("facilitator guide follows the plain-language onboarding flow and uses configured commission examples", () => {
-  const html = read("facilitator.html");
+  const html = read("ba.html");
   assert.match(html, /class="facilitator-art"/);
   assert.match(html, /role="img" aria-labelledby="facilitator-art-title/);
   assert.match(html, /No joining fees\. No targets\./);
@@ -41,9 +41,9 @@ test("facilitator guide follows the plain-language onboarding flow and uses conf
   assert.match(html, /id="facilitator-earnings" hidden/);
   assert.match(html, /id="facilitator-rate-status" role="status"/);
   assert.match(html, /facilitator\.js\?v=4/);
-  assert.match(read("facilitator.js"), /\/api\/referrals\?action=public-rate/);
-  assert.match(read("facilitator.js"), /policy\.rate_basis_points/);
-  assert.match(read("facilitator.js"), /rate is unavailable right now/i);
+  assert.match(read("ba.js"), /\/api\/referrals\?action=public-rate/);
+  assert.match(read("ba.js"), /policy\.rate_basis_points/);
+  assert.match(read("ba.js"), /rate is unavailable right now/i);
   assert.doesNotMatch(html, /2%|KES 10,000|KES 40,000|KES 120,000/);
   assert.match(html, /Money is sent directly to your M-Pesa once the wedding date passes and all funds are cleared/i);
   assert.doesNotMatch(html, /earnings are available in your dashboard|payouts are not available|in-app facilitator payout request|\b(?:manual(?:ly)?|automatic(?:ally)?)\b/i);
@@ -63,9 +63,9 @@ test("homepage promotes the facilitator guide from its closing section and foote
   const home = read("index.html");
   const footer = read("footer.js");
   assert.match(home, /id="facilitator-invite-title"/);
-  assert.match(home, /src="\/footer\.js\?v=3"/);
-  assert.match(home, /href="\/facilitator\.html">Earn as our Facilitator<\/a>/);
-  assert.match(footer, /\[\["Earn as our Facilitator", "\/facilitator\.html"\]/);
+  assert.match(home, /src="\/footer\.js\?v=4"/);
+  assert.match(home, /href="\/ba\.html">See how to earn<\/a>/);
+  assert.match(footer, /\["Become a Brand Ambassador", "\/ba\.html"\]/);
 });
 
 test("privacy policy covers the actual data practices", () => {

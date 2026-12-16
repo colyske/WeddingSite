@@ -29,7 +29,7 @@ test("facilitator guide is responsive and its links and copy buttons work", asyn
     await page.route("**/api/referrals*", route => rateFailure
       ? route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "Unavailable" }) })
       : route.fulfill({ contentType: "application/json", body: JSON.stringify(ratePolicy) }));
-    await page.goto(`http://127.0.0.1:${server.address().port}/facilitator.html`);
+    await page.goto(`http://127.0.0.1:${server.address().port}/ba.html`);
     await page.locator("#facilitator-earnings").waitFor({ state: "visible" });
     assert.equal(await page.locator("h1").count(), 1);
     assert.equal(await page.locator(".facilitator-steps > li").count(), 5);

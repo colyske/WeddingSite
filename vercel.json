@@ -6,6 +6,12 @@
   },
   "redirects": [
     {
+      "source": "/facilitator.html",
+      "destination": "/ba.html",
+      "permanent": true,
+      "preserveQueryParams": true
+    },
+    {
       "source": "/inspiration.html",
       "destination": "/#weddings",
       "permanent": true
@@ -92,4 +98,3 @@
     }
   ]
 }
-
