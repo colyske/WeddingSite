@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const cards = [...document.querySelectorAll(".journal-card")];
+  
   const filters = [...document.querySelectorAll("[data-filter]")];
   const search = document.getElementById("journal-search");
   const empty = document.getElementById("journal-empty");
@@ -10,7 +10,7 @@
   function updateGuides() {
     const term = String(search?.value || "").trim().toLocaleLowerCase();
     let visible = 0;
-    cards.forEach(card => {
+    document.querySelectorAll(".journal-card").forEach(card => {
       const categoryMatches = activeCategory === "all" || card.dataset.category === activeCategory;
       const searchMatches = !term || (card.dataset.search + " " + card.textContent).toLocaleLowerCase().includes(term);
       card.hidden = !(categoryMatches && searchMatches);
@@ -95,5 +95,55 @@
     }
   }
 
+  async function loadPublishedGuides() {
+    try {
+      const response = await fetch("/api/guest?action=journal-list");
+      if (!response.ok) return;
+      const { articles } = await response.json();
+      if (!Array.isArray(articles)) return;
+      const grid = document.getElementById("journal-grid");
+      if (!grid) return;
+      const existing = new Set([...grid.querySelectorAll("a[href]")].map(a => a.getAttribute("href")));
+      const fragment = document.createDocumentFragment();
+      for (const article of articles) {
+        if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(article.slug || "")) continue;
+        const href = `/blog/${article.slug}`;
+        if (existing.has(href)) continue;
+        const card = document.createElement("article");
+        card.className = "journal-card";
+        card.dataset.category = article.category;
+        card.dataset.search = [article.title, article.dek, ...(article.tags || [])].join(" ");
+        const link = document.createElement("a");
+        link.className = "journal-card-link";
+        link.href = href;
+        const art = document.createElement("div");
+        art.className = "journal-card-art art-budget";
+        const label = document.createElement("span");
+        label.className = "art-label";
+        label.textContent = "Wedding journal";
+        art.appendChild(label);
+        const copy = document.createElement("div");
+        copy.className = "journal-card-copy";
+        const meta = document.createElement("p");
+        meta.className = "blog-kicker";
+        meta.textContent = `${article.category} · ${Number(article.minutes) || 2} min read`;
+        const title = document.createElement("h3");
+        title.textContent = article.title;
+        const dek = document.createElement("p");
+        dek.textContent = article.dek;
+        const read = document.createElement("span");
+        read.className = "read-link";
+        read.textContent = "Read the guide →";
+        copy.append(meta, title, dek, read);
+        link.append(art, copy);
+        card.appendChild(link);
+        fragment.appendChild(card);
+      }
+      grid.prepend(fragment);
+      updateGuides();
+    } catch { /* Existing guides remain available. */ }
+  }
+
+  void loadPublishedGuides();
   loadFreshReads();
 })();
