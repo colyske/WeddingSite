@@ -166,6 +166,8 @@ jobs:
       - run: npm run check
       - run: npm run check:interactive
       - run: npm run check:referrals
+      - name: Verify payment recovery, financial activity and bounded large feeds
+        run: node --test tests/financial-activity.test.js tests/financial-activity-scale.test.js tests/keepsake-recovery-contract.test.js tests/wedding-release.browser.test.js
       - name: Run tests and capture exact-head interactive and Celebration Fund evidence
         env:
           INTERACTIVE_EVIDENCE_DIR: ${{ runner.temp }}/interactive-evidence

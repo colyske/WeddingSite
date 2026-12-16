@@ -50,3 +50,16 @@ body:not([data-interactive-editor]) #edit-form .guide-header {
 @media (prefers-reduced-motion: reduce) {
   .workspace-shortcuts { scroll-behavior: auto; }
 }
+
+.financial-activity { display:block; margin-top:1rem; }
+.finance-controls { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin:.75rem 0; }
+.finance-controls button { border:1px solid #b99b56; border-radius:999px; padding:.45rem .8rem; background:#fffaf1; color:#244b3a; }
+.finance-controls button[aria-pressed="true"] { background:#244b3a; color:#fffaf1; }
+.finance-controls button:disabled { opacity:.5; }
+.financial-activity [data-rows] { overflow-x:auto; }
+.financial-activity table { width:100%; border-collapse:collapse; text-align:left; font-size:.9rem; }
+.financial-activity th,.financial-activity td { padding:.55rem .4rem; border-bottom:1px solid #d9c99d; }
+
+.keepsake-photo-dialog { max-width:min(900px,94vw); max-height:90dvh; padding:1rem; border:1px solid #b99b56; border-radius:18px; background:#fffaf1; color:#244b3a; }
+.keepsake-photo-dialog::backdrop { background:#14251dcc; }
+.keepsake-photo-dialog img { display:block; max-width:100%; max-height:72dvh; object-fit:contain; }

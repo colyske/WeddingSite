@@ -100,7 +100,9 @@ async function useShowcaseStyle(page) {
   const use = page.locator("#reuse-wedding-style a");
   await use.waitFor();
   assert.equal(await use.getAttribute("target"), null, "Use this style stays in the same tab");
-  assert.equal(await use.getAttribute("href"), "https://joinourwedding.site/dashboard.html?style=ladyandgent#step=couple");
+  const target = new URL(await use.getAttribute("href"));
+  assert.equal(target.pathname, "/signin.html");
+  assert.equal(target.searchParams.get("next"), "/dashboard.html?style=ladyandgent#step=couple");
   await use.click();
 }
 
@@ -155,7 +157,7 @@ test("signed-in and signed-out showcase style choices reach the same-tab native 
     await useShowcaseStyle(login);
     await login.waitForURL(url => url.pathname === "/signin.html");
     assert.equal(new URL(login.url()).hostname, "www.joinourwedding.site");
-    assert.equal(new URL(login.url()).searchParams.get("next"), "/dashboard.html?style=showcase-wedding#step=couple");
+    assert.equal(new URL(login.url()).searchParams.get("next"), "/dashboard.html?style=ladyandgent#step=couple");
     assert.equal(fresh.creates.length, 0, "nothing is created before sign-in");
     await login.waitForFunction(() => document.getElementById("google-signin")?.disabled === false);
     await login.click("#google-signin");

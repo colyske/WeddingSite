@@ -116,7 +116,7 @@ test("showcase is complete, read-only and compact at 320/375/768/1280px", async 
     assert.match(await page.locator(".showcase-create").getAttribute("aria-description"), /eligibility.*before publishing/);
     assert.equal(await page.locator("#prewedding > h2").innerText(), "Pre-wedding activities");
     await page.locator("#reuse-wedding-style a").waitFor();
-    assert.equal(await page.locator("#reuse-wedding-style a").getAttribute("href"),
+    assert.equal(new URL(await page.locator("#reuse-wedding-style a").getAttribute("href"), base).searchParams.get("next"),
       `/dashboard.html?style=ladyandgent&client_ref=${clientRef}#step=couple`);
     const footerSignup = new URL(await page.locator(".showcase-create").getAttribute("href"), base);
     assert.equal(new URL(footerSignup.searchParams.get("next"), base).searchParams.get("client_ref"), clientRef);
@@ -338,7 +338,7 @@ test("showcase facilitator referral reaches signup, style reuse and footer links
     assert.equal(onboarding.searchParams.get("next"),
       `/dashboard.html?style=ladyandgent&client_ref=${clientRef}#step=couple`);
     await page.locator("#reuse-wedding-style a").waitFor();
-    assert.equal(await page.locator("#reuse-wedding-style a").getAttribute("href"),
+    assert.equal(new URL(await page.locator("#reuse-wedding-style a").getAttribute("href"), base).searchParams.get("next"),
       `/dashboard.html?style=ladyandgent&client_ref=${clientRef}#step=couple`);
     const footerSignup = new URL(await page.locator(".showcase-create").getAttribute("href"), base);
     assert.equal(new URL(footerSignup.searchParams.get("next"), base).searchParams.get("client_ref"), clientRef);
@@ -348,7 +348,7 @@ test("showcase facilitator referral reaches signup, style reuse and footer links
     const invalidOnboarding = new URL(await page.locator(".showcase-create").getAttribute("href"), base);
     assert.equal(new URL(invalidOnboarding.searchParams.get("next"), base).searchParams.get("client_ref"), invalidCode);
     await page.locator("#reuse-wedding-style a").waitFor();
-    assert.equal(new URLSearchParams(new URL(await page.locator("#reuse-wedding-style a").getAttribute("href"), base).search).get("client_ref"), invalidCode);
+    assert.equal(new URL(new URL(await page.locator("#reuse-wedding-style a").getAttribute("href"), base).searchParams.get("next"), base).searchParams.get("client_ref"), invalidCode);
     const invalidFooterSignup = new URL(await page.locator(".showcase-create").getAttribute("href"), base);
     assert.equal(new URL(invalidFooterSignup.searchParams.get("next"), base).searchParams.get("client_ref"), invalidCode);
   } finally {

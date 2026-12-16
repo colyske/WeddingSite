@@ -203,7 +203,7 @@
     }
   </style>
   <link rel="stylesheet" href="guest-celebration.css">
-  <link rel="stylesheet" href="wedding-tabs.css?v=20261216-2">
+  <link rel="stylesheet" href="wedding-tabs.css?v=20261216-3">
 </head>
 <body class="guest-page" id="top">
   <a class="wedding-skip" href="#wedding-content">Skip to wedding</a>
@@ -231,6 +231,7 @@
 
   <main class="wrap" id="wedding-content" tabindex="-1">
     <p id="notice" class="notice" role="status" hidden></p>
+    <aside id="payment-recovery" class="payment-recovery" hidden aria-label="Payment status"><div><strong>Payment status</strong><p id="payment-recovery-message" role="status" aria-live="polite"></p></div><button type="button" id="payment-recovery-check">Check status</button></aside>
 
     <!-- Hero with countdown -->
     <section class="hero" id="welcome" data-no-divider>
@@ -508,6 +509,18 @@
         </div>
       </details>
     </section>
+    <section id="keepsake" class="card keepsake-card" hidden>
+      <h2>Wedding keepsake</h2>
+      <p>Keep a little reminder of this celebration.</p>
+      <div id="keepsake-card"><p id="keepsake-stage">Celebration</p><p>With love</p><strong id="keepsake-names"></strong><p id="keepsake-date"></p></div>
+      <div class="keepsake-actions">
+        <button type="button" id="keepsake-preview" hidden>Preview wedding photo</button>
+        <button type="button" id="keepsake-print">Print keepsake card</button>
+      </div>
+      <dialog id="keepsake-photo-dialog" class="keepsake-photo-dialog" aria-label="Wedding photo preview">
+        <img id="keepsake-photo" alt="Wedding cover photo"><button type="button">Close preview</button>
+      </dialog>
+    </section>
   </main>
 
   <div id="toast" role="status" aria-live="polite" hidden></div>
@@ -675,8 +688,12 @@ window.WSCurrentWeddingSlug = slug;
         if (response.status === 404) return;
         if (!response.ok) throw new Error("Public design reuse is unavailable.");
         const panel = document.getElementById("reuse-wedding-style");
+        const cta = panel.querySelector("a");
+        const styleParams = new URLSearchParams({ style: slug });
+        for (const key of ["cf", "client_ref", "ref"]) if (params.get(key)) styleParams.set(key, params.get(key));
+        const next = "/dashboard.html?" + styleParams.toString() + "#step=couple";
+        cta.href = WSSite.platformUrl("/signin.html?mode=register&next=" + encodeURIComponent(next));
         panel.hidden = false;
-        panel.querySelector("a").href = WSSite.platformUrl(`/dashboard.html?style=${encodeURIComponent(slug)}#step=couple`);
       }).catch(error => console.error("Public design reuse:", error));
       wedding.revenue_features = {
         giving: true, sponsors: true, featured_sponsors: true, song_requests: true, vip_seating: true,
@@ -701,12 +718,14 @@ window.WSCurrentWeddingSlug = slug;
       }
 
       document.title = `${wedding.couple_names || "Wedding"} — Wedding`;
+      window.WSCurrentWedding = wedding;
       window.WSGuestPublicContent = wedding.page_content || {};
       document.dispatchEvent(new CustomEvent("ws:wedding", { detail: wedding }));
       if (wedding.cover_image_url) {
         const cover = safeUrl(wedding.cover_image_url);
         if (cover && new URL(cover).protocol === "https:") {
           document.querySelector(".hero-image").style.backgroundImage = `url(${JSON.stringify(cover)})`;
+          window.WSWeddingKeepsake?.setPhoto(cover);
         }
       }
       if (wedding.guest_instructions?.trim()) {
@@ -858,7 +877,7 @@ window.WSCurrentWeddingSlug = slug;
       $("seating").hidden = false;
       if (!wedding.is_past) startCountdown();
       if (payIntent.heldPaymentId && !params.get("paymentReturn")) params.set("paymentReturn", payIntent.heldPaymentId);
-      if (!window.WSGuestPreview) await handlePaymentReturn();
+      if (!window.WSGuestPreview) void handlePaymentReturn();
       WSWeddingContent.apply(document, wedding.page_content);
       document.dispatchEvent(new CustomEvent("ws:preview-ready"));
     } catch (err) {
@@ -1152,15 +1171,31 @@ window.WSCurrentWeddingSlug = slug;
     toastTimer = setTimeout(() => { t.hidden = true; }, 4500);
   }
 
-  async function handlePaymentReturn() {
-    const paymentId = params.get("paymentReturn");
+  let paymentCheckInFlight = null;
+  function paymentRecovery(message, checking = false) {
+    const panel = $("payment-recovery");
+    if (!panel) return;
+    panel.hidden = !message;
+    $("payment-recovery-message").textContent = message || "";
+    $("payment-recovery-check").disabled = checking;
+  }
+  function handlePaymentReturn() {
+    if (paymentCheckInFlight) return paymentCheckInFlight;
+    paymentCheckInFlight = checkPaymentReturn().finally(() => { paymentCheckInFlight = null; });
+    return paymentCheckInFlight;
+  }
+  $("payment-recovery-check").addEventListener("click", () => {
+    if (payIntent.heldPaymentId && !params.get("paymentReturn")) params.set("paymentReturn", payIntent.heldPaymentId);
+    void handlePaymentReturn();
+  });
+  async function checkPaymentReturn() {
     const cancelledId = params.get("paymentCancel");
-    if (cancelledId) {
-      toast("Checkout was cancelled. No paid action was completed.", true);
+    if (cancelledId && !params.get("paymentReturn")) {
       params.delete("paymentCancel");
+      params.set("paymentReturn", cancelledId);
       history.replaceState(null, "", `${location.pathname}?${params.toString()}${location.hash}`);
-      return;
     }
+    const paymentId = params.get("paymentReturn");
     if (!paymentId) return;
     let saved = {};
     try { saved = JSON.parse(sessionStorage.getItem(`ws-payment:${paymentId}`) || "{}"); } catch (_) {}
@@ -1172,7 +1207,8 @@ window.WSCurrentWeddingSlug = slug;
       } else toast(message, bad);
     };
     const baseDelay = saved.provider === "daraja" ? 4000 : 2000;
-    const maxAttempts = 24;
+    const maxAttempts = 6;
+    paymentRecovery("Checking your existing payment. Please do not pay again.", true);
     $("pay-recheck").hidden = true;
     for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
       const pollDelay = Math.min(baseDelay * Math.pow(1.25, attempt), 15000);
@@ -1190,6 +1226,7 @@ window.WSCurrentWeddingSlug = slug;
             } catch (_) {}
           }
           payIntent.release();
+          paymentRecovery("");
           await Promise.all([loadBids(), loadLedger(), loadFundraising()]);
           if (data.action === "song_bid") {
             window.WSWeddingTabs?.reveal("bids");
@@ -1207,6 +1244,7 @@ window.WSCurrentWeddingSlug = slug;
             ? "This does not necessarily mean you cancelled it."
             : "Test payments can also fail without a charge."} No contribution was recorded.`;
           payIntent.release();
+          paymentRecovery("");
           if ($("pay-dialog").open) {
             $("pay-error").textContent = message;
             $("pay-error").hidden = false;
@@ -1221,6 +1259,9 @@ window.WSCurrentWeddingSlug = slug;
           return;
         }
         if (data.paymentStatus === "paid" && data.actionStatus === "review_required") {
+          paymentRecovery("Payment confirmed. Your request needs organizer review. Please do not pay again.");
+          $("pay-recheck").hidden = false;
+          $("pay-recheck").onclick = () => handlePaymentReturn();
           report("Payment verified; your request needs organizer review. Please do not pay again.", true);
           return;
         }
@@ -1229,7 +1270,8 @@ window.WSCurrentWeddingSlug = slug;
       }
       await new Promise(resolve => setTimeout(resolve, pollDelay));
     }
-    report("The payment has not been confirmed yet. No contribution was recorded, and you cannot start another payment until this one is resolved. You can check again.", true);
+    paymentRecovery("Your payment is still being checked. Please do not pay again. Check its status here when ready.");
+    report("Your payment is still being checked. Please do not pay again.", true);
     $("pay-submit").disabled = true;
     $("pay-recheck").hidden = false;
     $("pay-recheck").onclick = () => handlePaymentReturn();
@@ -1876,7 +1918,7 @@ const payIntent = WSPaymentIntent.create({ name: slug });
     <div class="ws-footer-line">
       <a class="platform-logo" href="/" data-platform-link><img src="/assets/brand/logo-160.jpg" width="34" height="30" alt="Join Our Wedding" loading="lazy"></a>
       <span>Made with <span aria-label="love">♥</span> by <a href="/" data-platform-link>Join Our Wedding</a></span>
-      <span id="reuse-wedding-style" hidden><a href="/dashboard.html">Use this style</a></span>
+      <span id="reuse-wedding-style" hidden><a class="footer-style-cta" href="/dashboard.html">Create yours <span aria-hidden="true">→</span></a></span>
       <a href="/privacy.html" data-platform-link>Privacy</a><a href="/terms.html" data-platform-link>Terms</a>
       <a href="#top" class="foot-up">Back to top ↑</a>
       <small>Powered by Aster Azure Ltd</small>
@@ -1953,6 +1995,7 @@ const payIntent = WSPaymentIntent.create({ name: slug });
   <script src="guest-extras.js"></script>
   <script src="guest-celebration.js?v=section-order-20261206-v2"></script>
   <script src="wedding-tabs.js?v=20261216-2"></script>
+  <script src="wedding-keepsake.js"></script>
   <script src="footer.js"></script>
 <script src="/feedback.js"></script>
 </body>

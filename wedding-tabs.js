@@ -7,7 +7,7 @@
     { id: "give-support", label: "Give & Support", sections: ["campaigns", "registry", "sponsors", "sponsor-tiers", "vip-section", "ledger"] },
     { id: "wedding-music", label: "Music", sections: ["bids"] },
     { id: "wedding-rsvp", label: "RSVP", sections: ["rsvp", "ecard", "seating"] },
-    { id: "wedding-guestbook", label: "Guestbook", sections: ["guestbook", "updates", "share-section"] },
+    { id: "wedding-guestbook", label: "Guestbook", sections: ["guestbook", "updates", "keepsake", "share-section"] },
     { id: "travel-faq", label: "Travel & FAQ", sections: ["info-section"] }
   ];
   const sectionGroup = new Map(groups.flatMap(group => group.sections.map(id => [id, group.id])));

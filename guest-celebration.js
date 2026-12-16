@@ -40,7 +40,7 @@
       "welcome", "countdown-band", "past-banner", "story", "campaigns", "registry", "bids",
       "details", "venues", "prewedding", "sponsors", "sponsor-tiers", "ledger",
       "rsvp", "vip-section", "ecard", "seating", "guestbook", "info-section", "share-section",
-      "updates"
+      "updates", "keepsake"
     ];
     const sections = order.map(id => document.getElementById(id))
       .filter(section => section?.parentElement === main);
@@ -88,7 +88,10 @@
     if (!document.body.dataset.showcase || document.querySelector(".showcase-create")) return;
     const cta = document.createElement("a");
     cta.className = "showcase-create";
-    cta.href = WSSite.platformUrl("/signin.html?mode=register&next=" + encodeURIComponent("/dashboard.html?style=ladyandgent#step=couple"));
+    const incoming = new URLSearchParams(location.search);
+    const style = new URLSearchParams({ style: "ladyandgent" });
+    for (const key of ["cf", "client_ref", "ref"]) if (incoming.get(key)) style.set(key, incoming.get(key));
+    cta.href = WSSite.platformUrl("/signin.html?mode=register&next=" + encodeURIComponent("/dashboard.html?" + style.toString() + "#step=couple"));
     cta.setAttribute("aria-description", "Start planning a wedding website as personal as your love story.");
     cta.title = "Your wedding story starts here.";
     cta.innerHTML = `<svg viewBox="0 0 36 40" aria-hidden="true">${heart(18, 30, .65)}</svg><span><strong>Create yours</strong><small>It&#8217;s free!</small></span>`;

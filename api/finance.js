@@ -1,3 +1,4 @@
+import { activityPage, activityPath, activityResult, validWeddingId } from "../server/financial-activity.js";
 import { authenticatedUser, csvCell, methodOnly, sendJson, supabaseRequest } from "../server/supabase.js";
 import { contentError } from "../server/content-policy.js";
 
@@ -152,8 +153,28 @@ async function handleAction(req, res) {
   }
 }
 
+async function handleActivity(req, res) {
+  if (!methodOnly(req, res, "GET")) return;
+  const weddingId = String(req.query.weddingId || "");
+  if (!validWeddingId(weddingId)) return sendJson(res, 400, { error: "A valid weddingId is required." });
+  try {
+    const session = await authenticatedUser(req);
+    if (!session) return sendJson(res, 401, { error: "Sign in to view financial activity." });
+    // Financial activity is restricted to the couple's owner account. RLS remains active.
+    const owned = await supabaseRequest(`/rest/v1/weddings?id=eq.${encodeURIComponent(weddingId)}&client_owner_id=eq.${encodeURIComponent(session.user.id)}&select=id&limit=1`, { token: session.token });
+    if (!owned?.length) return sendJson(res, 403, { error: "This account cannot view this wedding's financial activity." });
+    const options = activityPage(req.query);
+    const rows = await supabaseRequest(activityPath(weddingId, options), { token: session.token });
+    return sendJson(res, 200, activityResult(rows || [], options));
+  } catch (error) {
+    console.error("private financial activity failed", error.message);
+    return sendJson(res, error.status || 503, { error: "Financial activity could not be loaded. Please try again." });
+  }
+}
+
 export default async function handler(req, res) {
   const action = String(req.query.action || "report").toLowerCase();
+  if (action === "activity") return handleActivity(req, res);
   if (action === "report") return handleReportQuery(req, res);
   if (action === "record") return handleAction(req, res);
   return sendJson(res, 400, { error: "Unknown action." });
