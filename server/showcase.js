@@ -154,11 +154,11 @@ export const showcaseExtras = {
 };
 
 export const showcaseExperiences = {
-  [id(101)]: { kind:"honeymoon", config:{items:[{id:"stop0",label:"Diani beach dinner",lat:-4.28,lng:39.59,description:"A sunset table for two"},{id:"stop1",label:"Lamu adventure",lat:-2.27,lng:40.9,description:"A dhow trip together"}]}, gifts:7, choices:[{id:"stop0",gifts:4,amount:180000},{id:"stop1",gifts:3,amount:125000}] },
-  [id(102)]: { kind:"challenge",config:{sides:["Alice’s team","Martin’s team"]},gifts:12,choices:[{id:"0",gifts:7,amount:220000},{id:"1",gifts:5,amount:175000}] },
-  [id(103)]: { kind:"mosaic",config:{demoImage:"/assets/wedding-mosaic.svg",totalTiles:36},gifts:16,choices:[] },
-  [id(104)]: { kind:"bouquet",config:{flowers:[{id:"rose",label:"Rose",color:"#ce7188"},{id:"lily",label:"Lily",color:"#e9d294"},{id:"lavender",label:"Lavender",color:"#a48acb"},{id:"daisy",label:"Daisy",color:"#f1ae63"}]},gifts:12,choices:[{id:"rose",gifts:5},{id:"lily",gifts:3},{id:"lavender",gifts:2},{id:"daisy",gifts:2}] },
-  [id(105)]: { kind:"letters",config:{},gifts:8,choices:[] },
-  [id(106)]: { kind:"unlocks",config:{targetMinor:500000,unlocked:false},gifts:9,amount:325000,choices:[] }
+  [id(101)]: { kind:"honeymoon", config:{items:[{id:"stop0",label:"Diani beach dinner",lat:-4.28,lng:39.59,description:"A sunset table for two"},{id:"stop1",label:"Lamu adventure",lat:-2.27,lng:40.9,description:"A dhow trip together"}]}, gifts:8, amount:735000, choices:[{id:"stop0",gifts:5,amount:465000},{id:"stop1",gifts:3,amount:270000}] },
+  [id(102)]: { kind:"challenge", config:{sides:["Alice’s team","Martin’s team"]}, gifts:13,amount:864000,choices:[{id:"0",gifts:8,amount:512000},{id:"1",gifts:5,amount:352000}] },
+  [id(103)]: { kind:"mosaic", config:{demoImage:"/assets/wedding-mosaic.svg",totalTiles:36},gifts:16,amount:628000,choices:[] },
+  [id(104)]: { kind:"bouquet", config:{flowers:[{id:"rose",label:"Rose",color:"#ce7188"},{id:"lily",label:"Lily",color:"#e9d294"},{id:"lavender",label:"Lavender",color:"#a48acb"},{id:"daisy",label:"Daisy",color:"#f1ae63"}]},gifts:12,amount:487000,choices:[{id:"rose",gifts:5,amount:201000},{id:"lily",gifts:3,amount:128000},{id:"lavender",gifts:2,amount:91000},{id:"daisy",gifts:2,amount:67000}] },
+  [id(105)]: { kind:"letters",config:{},gifts:6,amount:352000,choices:[] },
+  [id(106)]: { kind:"unlocks",config:{levels:[{targetMinor:250000,unlocked:true,reveal:"A little childhood memory from the couple."},{targetMinor:600000,unlocked:false},{targetMinor:1000000,unlocked:false}]},gifts:9,amount:543000,choices:[] }
 };
-export const showcaseExperienceCampaigns = ["Honeymoon Map","Bride vs Groom Challenge","Wedding Mosaic","Sponsor a Flower","Letters to the Couple","Wedding Milestone Unlocks"].map((name,i)=>({id:id(101+i),name,purpose:"Join this little wedding experience.",currency:"KES",goal_minor:500000,raised_minor:325000,milestones:[]}));
+export const showcaseExperienceCampaigns = ["Honeymoon Map","Bride vs Groom Challenge","Wedding Mosaic","Sponsor a Flower","Letters to the Couple","Wedding Milestone Unlocks"].map((name,i)=>({id:id(101+i),name,purpose:"Join this little wedding experience.",currency:"KES",goal_minor:1000000,raised_minor:showcaseExperiences[id(101+i)].amount,milestones:[]}));

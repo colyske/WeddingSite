@@ -987,7 +987,7 @@ export default async function handler(req, res) {
         const reading = ["experiences","experience-letters"].includes(action);
         if (!methodOnly(req, res, reading ? "GET" : "POST")) return;
         const service = { service: true };
-        const streams = await supabaseRequest(`/rest/v1/fundraising_streams?wedding_id=eq.${weddingId}&select=id,name,enabled&order=sort_order`, service);
+        const streams = await supabaseRequest(`/rest/v1/fundraising_streams?wedding_id=eq.${weddingId}&select=id,name,enabled,goal_minor&order=sort_order`, service);
         const ids = (streams || []).map(s => s.id);
         if (action === "experiences") {
           const rows = ids.length ? await supabaseRequest(`/rest/v1/fundraising_experiences?stream_id=in.(${ids.join(",")})&select=stream_id,kind,config`, service) : [];
@@ -1017,6 +1017,8 @@ export default async function handler(req, res) {
             return sendJson(res, 200, { imagePath, preview: await signReveal(imagePath) });
           } catch (error) { return sendJson(res, 400, { error: error.message }); }
         }
+        if (body.goalMinor !== undefined && (body.currency !== currency || !Number.isSafeInteger(body.goalMinor) || body.goalMinor < 100 || body.goalMinor > 100000000000))
+          return sendJson(res, 400, { error: "Enter a valid target in your wedding currency." });
         if (body.kind === "none") {
           await supabaseRequest(`/rest/v1/fundraising_experiences?stream_id=eq.${streamId}`, { ...service, method: "DELETE" });
         } else {
@@ -1025,6 +1027,11 @@ export default async function handler(req, res) {
             await supabaseRequest("/rest/v1/fundraising_experiences?on_conflict=stream_id", { ...service, method: "POST", prefer: "resolution=merge-duplicates,return=minimal",
               body: { stream_id: streamId, kind: body.kind, config, updated_at: new Date().toISOString() } });
           } catch (error) { return sendJson(res, 400, { error: error.message }); }
+        }
+        if (body.goalMinor !== undefined) {
+          if (body.currency !== currency || !Number.isSafeInteger(body.goalMinor) || body.goalMinor < 100 || body.goalMinor > 100000000000)
+            return sendJson(res, 400, { error: "Enter a valid target in your wedding currency." });
+          await supabaseRequest(`/rest/v1/fundraising_streams?id=eq.${streamId}&wedding_id=eq.${weddingId}`, { ...service, method:"PATCH", prefer:"return=minimal", body:{goal_minor:body.goalMinor} });
         }
         return sendJson(res, 200, { saved: true });
       }

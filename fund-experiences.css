@@ -123,3 +123,5 @@
  .fx-game-body .fx-option .fx-give{margin-left:0}
 }
 @media(min-width:900px){.fx-games-list{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+
+.fx-game-meter{height:13px;margin:.6rem 0 1rem;border-radius:99px;background:#fff9;border:1px solid #fff;overflow:hidden}.fx-game-meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--c1),var(--c2),#ffcb53)}

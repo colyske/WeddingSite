@@ -37,6 +37,8 @@
   }
   function selectCampaign(){
     current=root.querySelector("[data-fx-campaign]").value;
+    const campaign=campaigns.find(c=>c.id===current);
+    root.querySelector("[data-fx-goal]").value=campaign?.goal_minor ? campaign.goal_minor/100 : 10000;
     root.querySelector("[data-fx-kind]").value=saved.find(s=>s.stream_id===current)?.kind||"none";drawConfig();
   }
   async function init(){
@@ -45,7 +47,7 @@
       const d=await api("experiences");campaigns=d.campaigns.filter(c=>c.enabled);saved=d.experiences;currency=d.currency;
       root.innerHTML=`<p>Give an existing campaign a playful guest experience. Create and save a campaign in Wedding fund settings first if needed.</p>
       ${campaigns.length?`<label>Campaign<select data-fx-campaign>${campaigns.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}</select></label>
-      <label>Experience<select data-fx-kind>${kinds.map(([k,n])=>`<option value="${k}">${n}</option>`).join("")}</select></label><div data-fx-config></div>
+      <label>Game fundraising target (${esc(currency)})<input type="number" min="1" max="1000000000" step="0.01" data-fx-goal value="10000"></label><label>Experience<select data-fx-kind>${kinds.map(([k,n])=>`<option value="${k}">${n}</option>`).join("")}</select></label><div data-fx-config></div>
       <button type="button" data-fx-save>Save experience</button> <button type="button" data-fx-letters>Open private letters</button><div data-letter-list></div>`:"<p>Save an active campaign first to get started.</p>"}<p role="status" data-fx-status></p>`;
       if(campaigns.length) selectCampaign();
     }catch(e){root.innerHTML="";const p=document.createElement("p");p.textContent=e.message;root.append(p);}
@@ -85,14 +87,20 @@
           const d=await api("experience-image",{streamId:current,images});paths.push(...d.paths);status("Saved "+paths.length+" of 36 photo tiles…");
         }config.tiles=paths;
       }
-      await api("experience-save",{streamId:current,kind,config});
+      const goal=Number(root.querySelector("[data-fx-goal]").value);
+      if(!Number.isFinite(goal)||goal<1||goal>1000000000)throw new Error("Enter a valid fundraising target.");
+      await api("experience-save",{streamId:current,kind,config,goalMinor:Math.round(goal*100),currency});
+      const campaign=campaigns.find(c=>c.id===current);if(campaign)campaign.goal_minor=Math.round(goal*100);
       saved=saved.filter(s=>s.stream_id!==current);if(kind!=="none")saved.push({stream_id:current,kind,config});
       drawConfig();status("Experience saved. Your guests will see it on the wedding site.");
     }catch(e){status(e.message,true);}finally{busy=false;button.disabled=false;}
   }
   root.addEventListener("change",async e=>{
     if(e.target.matches("[data-fx-campaign]"))selectCampaign();
-    if(e.target.matches("[data-fx-kind]"))drawConfig();
+    if(e.target.matches("[data-fx-kind]")){
+      if(e.target.value!=="none" && !saved.some(s=>s.stream_id===current)) root.querySelector("[data-fx-goal]").value=10000;
+      drawConfig();
+    }
     if(e.target.matches("[data-photo]") && e.target.files[0]){
       try{photo=await encodePhoto(e.target.files[0]);root.querySelector("[data-preview]").innerHTML=`<img src="${photo.url}" alt="Photo preview">`;}
       catch(err){photo=null;status(err.message,true);}

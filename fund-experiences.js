@@ -63,7 +63,8 @@
       const e=experiences[c.id], kind=e.kind;
       return `<details class="fx-game-card" data-game-id="${esc(c.id)}" data-game-kind="${esc(kind)}" ${opened===c.id?"open":""}>
         <summary><span class="fx-game-icon" aria-hidden="true">${icons[kind]}</span><span class="fx-game-title"><strong>${esc(titles[kind])}</strong><small>${esc(prompts[kind])}</small></span><span class="fx-game-chevron" aria-hidden="true">⌄</span></summary>
-        <div class="fx-game-body"><div class="fx-game-progress"><span>Confirmed gifts</span><strong>${Number(e.gifts)||0}</strong> <span>·</span> <strong>${money(e.amount || 0)}</strong></div>
+        <div class="fx-game-body"><div class="fx-game-progress"><span>Raised</span><strong>${money(e.amount || 0)}</strong><span>of ${money(c.goal_minor || 1000000)}</span><span>· ${Number(e.gifts)||0} gifts</span></div>
+        <div class="fx-game-meter" role="progressbar" aria-label="Fundraising goal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100,Math.floor((e.amount||0)/(c.goal_minor||1000000)*100))}"><i style="width:${Math.min(100,Math.floor((e.amount||0)/(c.goal_minor||1000000)*100))}%"></i></div>
         ${render(e,c,money,wedding.is_past || wedding.is_showcase)}
         ${wedding.is_showcase?'<p class="fx-game-note">Showcase preview · Payments are disabled.</p>':wedding.is_past?"":'<p class="fx-game-note">Contribute securely. Your gift updates the game after payment is confirmed.</p>'}</div></details>`;
     }).join("");
