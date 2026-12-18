@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="app-shell.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="editorial.css"><script src="ornaments.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <link rel="stylesheet" href="sponsor-cards.css">
-  <link rel="stylesheet" href="wedding-updates.css"><link rel="stylesheet" href="fund-experiences.css?v=20261218-demo"><script src="fund-experiences.js?v=20261218-demo"></script>
+  <link rel="stylesheet" href="wedding-updates.css"><link rel="stylesheet" href="fund-experiences.css?v=20261218-demo"><script src="fund-experiences.js?v=20261218-daily"></script><script src="showcase-simulation.js?v=20261218-daily"></script>
   <style>
     .past-badge { display:inline-block; padding:.25rem .75rem; border-radius:999px; background:var(--green); color:#fff; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; }
     #toast { position:fixed; left:50%; bottom:1.5rem; transform:translateX(-50%); background:#203a31; color:#fff; padding:.75rem 1.25rem; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.25); z-index:1000; max-width:90vw; }
@@ -720,6 +720,12 @@ window.WSCurrentWeddingSlug = slug;
         ...(wedding.revenue_features || {})
       };
       if (wedding.is_showcase) {
+        try { await WSShowcaseSimulation.refresh(slug); } catch (error) { console.warn(error); }
+        WSShowcaseSimulation.start(slug, async () => {
+          await Promise.all([loadFundraising(), loadBids(), loadLedger()]);
+          renderRegistry();
+          document.dispatchEvent(new Event("ws:showcase-updated"));
+        });
         document.body.dataset.showcase = "true";
         if (!document.querySelector(".showcase-banner")) {
           const banner = document.createElement("aside");
@@ -849,11 +855,12 @@ window.WSCurrentWeddingSlug = slug;
       }
       if (stopSchedule) stopSchedule();
       stopSchedule = WSSchedule.mount(wedding);
+  function renderRegistry() {
       // Registry & Crowdfunding
       if (wedding.registry && wedding.registry.length > 0) {
         $("registry").hidden = false;
         $("no-registry").hidden = true;
-        renderPaginated("registry-list", wedding.registry, item => {
+        renderPaginated("registry-list", wedding.is_showcase ? WSShowcaseSimulation.registry(wedding.registry) : wedding.registry, item => {
           const raised = item.amount_raised_minor || 0;
           const target = item.target_amount_minor || 0;
           return `
@@ -869,6 +876,8 @@ window.WSCurrentWeddingSlug = slug;
         }, 4, "Registry gifts");
       }
 
+  }
+  renderRegistry();
       // RSVP & Bids
       if (wedding.interactive_creation && !(wedding.registry || []).length) {
         $("registry").hidden = false;
@@ -956,16 +965,16 @@ window.WSCurrentWeddingSlug = slug;
       sponsorPackageCount = (data.tiers || []).length;
 
       // Fundraising campaigns with milestones
-      const camps = data.campaigns || [];
-      const experiences = wedding.is_showcase ? WSFundExperiences.applyDemo(data.experiences || {}, camps) : data.experiences || {};
+      const camps = wedding.is_showcase ? WSShowcaseSimulation.campaigns(data.campaigns || []) : data.campaigns || [];
+      const experiences = wedding.is_showcase ? WSShowcaseSimulation.experiences(data.experiences || {}) : data.experiences || {};
       WSFundExperiences.games(features.giving === true ? experiences : {}, camps, wedding, n => WS.money(n, wedding.currency || "USD"));
-      const standardCamps = camps.filter(c => !data.experiences?.[c.id]).map(c => wedding.is_showcase ? { ...c, raised_minor: c.raised_minor + WSFundExperiences.demoAmount(c.id) } : c);
+      const standardCamps = camps.filter(c => !data.experiences?.[c.id]);
       $("campaigns").hidden = features.giving !== true || !standardCamps.length;
       if (standardCamps.length) {
         const cur = wedding.currency || "USD";
         renderPaginated("campaigns-display", standardCamps, c => {
           const campaignCurrency = c.currency || cur;
-          const progress = data.celebration?.campaign_id === c.id ? data.celebration : null;
+          const progress = data.celebration?.campaign_id === c.id ? (wedding.is_showcase ? WSShowcaseSimulation.progress(data.celebration) : data.celebration) : null;
           const sourceProgress = progress ? WSCelebrationFund.render(progress, cur, WS.money, wedding.is_showcase) : "";
           const milestones = c.milestones || [];
           const experience = data.experiences?.[c.id];
@@ -1005,7 +1014,7 @@ window.WSCurrentWeddingSlug = slug;
       if (data.vip) {
         const v = data.vip;
         $("vip-section").hidden = !features.vip_seating;
-        const available = (v.seats_total || 0) - (v.seats_sold || 0);
+        const available = (v.seats_total || 0) - (v.seats_sold || 0) - (wedding.is_showcase ? WSShowcaseSimulation.seats(v.id) : 0);
         $("vip-display").innerHTML = `
           <h3 style="margin: 0 0 1rem; color: var(--gold);">${esc(v.title)}</h3>
           <p style="margin: 0 0 0.5rem; font-size: 1.1rem; font-weight: 600; color: var(--green);">
@@ -1032,7 +1041,8 @@ window.WSCurrentWeddingSlug = slug;
       }).format(new Date(value));
       const featuredNames = new Set((auction?.leaders || []).slice(0, Number(auction?.slot_count) || 0)
         .map(row => String(row.company_name || "").trim().toLowerCase()));
-      const sponsors = data.sponsors || [];
+      const demoSponsors = wedding.is_showcase ? WSShowcaseSimulation.sponsors() : [];
+      const sponsors = [...demoSponsors, ...(data.sponsors || [])];
       renderPaginated("sponsors-display", sponsors, (sponsor, index) => {
         const currency = sponsor.currency || wedding.currency || "USD";
         const previousCurrency = sponsors[index - 1]?.currency || wedding.currency || "USD";
@@ -1092,7 +1102,7 @@ window.WSCurrentWeddingSlug = slug;
 
   async function openCustomSponsorship() {
     const fail = message => window.WSFeedback ? window.WSFeedback.toast(message, true) : toast(message, true);
-    if (wedding?.is_showcase) return fail("Showcase: payments disabled.");
+    if (wedding?.is_showcase) return showPaymentDialog({action:"sponsor",custom:true,title:"Custom sponsorship",minAmountMinor:100});
     try {
       const res = await fetch(`/api/checkout?action=custom-sponsor&weddingId=${encodeURIComponent(wedding.id)}`);
       const info = await res.json();
@@ -1380,6 +1390,13 @@ window.WSCurrentWeddingSlug = slug;
 
   // E-card pass: rendered after RSVP, restored from this device, or found by email/code
   function showPass(rsvpId, guestName, status) {
+    if (wedding?.is_showcase) {
+      $("ecard-guest-name").textContent=guestName || "Guest";
+      $("pass-status").textContent=status==="confirmed"?"Attendance confirmed":"Not attending";
+      $("pass-status").hidden=false; $("qrcode").textContent="Demo pass · Not valid for entry";
+      $("pass-verification-link").hidden=true; $("standalone-pass-link").hidden=true;
+      $("ecard").hidden=false; $("rsvp").hidden=true; return;
+    }
     const verificationUrl = new URL("/verify.html", location.origin);
     verificationUrl.searchParams.set("code", rsvpId);
     $("ecard-guest-name").textContent = guestName || "Guest";
@@ -1499,11 +1516,12 @@ const payIntent = WSPaymentIntent.create({ name: slug });
     $("pay-error").hidden = true;
     $("pay-submit").disabled = true;
     $("pay-summary").textContent = next.summary || "Your action will be saved only after the payment service confirms the charge.";
-    if (wedding.is_showcase && next.action !== "fundraiser") return toast("This sample checkout is available for wedding games and funds.", true);
+
     if (wedding.is_showcase) {
+      $("pay-name").required = true;
       $("pay-mode-note").textContent = "Demo checkout · No money will be charged. Use fictional details.";
       $("pay-mode-note").hidden = false;
-      $("pay-summary").textContent = "Enter your details and amount, then approve the simulated M-Pesa prompt. Your demo gift stays in this browser for 24 hours.";
+      $("pay-summary").textContent = "Enter your details and amount, then approve the simulated M-Pesa prompt. Demo contributions are shared until midnight Nairobi time.";
       $("pay-provider").replaceChildren(new Option("M-Pesa (simulated)", "demo|DEMO"));
       $("pay-daraja-fields").hidden = true;
       $("pay-mpesa-phone").required = false;
@@ -1515,6 +1533,7 @@ const payIntent = WSPaymentIntent.create({ name: slug });
       $("pay-dialog").showModal();
       return;
     }
+    $("pay-name").required = false;
     $("pay-captcha").hidden = false;
     $("pay-provider").replaceChildren(new Option("Loading payment options…", ""));
     $("pay-dialog").showModal();
@@ -1617,15 +1636,20 @@ const payIntent = WSPaymentIntent.create({ name: slug });
   let pendingDemo = null;
   $("demo-approve").addEventListener("click", async () => {
     if (!pendingDemo) return;
-    const gift = pendingDemo; pendingDemo = null;
-    if (!WSFundExperiences.addDemo(gift.refId, gift.choice, gift.amountMinor)) {
-      $("demo-payment-dialog").close(); toast("Could not save this demo gift.", true); return;
-    }
-    $("demo-payment-dialog").close();
-    await loadFundraising();
-    showPaymentSuccess({guestName:gift.name, amountMinor:gift.amountMinor, showMyName:gift.showMyName}, {action:"fundraiser", demo:true});
-    $("payment-success-title").textContent = "Demo contribution complete";
-    $("payment-success-message").textContent = "Your simulated gift updated this browser only. No money was charged.";
+    const gift = pendingDemo;
+    $("demo-approve").disabled = true;
+    try {
+      await WSShowcaseSimulation.submit(slug, gift);
+      pendingDemo = null;
+      $("demo-payment-dialog").close();
+      await Promise.all([loadFundraising(), loadBids(), loadLedger()]);
+      renderRegistry();
+      showPaymentSuccess({guestName:gift.name, amountMinor:gift.amountMinor, showMyName:gift.showMyName}, {action:gift.action, demo:true});
+      $("payment-success-title").textContent = "Demo contribution complete";
+      $("payment-success-message").textContent = "Your simulated gift is visible on the showcase until midnight Nairobi time. No money was charged.";
+    } catch (error) {
+      toast(error.message || "Could not save the demo gift. Please try again.", true);
+    } finally { $("demo-approve").disabled = false; }
   });
   $("demo-decline").addEventListener("click", () => {
     pendingDemo = null; $("demo-payment-dialog").close();
@@ -1648,12 +1672,10 @@ const payIntent = WSPaymentIntent.create({ name: slug });
         $("pay-error").hidden = false;
         return;
       }
-      if (buying.action !== "fundraiser") {
-        $("pay-error").textContent = "This sample action cannot be simulated here.";
-        $("pay-error").hidden = false;
-        return;
-      }
-      pendingDemo = {refId:buying.refId, choice:buying.fxChoice, amountMinor, name:$("pay-name").value.trim(), showMyName:$("pay-show-name").checked, title:buying.title};
+      if (!name) { $("pay-error").textContent = "Please enter a name for the demo."; $("pay-error").hidden = false; return; }
+      pendingDemo = {action:buying.action, refId:buying.refId, choice:buying.fxChoice, amountMinor, name,
+        showMyName:$("pay-show-name").checked, title:buying.title, songTitle:buying.data?.songTitle,
+        artist:buying.data?.artist, letter:$("pay-letter").value, organization:name};
       $("demo-payment-amount").textContent = WS.money(amountMinor, wedding.currency || "KES");
       $("demo-payment-purpose").textContent = buying.title || "Wedding contribution";
       $("pay-dialog").close();
@@ -1788,6 +1810,18 @@ const payIntent = WSPaymentIntent.create({ name: slug });
     e.preventDefault();
     if ($("rsvp-form").dataset.submitting) return;
     
+    if (wedding?.is_showcase) {
+      const body={action:"rsvp",name:$("guest-name").value.trim(),attending:$("attending").value==="yes",plusOnes:Number($("plus-ones").value)||0};
+      try {
+        const result=await WSShowcaseSimulation.submit(slug,body);
+        showPass(result.id,body.name,body.attending?"confirmed":"declined");
+        $("pass-verification-link").hidden=true; $("standalone-pass-link").hidden=true;
+        $("qrcode").textContent="Demo pass · Not valid for entry";
+        toast("Demo RSVP confirmed. No guest record was created.");
+        $("rsvp-form").reset();
+      } catch(error) { toast(error.message,true); }
+      return;
+    }
     const attending = $("attending").value === "yes";
     const plusOnes = parseInt($("plus-ones").value || 0, 10);
     const totalGuests = attending ? (1 + plusOnes) : 1;
@@ -1869,7 +1903,7 @@ const payIntent = WSPaymentIntent.create({ name: slug });
       const data = await res.json();
       if (!res.ok) return;
 
-      playlistBids = (data.bids || []).map((bid, index) => ({ ...bid, rank: index + 1 }));
+      playlistBids = (wedding.is_showcase ? WSShowcaseSimulation.bids(data.bids || []) : data.bids || []).map((bid, index) => ({ ...bid, rank: index + 1 }));
       paintPlaylist();
     } catch (err) {
       console.error("Load bids failed:", err);
@@ -1902,10 +1936,11 @@ const payIntent = WSPaymentIntent.create({ name: slug });
     if (reset) { ledgerOffsets = [0]; offset = 0; page = 0; }
     const requestId = ++ledgerRequest;
     try {
-      const res = await fetch(`/api/guest?action=ledger&slug=${encodeURIComponent(slug)}&offset=${offset}&limit=10`, { cache: "no-store" });
+      const res = await fetch(`/api/guest?action=ledger&slug=${encodeURIComponent(slug)}&offset=${wedding.is_showcase ? 0 : offset}&limit=${wedding.is_showcase ? 50 : 10}`, { cache: "no-store" });
       const data = await res.json();
       if (requestId !== ledgerRequest || !res.ok) return;
-      const ledger = data.ledger || [];
+      const allDemoLedger = wedding.is_showcase ? [...WSShowcaseSimulation.ledger(), ...(data.ledger || [])] : null;
+      const ledger = allDemoLedger ? allDemoLedger.slice(offset,offset+10) : data.ledger || [];
       if (ledger.length === 0) {
         $("no-ledger").hidden = data.hasMore === true || offset > 0;
       } else {
@@ -1921,8 +1956,8 @@ const payIntent = WSPaymentIntent.create({ name: slug });
         </tr>
       `).join("");
       const controls = $("ledger-body-pagination");
-      const nextOffset = Number(data.nextOffset ?? (offset + ledger.length));
-      const hasNext = data.hasMore === true && nextOffset > offset;
+      const nextOffset = wedding.is_showcase ? offset + 10 : Number(data.nextOffset ?? (offset + ledger.length));
+      const hasNext = allDemoLedger ? offset + 10 < allDemoLedger.length : data.hasMore === true && nextOffset > offset;
       const hasPrevious = page > 0;
       controls.hidden = !hasNext && !hasPrevious;
       controls.innerHTML = controls.hidden ? "" : `<nav class="list-pagination" aria-label="Guest contributions pages"><button type="button" data-ledger-prev ${hasPrevious ? "" : "disabled"}>Previous</button><span aria-live="polite">Page ${page + 1}</span><button type="button" data-ledger-next ${hasNext ? "" : "disabled"}>Next</button></nav>`;
@@ -2075,11 +2110,11 @@ const payIntent = WSPaymentIntent.create({ name: slug });
 })();
 </script>  <script src="i18n.js"></script>
   <script src="wedding-updates-public.js"></script>
-  <script src="guest-extras.js"></script>
+  <script src="guest-extras.js?v=20261218-daily"></script>
   <script src="guest-celebration.js?v=20261218-demo"></script>
   <script src="wedding-tabs.js?v=20261218-games"></script>
   <script src="wedding-keepsake.js"></script>
-  <script src="footer.js?v=20261218-game-checkout"></script>
+  <script src="footer.js?v=20261218-daily"></script>
 <script src="/feedback.js"></script>
 </body>
 </html>

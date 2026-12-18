@@ -146,7 +146,7 @@
       g.id = "guestbook"; g.className = "card";
       before.parentNode.insertBefore(g, before);
     }
-    var wishes = (data.wishes || []).map(function (w) { return '<blockquote class="wish"><p>' + esc(w.message) + "</p><footer>&mdash; " + esc(w.author_name) + "</footer></blockquote>"; }).join("");
+    var wishes = [...(wedding?.is_showcase ? (window.WSShowcaseSimulation?.wishes() || []) : []), ...(data.wishes || [])].map(function (w) { return '<blockquote class="wish"><p>' + esc(w.message) + "</p><footer>&mdash; " + esc(w.author_name) + "</footer></blockquote>"; }).join("");
     g.innerHTML = "<h2>Guestbook</h2><p class=\"fine\">Leave a wish for the couple. Wishes appear after the couple approves them.</p>" +
       '<form id="wish-form"><label for="wish-name">Your name *</label><input id="wish-name" maxlength="80" required>' +
       '<label for="wish-text">Your wish *</label><textarea id="wish-text" rows="3" maxlength="500" required></textarea>' +
@@ -154,6 +154,12 @@
     if (window.WSWeddingContent) WSWeddingContent.apply(document, wedding.page_content);
     $("wish-form").addEventListener("submit", function (e) {
       e.preventDefault();
+      if (wedding?.is_showcase) {
+        window.WSShowcaseSimulation.submit(slug,{action:"wish",name:$("wish-name").value,message:$("wish-text").value})
+          .then(()=>{renderExtras(data);toast("Your demo wish is shared until midnight Nairobi time.");})
+          .catch(error=>toast(error.message,true));
+        return;
+      }
       fetch("/api/guest?action=wish", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug: slug, name: $("wish-name").value, message: $("wish-text").value }) })
         .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
         .then(function (x) { toast(x.ok ? x.d.message : (x.d.error || "Could not send your wish."), !x.ok); if (x.ok) $("wish-form").reset(); })
@@ -172,6 +178,10 @@
         document.dispatchEvent(new CustomEvent("ws:extras-ready"));
       }
     }).catch(function () {});
+  });
+  document.addEventListener("ws:showcase-updated", function () {
+    if (!wedding?.is_showcase) return;
+    fetch("/api/guest?action=extras&slug=" + encodeURIComponent(slug)).then(r=>r.json()).then(renderExtras).catch(()=>{});
   });
   document.addEventListener("ws:pass", function (e) {
     if (e.detail && e.detail.refCode) myRef = e.detail.refCode;

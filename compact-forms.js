@@ -32,10 +32,8 @@
   function compact() {
     if (document.body.dataset.showcase) {
       document.querySelectorAll("form input, form select, form textarea, form button, [data-buy], [data-song-bid], #sponsor-cta").forEach(control => {
-        // The showcase uses the real checkout UI with a local-only simulation.
-        // Keep unrelated guest actions disabled and allow its dialog controls.
-        if (control.closest("#pay-dialog, #demo-payment-dialog, #payment-success-dialog") ||
-            control.matches('[data-buy="fund"]')) return;
+        if (control.closest("#pay-dialog, #demo-payment-dialog, #payment-success-dialog, #rsvp-form, #song-request-form, #wish-form") ||
+            control.matches('[data-buy], [data-song-bid], #sponsor-cta')) return;
         if (!control.disabled) control.disabled = true;
       });
     }

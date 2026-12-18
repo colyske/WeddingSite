@@ -58,7 +58,7 @@
     if(section.hidden){content.replaceChildren();return;}
     const reset=document.getElementById("fx-demo-reset");
     if(reset){
-      reset.hidden=!wedding.is_showcase || !Object.keys(readDemo().gifts).length;
+      reset.hidden=true;
       reset.onclick=()=>{resetDemo();document.dispatchEvent(new Event("ws:demo-games-reset"));};
     }
     const icons={honeymoon:"🌍",challenge:"🏆",mosaic:"🧩",bouquet:"💐",letters:"💌",unlocks:"⭐"};

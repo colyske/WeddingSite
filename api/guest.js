@@ -1,3 +1,4 @@
+import { handleShowcaseActivity } from "../server/showcase-activity.js";
 import { publicExperiences } from "../server/fund-experiences.js";
 import { methodOnly, sendJson, supabaseRequest } from "../server/supabase.js";
 import { handleBlogAction } from "../server/blog-api.js";
@@ -120,6 +121,10 @@ export default async function handler(req, res) {
   const rpc = (name, body, options = {}) => supabaseRequest(`/rest/v1/rpc/${name}`, { ...options, method: "POST", body });
 
   try {
+    if (action === "showcase-activity") {
+      if (req.method === "POST" && contentError(req.body)) return sendJson(res,400,{error:"Please use the designated contact fields."});
+      return await handleShowcaseActivity(req,res,clientHash);
+    }
     const invalidContent = req.method === "POST" && contentError(req.body);
     if (invalidContent) return sendJson(res, 400, { error: invalidContent });
     const sample = [req.query.slug, req.query.weddingId, req.body?.slug, req.body?.weddingSlug, req.body?.weddingId].some(isShowcase);
