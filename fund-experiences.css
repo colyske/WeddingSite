@@ -33,3 +33,39 @@
 .fx-art-spark,.fx-art-dot{position:absolute;color:#fff9c8;text-shadow:0 1px 3px #725427;font-size:1.7rem}.fx-art-spark{top:3%;left:7%}.fx-art-dot{right:5%;bottom:4%}
 @media(max-width:520px){#daily-experience-content{grid-template-columns:minmax(0,1fr) 76px;gap:.6rem}.fx-daily-art{align-self:start;margin-top:1.5rem}.fx-art-icon{font-size:2.3rem}.fx-art-spark,.fx-art-dot{font-size:1rem}.fx-daily-action{font-size:.85rem;padding:.6rem .75rem}}
 @media(prefers-reduced-motion:no-preference){.fx-daily-art{animation:fx-float 4s ease-in-out infinite}@keyframes fx-float{50%{transform:rotate(2deg) translateY(-4px)}}}
+
+/* Interactive mini-games inside the daily spotlight */
+#daily-experience-content{grid-template-columns:minmax(0,1fr) minmax(240px,42%);gap:clamp(1rem,3vw,2rem)}
+.fx-play-panel{background:#fffaf0e8;border:1px solid #fff6ce;border-radius:20px;padding:1rem;box-shadow:0 4px 0 #73538335;min-width:0}
+.fx-play-heading{font-weight:800;color:var(--fx-ink);font-size:.9rem;letter-spacing:.02em;margin-bottom:.6rem}.fx-play-heading span{font-size:1.3rem}
+.fx-play-stage button,.fx-play-reset{border:1px solid #bda8d0;border-radius:12px;background:#fff;color:#382853;padding:.45rem .65rem;font-weight:700;cursor:pointer}
+.fx-play-stage button:hover,.fx-play-stage button[aria-pressed="true"]{background:#e3d2ff;border-color:#7856ae}
+.fx-play-stage button:focus-visible,.fx-play-reset:focus-visible{outline:3px solid #6941ac;outline-offset:2px}
+.fx-play-stage button:disabled{opacity:.8;cursor:default}
+.fx-play-map{display:flex;flex-wrap:wrap;gap:.35rem}.fx-play-map .fx-map{height:105px;width:100%}
+.fx-play-teams{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.fx-play-teams button span{display:block;font-size:1.8rem}
+.fx-play-meter{height:12px;background:#eadcf1;border-radius:99px;margin:.6rem 0;overflow:hidden}.fx-play-meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8157c5,#ec6b9e,#f7bd53);transition:width .25s}
+.fx-play-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:.3rem}.fx-play-tiles button{aspect-ratio:1;padding:.1rem;font-size:1.2rem;background:linear-gradient(135deg,#e5d5ff,#ffd7ad)}
+.fx-play-flowers,.fx-play-envelope,.fx-play-unlock{min-height:65px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;font-size:1.8rem;letter-spacing:-.15em;background:linear-gradient(120deg,#f7d9f0,#e0f3d5);border-radius:14px;margin-bottom:.5rem}
+.fx-play-envelope,.fx-play-unlock{font-size:3rem}.fx-play-stage small,.fx-play-reset + small{display:block;font-size:.75rem!important;margin:.4rem 0!important;color:#574767!important}
+.fx-play-reset{font-size:.75rem;margin-top:.5rem;background:transparent;border:0;text-decoration:underline;padding:.2rem 0}
+@media(max-width:650px){#daily-experience-content{grid-template-columns:1fr}.fx-play-panel{padding:.8rem}}
+@media(prefers-reduced-motion:reduce){.fx-play-meter i{transition:none}}
+
+/* Full fundraiser game boards */
+.fx-experience{--game:#7853ba;--pop:#e9729c;--sun:#ffce65;position:relative;isolation:isolate;overflow:hidden;border:2px solid #ffffffb5!important;background:radial-gradient(ellipse at 100% 0%,#ffffff90,transparent 48%),linear-gradient(130deg,#eee1ff,#ffdbeb 58%,#ffe6ae)!important;box-shadow:0 4px 0 #b080b35c,0 10px 24px #64497922;color:#352444;border-radius:24px}
+.fx-experience.fx-honeymoon{--game:#087e99;--pop:#28aa8d;--sun:#ffc95d;background:linear-gradient(130deg,#cdefff,#b4eddf 58%,#ffe6a6)!important}
+.fx-experience.fx-challenge{--game:#a63c73;--pop:#db6548;--sun:#ffd161;background:linear-gradient(130deg,#ffd4e7,#ffdbbb 60%,#ffe997)!important}
+.fx-experience.fx-mosaic{--game:#6946b5;--pop:#bc4aab;--sun:#ffba56}
+.fx-experience.fx-bouquet{--game:#24794e;--pop:#bc4c82;--sun:#ffd175;background:linear-gradient(130deg,#cff2d8,#ffdaeb 58%,#ffe6a8)!important}
+.fx-experience.fx-letters{--game:#a63b77;--pop:#7852aa;--sun:#ffba81;background:linear-gradient(130deg,#ffd6e7,#e6d7ff 58%,#ffe2bf)!important}
+.fx-experience.fx-unlocks{--game:#7250b1;--pop:#af447c;--sun:#ffc34b}
+.fx-experience .fx-give{background:linear-gradient(115deg,var(--game),var(--pop))!important;color:#fff!important;border:1px solid #ffffffa0!important;box-shadow:0 3px 0 #4d2d6055;font-weight:750}
+.fx-experience .fx-option,.fx-experience .fx-sides>div,.fx-experience .fx-locked,.fx-experience .fx-unlocked{background:#fffaf0df;border:1px solid #ffffffb0;border-radius:16px;box-shadow:0 2px 0 #6e438025}
+.fx-experience .fx-race{height:16px;background:#ffffffa0;border:1px solid #ffffff}.fx-experience .fx-race i{background:linear-gradient(90deg,var(--game),var(--pop),var(--sun))}
+.fx-experience .fx-number{background:var(--sun);color:#412c42;border:2px solid white;box-shadow:0 2px 0 #64497940}
+.fx-experience .fx-envelope{color:var(--pop);text-shadow:2px 3px 0 #fff3bc}
+.fx-experience .fx-mosaic>*:not(img):not(.fx-demo-tile){background:linear-gradient(140deg,#b696ee,#f5a8d3 55%,#ffd178);color:#593779}
+.fx-experience .fx-bouquet{background:radial-gradient(ellipse at bottom,#a7d99d,transparent 72%)}
+.fx-experience .fx-flower{filter:drop-shadow(0 2px 2px #65447740)}
+@media(prefers-reduced-motion:no-preference){.fx-experience .fx-give:hover,.fx-daily-action:hover{transform:translateY(-2px)}.fx-play-tiles button:not(:disabled):hover{transform:scale(1.06)}}

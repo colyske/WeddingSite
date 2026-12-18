@@ -59,11 +59,20 @@
     try { parts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:wedding.time_zone || "Africa/Nairobi",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(p=>[p.type,p.value])); }
     catch { const d=new Date(); parts={year:d.getUTCFullYear(),month:d.getUTCMonth()+1,day:d.getUTCDate()}; }
     const day=Math.floor(Date.UTC(+parts.year,+parts.month-1,+parts.day)/86400000);
-    const campaign=entries[((day % entries.length)+entries.length)%entries.length], kind=experiences[campaign.id].kind;
-    const art={honeymoon:"🌍",challenge:"🏆",mosaic:"🧩",bouquet:"💐",letters:"💌",unlocks:"⭐"};
+    const campaign=entries[((day % entries.length)+entries.length)%entries.length], experience=experiences[campaign.id], kind=experience.kind;
+    const cfg=experience.config || {}, art={honeymoon:"🌍",challenge:"🏆",mosaic:"🧩",bouquet:"💐",letters:"💌",unlocks:"⭐"};
+    const choices=kind==="honeymoon"?(cfg.items||[]).map(p=>[p.id,"📍",p.label]):
+      kind==="challenge"?(cfg.sides||[]).map((s,i)=>[String(i),i?"🎊":"👑",s]):
+      kind==="bouquet"?(cfg.flowers||[]).map(f=>[f.id,"🌸",f.label]):[];
+    const label={mosaic:"Reveal a tile",letters:"Write a letter & give",unlocks:"Help unlock a surprise"}[kind] || "Contribute";
+    const realButton=(id,icon,name)=>`<button type="button" class="fx-live-choice" data-buy="fund" data-ref="${esc(campaign.id)}" data-label="${esc(campaign.name)}" data-fx-choice="${esc(id)}" data-fx-kind="${esc(kind)}"><span aria-hidden="true">${icon}</span>${esc(name)} <b aria-hidden="true">→</b></button>`;
     section.dataset.theme=kind;
-    content.innerHTML=`<div class="fx-daily-copy"><div class="fx-daily-badge">✦ Daily wedding spotlight</div><h2>${esc(titles[kind])}</h2><p>${esc(prompts[kind])}</p><button type="button" class="fx-daily-action">Explore this experience <span aria-hidden="true">→</span></button><small>A new spotlight every day · Find them all in Give &amp; Support.</small></div><div class="fx-daily-art" aria-hidden="true"><span class="fx-art-spark">✦</span><span class="fx-art-icon">${art[kind]}</span><span class="fx-art-dot">✧</span></div>`;
-    content.querySelector("button").addEventListener("click",()=>open(campaign.id));
+    content.innerHTML=`<div class="fx-daily-copy"><div class="fx-daily-badge">✦ Daily wedding spotlight</div><h2>${esc(titles[kind])}</h2><p>${esc(prompts[kind])}</p><button type="button" class="fx-daily-action">See fundraiser progress <span aria-hidden="true">→</span></button><small>New spotlight daily · All experiences in Give &amp; Support.</small></div>
+      <div class="fx-play-panel"><div class="fx-play-heading"><span aria-hidden="true">${art[kind]}</span> ${wedding.is_showcase?"Explore the sample":"Choose how to contribute"}</div>
+      ${wedding.is_showcase?'<p>Sample wedding · Payments are disabled.</p>':choices.length?`<div class="fx-live-choices">${choices.map(c=>realButton(...c)).join("")}</div>`:
+      realButton("",art[kind],label)}
+      ${wedding.is_showcase?"":"<small>Continue to secure checkout. Progress updates after payment is confirmed.</small>"}</div>`;
+    content.querySelector(".fx-daily-action").addEventListener("click",()=>open(campaign.id));
     section.hidden=false;
   }
   window.WSFundExperiences={render,spotlight};
