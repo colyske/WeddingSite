@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="app-shell.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="editorial.css"><script src="ornaments.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <link rel="stylesheet" href="sponsor-cards.css">
-  <link rel="stylesheet" href="wedding-updates.css">
+  <link rel="stylesheet" href="wedding-updates.css"><link rel="stylesheet" href="fund-experiences.css"><script src="fund-experiences.js"></script>
   <style>
     .past-badge { display:inline-block; padding:.25rem .75rem; border-radius:999px; background:var(--green); color:#fff; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; }
     #toast { position:fixed; left:50%; bottom:1.5rem; transform:translateX(-50%); background:#203a31; color:#fff; padding:.75rem 1.25rem; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.25); z-index:1000; max-width:90vw; }
@@ -258,6 +258,7 @@
         <div class="countdown-item"><div class="countdown-value" id="seconds">0</div><div class="countdown-label">Seconds</div></div>
       </div>
     </section>
+    <section id="daily-experience" class="card fx-daily" hidden aria-label="Daily fundraising spotlight"><div id="daily-experience-content"></div></section>
     <section id="past-banner" class="card" hidden data-corners style="text-align:center">
       <p><span class="past-badge">Completed</span></p>
       <h2>Thank you for celebrating with us</h2>
@@ -529,6 +530,7 @@
       <h3 id="pay-title">Complete your contribution</h3>
       <p class="fine" id="pay-mode-note" hidden></p>
       <p id="pay-summary"></p>
+      <div id="pay-letter-wrap" hidden><label for="pay-letter">Your private letter to the couple *</label><textarea id="pay-letter" maxlength="1000" rows="4" placeholder="Share a wish for their wedding day…"></textarea></div>
       <label for="pay-provider">Payment method *</label><select id="pay-provider" required></select>
       <label for="pay-name">Your name / organization *</label><input id="pay-name" maxlength="100" autocomplete="name">
       <label for="pay-show-name" style="display:flex;align-items:center;gap:.65rem;margin:.65rem 0"><input id="pay-show-name" type="checkbox" checked style="width:auto;margin:0"><span>Show my name</span></label>
@@ -936,6 +938,11 @@ window.WSCurrentWeddingSlug = slug;
 
       // Fundraising campaigns with milestones
       const camps = data.campaigns || [];
+      WSFundExperiences.spotlight(data.experiences || {}, camps, wedding, id => {
+        const state = paginatedLists.get("campaigns-display");
+        if (state) { state.page = Math.floor(state.items.findIndex(c => c.id === id) / state.pageSize) + 1; state.paint(); }
+        location.hash = "campaign-" + id;
+      });
       $("campaigns").hidden = features.giving !== true || !camps.length;
       if (camps.length) {
         const cur = wedding.currency || "USD";
@@ -944,16 +951,17 @@ window.WSCurrentWeddingSlug = slug;
           const progress = data.celebration?.campaign_id === c.id ? data.celebration : null;
           const sourceProgress = progress ? WSCelebrationFund.render(progress, cur, WS.money, wedding.is_showcase) : "";
           const milestones = c.milestones || [];
-          return `<article class="campaign" data-campaign="${esc(c.id)}">
+          const experience = data.experiences?.[c.id];
+          return `<article class="campaign" id="campaign-${esc(c.id)}" data-campaign="${esc(c.id)}">
             <h3>${esc(c.name)}</h3>
             ${c.purpose && c.purpose !== c.name ? `<p>${esc(c.purpose)}</p>` : ""}
             ${sourceProgress || givingProgress(c.name, c.raised_minor, c.goal_minor, campaignCurrency)}
-            ${wedding.is_past ? "" : `<div class="camp-give"><button type="button" class="buy-btn" data-buy="fund" data-ref="${esc(c.id)}" data-label="${esc(c.name)}">Choose an amount to contribute</button>${sourceProgress ? '<p class="fine">Every contribution is appreciated.</p>' : ""}</div>`}
-            ${milestones.length ? `<h4 class="camp-ms-heading">Milestones within ${esc(c.name)}</h4><ul class="camp-ms" id="campaign-milestones-${esc(c.id)}"></ul><div id="campaign-milestones-${esc(c.id)}-pagination"></div>` : ""}
+            ${experience ? WSFundExperiences.render(experience, c, n => WS.money(n, campaignCurrency), wedding.is_past) : wedding.is_past ? "" : `<div class="camp-give"><button type="button" class="buy-btn" data-buy="fund" data-ref="${esc(c.id)}" data-label="${esc(c.name)}">Choose an amount to contribute</button>${sourceProgress ? '<p class="fine">Every contribution is appreciated.</p>' : ""}</div>`}
+            ${!experience && milestones.length ? `<h4 class="camp-ms-heading">Milestones within ${esc(c.name)}</h4><ul class="camp-ms" id="campaign-milestones-${esc(c.id)}"></ul><div id="campaign-milestones-${esc(c.id)}-pagination"></div>` : ""}
           </article>`;
         }, 3, "Fundraising campaigns", visibleCampaigns => visibleCampaigns.forEach(c => {
           const milestones = c.milestones || [];
-          if (!milestones.length) return;
+          if (data.experiences?.[c.id] || !milestones.length) return;
           const campaignCurrency = c.currency || cur;
           renderPaginated(`campaign-milestones-${c.id}`, milestones, m => `<li class="${m.reached ? "done" : ""}"><span class="milestone-status${m.reached ? " is-reached" : ""}">${m.reached ? "Reached" : "In progress"}</span> <span><strong>${esc(m.name)}</strong> · ${WS.money(m.target_minor, campaignCurrency, false)}${m.description ? `<br><small>${esc(m.description)}</small>` : ""}${wedding.is_past ? "" : `<br><button type="button" class="link" data-buy="fund" data-ref="${esc(c.id)}" data-milestone="${esc(m.id)}" data-label="${esc(c.name)} · ${esc(m.name)}">Contribute to ${esc(m.name)}</button>`}</span></li>`, 5, `${c.name} milestones`);
         }));
@@ -1447,6 +1455,9 @@ const payIntent = WSPaymentIntent.create({ name: slug });
     if (wedding?.is_showcase) return toast("Showcase: payments disabled.", true);
     paymentReturnFocus = document.activeElement?.closest(".song-bid-options")?.querySelector("summary") || document.activeElement;
     buying = next;
+    $("pay-letter-wrap").hidden = next.fxKind !== "letters";
+    $("pay-letter").required = next.fxKind === "letters";
+    $("pay-letter").value = "";
     $("pay-title").textContent = next.title || "Complete your payment";
     $("pay-currency").textContent = wedding.currency || "USD";
     $("pay-name").value = next.data?.guestName || $("guest-name")?.value || "";
@@ -1531,7 +1542,7 @@ const payIntent = WSPaymentIntent.create({ name: slug });
     const minAmountMinor = Number(btn.dataset.min || 0);
     const exact = btn.dataset.exact === "1";
     const next = {
-    kind, action, refId: btn.dataset.ref, milestoneId: btn.dataset.milestone || null, exact,
+    kind, action, refId: btn.dataset.ref, fxKind: btn.dataset.fxKind, fxChoice: btn.dataset.fxChoice, milestoneId: btn.dataset.milestone || null, exact,
       minAmountMinor, title: btn.dataset.label || "Complete your payment",
       amountMinor: exact ? minAmountMinor : 0
     };
@@ -1615,6 +1626,7 @@ const payIntent = WSPaymentIntent.create({ name: slug });
         mpesaPhone: $("pay-mpesa-phone").value.trim(),
         refId: buying.refId, streamId: buying.action === "fundraiser" ? buying.refId : undefined,
         milestoneId: buying.action === "fundraiser" ? buying.milestoneId : undefined,
+        experienceChoice: buying.fxChoice, experienceLetter: buying.fxKind === "letters" ? $("pay-letter").value : undefined,
         registryItemId: buying.action === "registry" ? buying.refId : undefined,
         songTitle: buying.data?.songTitle, artist: buying.data?.artist,
         phone: $("pay-phone").value.trim(), website: $("pay-website").value.trim(),

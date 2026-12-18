@@ -1,3 +1,4 @@
+import { validateExperience, uploadReveal, signReveal } from "../server/fund-experiences.js";
 import { methodOnly, sendJson, supabaseRequest, supabaseConfig } from "../server/supabase.js";
 import { requireAuth } from "../server/auth-middleware.js";
 import { referralError } from "../server/referral-errors.js";
@@ -974,13 +975,59 @@ export default async function handler(req, res) {
       return sendJson(res, 200, { destination, transferSent: false });
     }
 
-    if (["simple-payout-status", "simple-payout-request", "balance", "withdraw", "withdrawals", "manual-payout-intent", "guests-import", "guests-list", "fundraising", "fundraising-save", "campaigns", "campaigns-save", "sponsor-enquiries", "sponsor-enquiry-review"].includes(action)) {
+    if (["simple-payout-status", "simple-payout-request", "balance", "withdraw", "withdrawals", "manual-payout-intent", "guests-import", "guests-list", "fundraising", "fundraising-save", "campaigns", "campaigns-save", "experiences", "experience-save", "experience-image", "experience-letters", "sponsor-enquiries", "sponsor-enquiry-review"].includes(action)) {
       const weddingId = String(req.query.weddingId || body.weddingId || "");
       if (!UUID.test(weddingId)) return sendJson(res, 400, { error: "Invalid wedding." });
       const owned = await supabaseRequest(
         `/rest/v1/weddings?id=eq.${weddingId}&client_owner_id=eq.${encodeURIComponent(session.user.id)}&select=id,currency,interactive_creation`, opts);
       if (!owned?.length) return sendJson(res, 404, { error: "Wedding not found." });
       const currency = owned[0].currency;
+
+      if (["experiences","experience-save","experience-image","experience-letters"].includes(action)) {
+        const reading = ["experiences","experience-letters"].includes(action);
+        if (!methodOnly(req, res, reading ? "GET" : "POST")) return;
+        const service = { service: true };
+        const streams = await supabaseRequest(`/rest/v1/fundraising_streams?wedding_id=eq.${weddingId}&select=id,name,enabled&order=sort_order`, service);
+        const ids = (streams || []).map(s => s.id);
+        if (action === "experiences") {
+          const rows = ids.length ? await supabaseRequest(`/rest/v1/fundraising_experiences?stream_id=in.(${ids.join(",")})&select=stream_id,kind,config`, service) : [];
+          return sendJson(res, 200, { campaigns: streams || [], experiences: rows || [], currency });
+        }
+        if (action === "experience-letters") {
+          const wedding = await supabaseRequest(`/rest/v1/weddings?id=eq.${weddingId}&select=wedding_date,time_zone`, service);
+          const date = wedding?.[0]?.wedding_date;
+          let today;
+          try { const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:wedding?.[0]?.time_zone || "Africa/Nairobi",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(p=>[p.type,p.value])); today = `${parts.year}-${parts.month}-${parts.day}`; }
+          catch { today = new Date().toISOString().slice(0,10); }
+          if (!date || today < String(date).slice(0,10)) return sendJson(res, 200, { locked: true, letters: [] });
+          const letters = await supabaseRequest(`/rest/v1/fundraising_letters?select=message,created_at,contributions!inner(wedding_id,payment_status,verified_provider_payment,display_name,visibility)&contributions.wedding_id=eq.${weddingId}&contributions.payment_status=eq.paid&contributions.verified_provider_payment=eq.true&order=created_at.desc&limit=200`, service);
+          return sendJson(res, 200, { locked: false, letters: (letters || []).map(l => ({message:l.message, date:l.created_at, name:l.contributions?.visibility === "name" ? l.contributions.display_name : "A guest"})) });
+        }
+        const streamId = String(body.streamId || "");
+        if (!UUID.test(streamId) || !ids.includes(streamId)) return sendJson(res, 404, { error: "Campaign not found." });
+        if (action === "experience-image") {
+          try {
+            if (Array.isArray(body.images)) {
+              if (!body.images.length || body.images.length > 6) throw new Error("Upload up to six tiles at a time.");
+              const paths = await Promise.all(body.images.map(i => uploadReveal(weddingId, streamId, Buffer.from(String(i), "base64"))));
+              return sendJson(res, 200, { paths });
+            }
+            const image = Buffer.from(String(body.image || ""), "base64");
+            const imagePath = await uploadReveal(weddingId, streamId, image);
+            return sendJson(res, 200, { imagePath, preview: await signReveal(imagePath) });
+          } catch (error) { return sendJson(res, 400, { error: error.message }); }
+        }
+        if (body.kind === "none") {
+          await supabaseRequest(`/rest/v1/fundraising_experiences?stream_id=eq.${streamId}`, { ...service, method: "DELETE" });
+        } else {
+          try {
+            const config = validateExperience(body.kind, body.config, weddingId, streamId);
+            await supabaseRequest("/rest/v1/fundraising_experiences?on_conflict=stream_id", { ...service, method: "POST", prefer: "resolution=merge-duplicates,return=minimal",
+              body: { stream_id: streamId, kind: body.kind, config, updated_at: new Date().toISOString() } });
+          } catch (error) { return sendJson(res, 400, { error: error.message }); }
+        }
+        return sendJson(res, 200, { saved: true });
+      }
 
       if (action === "simple-payout-status") {
         if (!methodOnly(req, res, "GET")) return;

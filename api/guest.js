@@ -1,3 +1,4 @@
+import { publicExperiences } from "../server/fund-experiences.js";
 import { methodOnly, sendJson, supabaseRequest } from "../server/supabase.js";
 import { handleBlogAction } from "../server/blog-api.js";
 import { requireAuth } from "../server/auth-middleware.js";
@@ -7,7 +8,7 @@ import { normalizePhone, phoneKeyEmail } from "../server/phone.js";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { canonicalWeddingUrl, classifyHost, isSubdomainSlug, weddingBaseDomain } from "../server/site-hosts.js";
-import { SHOWCASE_SLUG, LEGACY_SHOWCASE_SLUG, isShowcase, currentShowcase, showcaseBids, showcaseLedger, showcaseFundraising, showcaseExtras } from "../server/showcase.js";
+import { SHOWCASE_SLUG, LEGACY_SHOWCASE_SLUG, isShowcase, currentShowcase, showcaseBids, showcaseLedger, showcaseFundraising, showcaseExtras, showcaseExperiences, showcaseExperienceCampaigns } from "../server/showcase.js";
 import { contentError } from "../server/content-policy.js";
 import "../social-links.js";
 import { publicWeddingStyle } from "../server/wedding-style.js";
@@ -155,7 +156,7 @@ export default async function handler(req, res) {
       return sendJson(res, 200, { ledger, hasMore: offset + ledger.length < showcaseLedger.length,
         nextOffset: offset + ledger.length });
     }
-    if (sample && action === "fundraising") return sendJson(res, 200, showcaseFundraising);
+    if (sample && action === "fundraising") return sendJson(res, 200, { ...showcaseFundraising, campaigns: [...showcaseFundraising.campaigns, ...showcaseExperienceCampaigns], experiences: showcaseExperiences });
     if (sample && action === "extras") return sendJson(res, 200, showcaseExtras);
     if (sample && action === "rsvp-count") return sendJson(res, 200, { count: 126 });
     if (action === "updates") {
@@ -461,16 +462,18 @@ export default async function handler(req, res) {
       const weddingId = await resolveWeddingId(slug, rpc);
       if (!weddingId) return sendJson(res, 404, { error: "Wedding not found." });
       
-      const [result, campaigns, sponsorAuction, settings, celebration] = await Promise.all([
+      const [result, campaigns, sponsorAuction, settings, celebration, experiences] = await Promise.all([
         rpc("get_public_fundraising", { p_slug: slug }),
         rpc("get_public_campaigns", { p_slug: slug }),
         rpc("get_public_sponsor_auction", { p_slug: slug }).catch(() => ({ enabled: false })),
         supabaseRequest(`/rest/v1/weddings?id=eq.${encodeURIComponent(weddingId)}&published_at=not.is.null&archived_at=is.null&select=revenue_features`, { service: true }),
-        rpc("get_public_celebration_progress", { p_slug: slug })
+        rpc("get_public_celebration_progress", { p_slug: slug }),
+        publicExperiences(weddingId)
       ]);
       const features = settings?.[0]?.revenue_features || {};
       return sendJson(res, 200, {
         ...(result || { tiers: [], vip: null, sponsors: [] }),
+        experiences: features.giving === false ? {} : experiences,
         campaigns: features.giving === false ? [] : (campaigns || []).map(c => c.id !== celebration?.campaign_id ? c : {
           ...c, raised_minor: celebration.raised_minor,
           milestones: (c.milestones || []).map(m => ({ ...m, reached: celebration.campaign_raised_minor >= m.target_minor }))

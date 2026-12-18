@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const groups = [
-    { id: "wedding-overview", label: "Overview", sections: ["welcome", "countdown-band", "past-banner", "story"] },
+    { id: "wedding-overview", label: "Overview", sections: ["welcome", "countdown-band", "daily-experience", "past-banner", "story"] },
     { id: "wedding-day", label: "Wedding Day", sections: ["details", "venues", "prewedding"] },
     { id: "give-support", label: "Give & Support", sections: ["campaigns", "registry", "sponsors", "sponsor-tiers", "vip-section", "ledger"] },
     { id: "wedding-music", label: "Music", sections: ["bids"] },

@@ -1,3 +1,4 @@
+import { validateExperienceChoice } from "../server/fund-experiences.js";
 import { randomUUID } from "node:crypto";
 import { methodOnly, sendJson, supabaseRequest } from "../server/supabase.js";
 import { checkProviderHealth, darajaConfiguredEnvironment, darajaEnvironment, initiateDarajaStkPush, isSecurePublicOrigin, verifyProviderPayment } from "../server/payment-adapters.js";
@@ -437,6 +438,15 @@ async function handleCheckout(req, res) {
         milestoneId = milestones[0].id;
       }
       purchaseData = { streamName: stream.name };
+      const experience = await supabaseRequest(`/rest/v1/fundraising_experiences?stream_id=eq.${stream.id}&select=kind,config`, { service: true });
+      if (experience?.[0]) {
+        try {
+          const selected = validateExperienceChoice(experience[0].kind, experience[0].config, String(body.experienceChoice || ""), body.experienceLetter);
+          purchaseData.experienceChoice = selected.choice;
+          if (selected.letter) purchaseData.experienceLetterPending = true;
+          body._validatedExperienceLetter = selected.letter;
+        } catch (error) { return sendJson(res, 400, { error: error.message }); }
+      }
     } else if (purchaseAction === "registry") {
       if (!isUuid(body.registryItemId) || !Number.isSafeInteger(body.amountMinor) || requestedAmount < 1) {
         return sendJson(res, 400, { error: "Choose a registry item and enter a valid amount." });
@@ -598,6 +608,9 @@ async function handleCheckout(req, res) {
     });
     let checkout = null;
     try {
+      if (purchaseAction === "fundraiser" && body._validatedExperienceLetter && purchaseData.experienceLetterPending) {
+        await supabaseRequest("/rest/v1/fundraising_letters", { service: true, method: "POST", prefer: "return=minimal", body: { contribution_id: contributionId, message: body._validatedExperienceLetter } });
+      }
       await supabaseRequest("/rest/v1/contribution_line_items", {
         service: true, method: "POST", prefer: "return=minimal",
         body: lines.map(line => ({
