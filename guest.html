@@ -204,7 +204,16 @@
   </style>
   <link rel="stylesheet" href="guest-celebration.css?v=compact-20261216-1">
   <link rel="stylesheet" href="wedding-tabs.css?v=20261216-3">
-</head>
+<style>
+    #demo-payment-dialog{width:min(420px,calc(100vw - 32px));box-sizing:border-box;border:1px solid #c6a855;border-radius:24px;padding:clamp(1.2rem,5vw,2rem);background:linear-gradient(145deg,#fff9ef,#e4f4e8);color:#244337;text-align:center;box-shadow:0 20px 65px #173e3555}
+    #demo-payment-dialog::backdrop{background:#14251dcc;backdrop-filter:blur(4px)}
+    .demo-payment-mark{font-size:2.8rem}.demo-payment-kicker{font-size:.75rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#765619}
+    #demo-payment-title{font:clamp(1.6rem,5vw,2.2rem) Georgia,serif;margin:.5rem 0}
+    .demo-payment-receipt{display:grid;gap:.35rem;border:1px solid #b7d1bd;border-radius:15px;background:#fffaf1;padding:1rem;margin:1rem 0}
+    .demo-payment-receipt strong{font-size:1.5rem}.demo-payment-actions{display:grid;gap:.6rem}
+    .demo-payment-actions button{border:1px solid #6c906f;border-radius:99px;padding:.75rem;font-weight:700;cursor:pointer;background:#fffaf1;color:#244337}
+    #demo-approve{background:#276347;color:white}
+  </style></head>
 <body class="guest-page" id="top">
   <a class="wedding-skip" href="#wedding-content">Skip to wedding</a>
   <!-- Sticky navbar with glassmorphism -->
@@ -554,6 +563,14 @@
       <div style="display:flex;gap:.5rem;margin-top:1rem"><button type="submit" id="pay-submit">Pay (test mode)</button><button type="button" id="pay-recheck" hidden>Check payment status again</button><button type="button" id="pay-cancel" class="link">Cancel</button></div>
       <p class="payment-powered">Powered by Aster Azure Ltd</p>
     </form>
+  </dialog>
+  <dialog id="demo-payment-dialog" aria-labelledby="demo-payment-title" aria-describedby="demo-payment-description">
+    <div class="demo-payment-mark" aria-hidden="true">📱</div>
+    <p class="demo-payment-kicker">Payment simulation</p>
+    <h2 id="demo-payment-title">Approve your demo payment</h2>
+    <p id="demo-payment-description">This is a simulated payment prompt. No phone request will be sent and no money will move.</p>
+    <div class="demo-payment-receipt"><span>Wedding contribution</span><strong id="demo-payment-amount"></strong><small id="demo-payment-purpose"></small></div>
+    <div class="demo-payment-actions"><button type="button" id="demo-approve">Approve simulated payment</button><button type="button" id="demo-decline">Decline</button></div>
   </dialog>
   <dialog id="payment-success-dialog" aria-labelledby="payment-success-title" aria-describedby="payment-success-message">
     <div class="success-mark" aria-hidden="true">♡</div>
@@ -1484,16 +1501,16 @@ const payIntent = WSPaymentIntent.create({ name: slug });
     $("pay-summary").textContent = next.summary || "Your action will be saved only after the payment service confirms the charge.";
     if (wedding.is_showcase && next.action !== "fundraiser") return toast("This sample checkout is available for wedding games and funds.", true);
     if (wedding.is_showcase) {
-      $("pay-mode-note").textContent = "Demo checkout · No money will be charged. Use any fictional details.";
+      $("pay-mode-note").textContent = "Demo checkout · No money will be charged. Use fictional details.";
       $("pay-mode-note").hidden = false;
-      $("pay-summary").textContent = "Try the contribution experience. Your simulated gift stays in this browser for 24 hours.";
-      $("pay-provider").replaceChildren(new Option("Demo payment", "demo|DEMO"));
+      $("pay-summary").textContent = "Enter your details and amount, then approve the simulated M-Pesa prompt. Your demo gift stays in this browser for 24 hours.";
+      $("pay-provider").replaceChildren(new Option("M-Pesa (simulated)", "demo|DEMO"));
       $("pay-daraja-fields").hidden = true;
       $("pay-mpesa-phone").required = false;
       $("pay-email").required = false;
       $("pay-captcha").hidden = true;
       $("pay-error").hidden = true;
-      $("pay-submit").textContent = "Simulate contribution";
+      $("pay-submit").textContent = "Continue to payment simulation";
       $("pay-submit").disabled = false;
       $("pay-dialog").showModal();
       return;
@@ -1597,6 +1614,24 @@ const payIntent = WSPaymentIntent.create({ name: slug });
   $("pay-dialog").addEventListener("close", () => {
     if (paymentReturnFocus?.isConnected) paymentReturnFocus.focus({ preventScroll: true });
   });
+  let pendingDemo = null;
+  $("demo-approve").addEventListener("click", async () => {
+    if (!pendingDemo) return;
+    const gift = pendingDemo; pendingDemo = null;
+    if (!WSFundExperiences.addDemo(gift.refId, gift.choice, gift.amountMinor)) {
+      $("demo-payment-dialog").close(); toast("Could not save this demo gift.", true); return;
+    }
+    $("demo-payment-dialog").close();
+    await loadFundraising();
+    showPaymentSuccess({guestName:gift.name, amountMinor:gift.amountMinor, showMyName:gift.showMyName}, {action:"fundraiser", demo:true});
+    $("payment-success-title").textContent = "Demo contribution complete";
+    $("payment-success-message").textContent = "Your simulated gift updated this browser only. No money was charged.";
+  });
+  $("demo-decline").addEventListener("click", () => {
+    pendingDemo = null; $("demo-payment-dialog").close();
+    toast("Demo payment declined. No contribution was added.");
+  });
+  $("demo-payment-dialog").addEventListener("cancel", () => { pendingDemo = null; });
   $("pay-form").addEventListener("submit", async e => {
     e.preventDefault();
     if (!buying) return;
@@ -1613,16 +1648,16 @@ const payIntent = WSPaymentIntent.create({ name: slug });
         $("pay-error").hidden = false;
         return;
       }
-      if (buying.action !== "fundraiser" || !WSFundExperiences.addDemo(buying.refId, buying.fxChoice, amountMinor)) {
+      if (buying.action !== "fundraiser") {
         $("pay-error").textContent = "This sample action cannot be simulated here.";
         $("pay-error").hidden = false;
         return;
       }
+      pendingDemo = {refId:buying.refId, choice:buying.fxChoice, amountMinor, name:$("pay-name").value.trim(), showMyName:$("pay-show-name").checked, title:buying.title};
+      $("demo-payment-amount").textContent = WS.money(amountMinor, wedding.currency || "KES");
+      $("demo-payment-purpose").textContent = buying.title || "Wedding contribution";
       $("pay-dialog").close();
-      await loadFundraising();
-      showPaymentSuccess({ guestName: $("pay-name").value.trim(), amountMinor, showMyName: $("pay-show-name").checked }, { action: "fundraiser", demo: true });
-      $("payment-success-title").textContent = "Demo contribution complete";
-      $("payment-success-message").textContent = "Your simulated gift updated this browser only. No money was charged.";
+      $("demo-payment-dialog").showModal();
       return;
     }
     const selected = $("pay-provider").value.split("|");
