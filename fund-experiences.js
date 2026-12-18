@@ -35,7 +35,7 @@
       const a=count("0").amount,b=count("1").amount,p=a+b?Math.round(a/(a+b)*100):50;
       html=`<div class="fx-race" aria-label="Challenge progress"><i style="width:${p}%"></i></div><div class="fx-sides">${(cfg.sides || []).map((s,i)=>`<div><span class="fx-kicker">${i?"✦ Team two":"✧ Team one"}</span><strong>${esc(s)}</strong><small>${money(count(String(i)).amount)}</small>${give(String(i),"Cheer this side")}</div>`).join("")}</div>`;
     } else if(e.kind==="mosaic") {
-      html=`<div class="fx-mosaic" aria-label="Wedding photo mosaic">${Array.from({length:36},(_,i)=>cfg.demoImage && i < e.gifts ? `<span class="fx-demo-tile" style="background-image:url(&quot;${esc(cfg.demoImage)}&quot;);background-position:${(i%6)*20}% ${Math.floor(i/6)*20}%"></span>` : i < e.gifts && e.config.tiles?.[i]? `<img src="${esc(e.config.tiles[i])}" alt="" loading="lazy">`:`<span aria-hidden="true">${i%3===0?"✦":"·"}</span>`).join("")}</div><p class="fx-note">${Math.min(e.gifts,36)} of 36 tiles revealed · Each confirmed gift opens one tile.</p>`+give("","Reveal the next tile");
+      html=`<div class="fx-mosaic" role="img" aria-label="Wedding photo mosaic, ${Math.min(e.gifts,36)} of 36 tiles revealed">${Array.from({length:36},(_,i)=>cfg.demoImage && i < e.gifts ? `<span class="fx-demo-tile" aria-hidden="true" style="background-image:url(&quot;${esc(cfg.demoImage)}&quot;);background-position:${(i%6)*20}% ${Math.floor(i/6)*20}%"></span>` : i < e.gifts && e.config.tiles?.[i]? `<img src="${esc(e.config.tiles[i])}" alt="" loading="lazy">`:`<span aria-hidden="true">${i%3===0?"✦":"·"}</span>`).join("")}</div><p class="fx-note">${Math.min(e.gifts,36)} of 36 tiles revealed · Each confirmed gift opens one tile.</p>`+give("","Reveal the next tile");
     } else if(e.kind==="bouquet") {
       const flowers=cfg.flowers || [], arranged=flowers.flatMap(f=>Array.from({length:Math.min(count(f.id).gifts,12)},()=>f));
       html=`<div class="fx-bouquet">${arranged.length?arranged.slice(0,32).map((f,i)=>flower(f.color,i)).join(""):flower("#d3c8b2")}</div><div class="fx-options">${flowers.map((f,i)=>`<div class="fx-option">${flower(f.color,i)}<div><strong>${esc(f.label)}</strong><small>${count(f.id).gifts} gifted</small></div>${give(f.id,"Sponsor a "+f.label)}</div>`).join("")}</div>`;
@@ -45,7 +45,7 @@
       html=(cfg.levels || []).map((level,i)=>level.unlocked?`<div class="fx-unlocked"><strong>✦ Milestone ${i+1} unlocked!</strong><p>${esc(level.reveal)}</p>${level.imageUrl?`<img src="${esc(level.imageUrl)}" alt="Unlocked wedding surprise">`:""}</div>`:
         `<div class="fx-locked"><span aria-hidden="true">✦</span><strong>Surprise ${i+1} awaits</strong><small>${money(e.amount)} of ${money(level.targetMinor)} raised</small><div class="fx-race"><i style="width:${Math.min(100,Math.floor(e.amount/level.targetMinor*100))}%"></i></div></div>`).join("")+give("","Help unlock the surprises");
     }
-    return `<div class="fx-experience fx-${esc(e.kind)}">${html}</div>`;
+    return `<div class="fx-experience fx-kind-${esc(e.kind)}">${html}</div>`;
   }
   document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("svg [data-buy]")) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click",{bubbles:true})); } });
   const titles={honeymoon:"Honeymoon Map",challenge:"Bride vs Groom Challenge",mosaic:"Wedding Mosaic",bouquet:"Sponsor a Flower",letters:"Letters to the Couple",unlocks:"Wedding Milestone Unlocks"};
@@ -56,6 +56,11 @@
     const entries=campaigns.filter(c=>experiences[c.id] && titles[experiences[c.id].kind]);
     section.hidden=!entries.length || wedding.revenue_features?.giving === false;
     if(section.hidden){content.replaceChildren();return;}
+    const reset=document.getElementById("fx-demo-reset");
+    if(reset){
+      reset.hidden=!wedding.is_showcase || !Object.keys(readDemo().gifts).length;
+      reset.onclick=()=>{resetDemo();document.dispatchEvent(new Event("ws:demo-games-reset"));};
+    }
     const icons={honeymoon:"🌍",challenge:"🏆",mosaic:"🧩",bouquet:"💐",letters:"💌",unlocks:"⭐"};
     const focused=document.activeElement?.closest("[data-game-id]")?.dataset.gameId;
     const opened=content.querySelector("details[open]")?.dataset.gameId;
@@ -65,13 +70,50 @@
         <summary><span class="fx-game-icon" aria-hidden="true">${icons[kind]}</span><span class="fx-game-title"><strong>${esc(titles[kind])}</strong><small>${esc(prompts[kind])}</small></span><span class="fx-game-chevron" aria-hidden="true">⌄</span></summary>
         <div class="fx-game-body"><div class="fx-game-progress"><span>Raised</span><strong>${money(e.amount || 0)}</strong><span>of ${money(c.goal_minor || 1000000)}</span><span>· ${Number(e.gifts)||0} gifts</span></div>
         <div class="fx-game-meter" role="progressbar" aria-label="Fundraising goal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100,Math.floor((e.amount||0)/(c.goal_minor||1000000)*100))}"><i style="width:${Math.min(100,Math.floor((e.amount||0)/(c.goal_minor||1000000)*100))}%"></i></div>
-        ${render(e,c,money,wedding.is_past || wedding.is_showcase)}
-        ${wedding.is_showcase?'<p class="fx-game-note">Showcase preview · Payments are disabled.</p>':wedding.is_past?"":'<p class="fx-game-note">Contribute securely. Your gift updates the game after payment is confirmed.</p>'}</div></details>`;
+        ${render(e,c,money,wedding.is_past)}
+        ${wedding.is_showcase?'<p class="fx-game-note">Demo checkout · No money will be charged.</p>':wedding.is_past?"":'<p class="fx-game-note">Contribute securely. Your gift updates the game after payment is confirmed.</p>'}</div></details>`;
     }).join("");
     content.querySelectorAll("details").forEach(card=>card.addEventListener("toggle",()=>{
       if(card.open) content.querySelectorAll("details[open]").forEach(other=>{if(other!==card)other.open=false;});
     }));
     if(focused) [...content.querySelectorAll("details")].find(d=>d.dataset.gameId===focused)?.querySelector("summary")?.focus({preventScroll:true});
   }
-  window.WSFundExperiences={render,games};
+  const demoKey="jow-showcase-games-v1";
+  const lifetime=24*60*60*1000;
+  function readDemo(){
+    try{
+      const d=JSON.parse(localStorage.getItem(demoKey)||"null");
+      if(d && Number.isFinite(d.expires) && d.expires>Date.now() && d.gifts) return d;
+      localStorage.removeItem(demoKey);
+    }catch{}
+    return {expires:Date.now()+lifetime,gifts:{}};
+  }
+  function applyDemo(experiences,campaigns){
+    const d=readDemo(), result=JSON.parse(JSON.stringify(experiences));
+    for(const [id,entry] of Object.entries(d.gifts)){
+      const e=result[id];if(!e)continue;
+      e.amount=(Number(e.amount)||0)+entry.amount;
+      e.gifts=(Number(e.gifts)||0)+entry.count;
+      if(entry.choices)for(const [choice,v] of Object.entries(entry.choices)){
+        let row=(e.choices||=[]).find(c=>c.id===choice);
+        if(!row){row={id:choice,amount:0,gifts:0};e.choices.push(row);}
+        row.amount=(Number(row.amount)||0)+v.amount;row.gifts=(Number(row.gifts)||0)+v.count;
+      }
+      if(e.kind==="unlocks") for(const [i,level] of (e.config.levels||[]).entries()){
+        if(e.amount>=level.targetMinor){level.unlocked=true;level.reveal ||= ["A childhood memory from the couple.","A special wedding-day story.","A surprise celebration awaits."][i%3];}
+      }
+    }
+    return result;
+  }
+  function addDemo(id,choice,amount){
+    if(!Number.isSafeInteger(amount)||amount<100||amount>10000000000)return false;
+    if(!/^[0-9a-f-]{36}$/i.test(id || "")) return false;
+    const d=readDemo(), entry=d.gifts[id] ||= {amount:0,count:0,choices:{}};
+    entry.amount+=amount;entry.count++;
+    if(choice){const c=entry.choices[choice] ||= {amount:0,count:0};c.amount+=amount;c.count++;}
+    try{localStorage.setItem(demoKey,JSON.stringify(d));}catch{}
+    return true;
+  }
+  function resetDemo(){try{localStorage.removeItem(demoKey);}catch{}}
+  window.WSFundExperiences={render,games,applyDemo,addDemo,resetDemo,demoAmount:id=>Number(readDemo().gifts[id]?.amount)||0};
 })();

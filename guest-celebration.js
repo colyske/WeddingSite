@@ -113,11 +113,7 @@
     window.addEventListener("resize", schedule);
     new ResizeObserver(schedule).observe(document.getElementById("wedding-content"));
     update();
-    document.addEventListener("pointerdown", event => {
-      if (event.target.closest('form, [data-buy], [data-song-bid], #sponsor-cta')) {
-        WSShare.toast("Demo: payments and submissions are disabled.");
-      }
-    });
+
   }
   document.addEventListener("ws:wedding", showcaseCta);
   showcaseCta();

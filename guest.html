@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="app-shell.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="editorial.css"><script src="ornaments.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <link rel="stylesheet" href="sponsor-cards.css">
-  <link rel="stylesheet" href="wedding-updates.css"><link rel="stylesheet" href="fund-experiences.css?v=20261218-goals"><script src="fund-experiences.js?v=20261218-goals"></script>
+  <link rel="stylesheet" href="wedding-updates.css"><link rel="stylesheet" href="fund-experiences.css?v=20261218-demo"><script src="fund-experiences.js?v=20261218-demo"></script>
   <style>
     .past-badge { display:inline-block; padding:.25rem .75rem; border-radius:999px; background:var(--green); color:#fff; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; }
     #toast { position:fixed; left:50%; bottom:1.5rem; transform:translateX(-50%); background:#203a31; color:#fff; padding:.75rem 1.25rem; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.25); z-index:1000; max-width:90vw; }
@@ -270,7 +270,7 @@
       <div class="story-section" id="welcome-story"></div>
     </section>
 
-    <section id="daily-experience" class="card fx-games" hidden aria-label="Wedding fundraising games"><header class="fx-games-header"><p class="fx-games-eyebrow">✦ Wedding arcade</p><h2>Wedding games</h2><p>Pick a game to explore and contribute to the celebration.</p></header><div id="daily-experience-content" class="fx-games-list"></div></section>
+    <section id="daily-experience" class="card fx-games" hidden aria-label="Wedding fundraising games"><header class="fx-games-header"><p class="fx-games-eyebrow">✦ Wedding arcade</p><h2>Wedding games</h2><p>Pick a game to explore and contribute to the celebration.</p><button id="fx-demo-reset" type="button" hidden>Reset my demo gifts</button></header><div id="daily-experience-content" class="fx-games-list"></div></section>
 
     <!-- Wedding details -->
     <section id="details" class="card" hidden>
@@ -929,6 +929,7 @@ window.WSCurrentWeddingSlug = slug;
   }
 
   // Load fundraising data (tiers, VIP, sponsors)
+  document.addEventListener("ws:demo-games-reset", () => { void loadFundraising(); });
   async function loadFundraising() {
     try {
       const res = await fetch(`/api/guest?action=fundraising&slug=${encodeURIComponent(slug)}`, { cache: "no-store" });
@@ -939,8 +940,9 @@ window.WSCurrentWeddingSlug = slug;
 
       // Fundraising campaigns with milestones
       const camps = data.campaigns || [];
-      WSFundExperiences.games(features.giving === true ? data.experiences || {} : {}, camps, wedding, n => WS.money(n, wedding.currency || "USD"));
-      const standardCamps = camps.filter(c => !data.experiences?.[c.id]);
+      const experiences = wedding.is_showcase ? WSFundExperiences.applyDemo(data.experiences || {}, camps) : data.experiences || {};
+      WSFundExperiences.games(features.giving === true ? experiences : {}, camps, wedding, n => WS.money(n, wedding.currency || "USD"));
+      const standardCamps = camps.filter(c => !data.experiences?.[c.id]).map(c => wedding.is_showcase ? { ...c, raised_minor: c.raised_minor + WSFundExperiences.demoAmount(c.id) } : c);
       $("campaigns").hidden = features.giving !== true || !standardCamps.length;
       if (standardCamps.length) {
         const cur = wedding.currency || "USD";
@@ -1450,7 +1452,7 @@ const payIntent = WSPaymentIntent.create({ name: slug });
   }
   let paymentReturnFocus = null;
   async function showPaymentDialog(next) {
-    if (wedding?.is_showcase) return toast("Showcase: payments disabled.", true);
+
     paymentReturnFocus = document.activeElement?.closest(".song-bid-options")?.querySelector("summary") || document.activeElement;
     buying = next;
     $("pay-letter-wrap").hidden = next.fxKind !== "letters";
@@ -1480,6 +1482,23 @@ const payIntent = WSPaymentIntent.create({ name: slug });
     $("pay-error").hidden = true;
     $("pay-submit").disabled = true;
     $("pay-summary").textContent = next.summary || "Your action will be saved only after the payment service confirms the charge.";
+    if (wedding.is_showcase && next.action !== "fundraiser") return toast("This sample checkout is available for wedding games and funds.", true);
+    if (wedding.is_showcase) {
+      $("pay-mode-note").textContent = "Demo checkout · No money will be charged. Use any fictional details.";
+      $("pay-mode-note").hidden = false;
+      $("pay-summary").textContent = "Try the contribution experience. Your simulated gift stays in this browser for 24 hours.";
+      $("pay-provider").replaceChildren(new Option("Demo payment", "demo|DEMO"));
+      $("pay-daraja-fields").hidden = true;
+      $("pay-mpesa-phone").required = false;
+      $("pay-email").required = false;
+      $("pay-captcha").hidden = true;
+      $("pay-error").hidden = true;
+      $("pay-submit").textContent = "Simulate contribution";
+      $("pay-submit").disabled = false;
+      $("pay-dialog").showModal();
+      return;
+    }
+    $("pay-captcha").hidden = false;
     $("pay-provider").replaceChildren(new Option("Loading payment options…", ""));
     $("pay-dialog").showModal();
     try {
@@ -1585,6 +1604,25 @@ const payIntent = WSPaymentIntent.create({ name: slug });
     if ((buying.action === "vip" || buying.action === "sponsor" || buying.action === "sponsor_featured_bid") && !name) {
       $("pay-error").textContent = buying.action === "vip" ? "Please enter your name for the reservation." : "Please enter your organization's name.";
       $("pay-error").hidden = false;
+      return;
+    }
+    if (wedding?.is_showcase) {
+      const amountMinor = Math.round(Number($("pay-amount").value) * 100);
+      if (!Number.isSafeInteger(amountMinor) || amountMinor < 100 || amountMinor > 1000000000000) {
+        $("pay-error").textContent = "Enter a valid amount of at least 1.";
+        $("pay-error").hidden = false;
+        return;
+      }
+      if (buying.action !== "fundraiser" || !WSFundExperiences.addDemo(buying.refId, buying.fxChoice, amountMinor)) {
+        $("pay-error").textContent = "This sample action cannot be simulated here.";
+        $("pay-error").hidden = false;
+        return;
+      }
+      $("pay-dialog").close();
+      await loadFundraising();
+      showPaymentSuccess({ guestName: $("pay-name").value.trim(), amountMinor, showMyName: $("pay-show-name").checked }, { action: "fundraiser", demo: true });
+      $("payment-success-title").textContent = "Demo contribution complete";
+      $("payment-success-message").textContent = "Your simulated gift updated this browser only. No money was charged.";
       return;
     }
     const selected = $("pay-provider").value.split("|");
@@ -2003,7 +2041,7 @@ const payIntent = WSPaymentIntent.create({ name: slug });
 </script>  <script src="i18n.js"></script>
   <script src="wedding-updates-public.js"></script>
   <script src="guest-extras.js"></script>
-  <script src="guest-celebration.js?v=20261218-games"></script>
+  <script src="guest-celebration.js?v=20261218-demo"></script>
   <script src="wedding-tabs.js?v=20261218-games"></script>
   <script src="wedding-keepsake.js"></script>
   <script src="footer.js"></script>
