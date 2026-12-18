@@ -3,7 +3,7 @@
   policy.src = "/contact-policy.js";
   policy.onload = () => {
     const forms = document.createElement("script");
-    forms.src = "/compact-forms.js";
+    forms.src = "/compact-forms.js?v=20261218-game-checkout";
     document.body.appendChild(forms);
   };
   document.body.appendChild(policy);
