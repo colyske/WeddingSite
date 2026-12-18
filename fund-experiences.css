@@ -96,3 +96,30 @@
 .fx-game-body .fx-give:focus-visible{outline:3px solid var(--c1);outline-offset:3px}
 .fx-game-body .fx-race i{background:linear-gradient(90deg,var(--c1),var(--c2),#ffc957)}
 @media(prefers-reduced-motion:reduce){.fx-game-chevron{transition:none}}
+
+/* Keep accordion content usable at narrow, medium and wide viewport sizes. */
+#daily-experience.fx-games{box-sizing:border-box;min-width:0;width:100%;max-width:100%}
+.fx-games-list,.fx-game-card,.fx-game-body,.fx-game-body .fx-experience{min-width:0;max-width:100%;box-sizing:border-box}
+.fx-game-title,.fx-game-title strong,.fx-game-title small,.fx-game-body{overflow-wrap:anywhere}
+.fx-game-chevron{flex:none}
+.fx-game-body .fx-map,.fx-game-body .fx-mosaic{max-width:100%;height:auto}
+.fx-game-body .fx-option{min-width:0;flex-wrap:wrap}
+.fx-game-body .fx-option>div{flex:1 1 110px;min-width:0}
+.fx-game-body .fx-give{max-width:100%;white-space:normal;line-height:1.25;min-height:40px}
+.fx-game-body .fx-sides>div{min-width:0}
+@media(max-width:540px){
+ #daily-experience.fx-games{padding:.8rem;border-radius:19px!important}
+ .fx-game-card{border-radius:16px}
+ .fx-game-card>summary{padding:.7rem;gap:.55rem;align-items:flex-start}
+ .fx-game-icon{width:42px;font-size:1.5rem}
+ .fx-game-title strong{font-size:1.1rem;line-height:1.2}
+ .fx-game-title small{font-size:.8rem;line-height:1.3}
+ .fx-game-chevron{width:26px;height:26px;font-size:1rem}
+ .fx-game-body{padding:.65rem}
+ .fx-game-body .fx-experience{padding:.65rem!important}
+ .fx-game-body .fx-sides{grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem}
+ .fx-game-body .fx-sides>div{padding:.55rem}
+ .fx-game-body .fx-give{font-size:.82rem;padding:.45rem .6rem!important}
+ .fx-game-body .fx-option .fx-give{margin-left:0}
+}
+@media(min-width:900px){.fx-games-list{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
