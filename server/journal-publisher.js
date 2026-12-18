@@ -45,8 +45,8 @@ export async function publishedJournalArticles() {
   return (rows || []).map(row => row.article);
 }
 
-async function generateEditorialArticle(existing, day, runtimeToken) {
-  const token = process.env.AI_GATEWAY_API_KEY || runtimeToken || process.env.VERCEL_OIDC_TOKEN;
+async function generateEditorialArticle(existing, day) {
+  const token = process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN;
   if (!token) return null;
   const seed = nextEditorialArticle(existing, day);
   const response = await fetch("https://ai-gateway.vercel.sh/v1/chat/completions", {
@@ -62,7 +62,7 @@ async function generateEditorialArticle(existing, day, runtimeToken) {
       ]
     })
   });
-  if (!response.ok) throw Object.assign(new Error("Gateway unavailable."), { gatewayStatus: response.status });
+  if (!response.ok) throw new Error("Gateway unavailable.");
   const payload = await response.json();
   const draft = JSON.parse(payload.choices?.[0]?.message?.content || "{}");
   const article = {
@@ -74,13 +74,13 @@ async function generateEditorialArticle(existing, day, runtimeToken) {
   return validateArticle(article, existing) ? article : null;
 }
 
-export async function publishJournalArticle(date = new Date(), runtimeToken) {
+export async function publishJournalArticle(date = new Date()) {
   const day = nairobiDay(date);
   const rows = await supabaseRequest("/rest/v1/wedding_journal_articles?select=article,publish_day&order=publish_day.desc&limit=500", { service: true });
   if (rows.some(row => row.publish_day === day)) return { status: "already_published", day };
   const existing = [...blogArticles, ...rows.map(row => row.article)];
   let article = null;
-  try { article = await generateEditorialArticle(existing, day, runtimeToken); }
+  try { article = await generateEditorialArticle(existing, day); }
   catch { console.warn("Journal AI generation unavailable; using editorial fallback."); }
   article ||= nextEditorialArticle(existing, day);
   if (!article || !validateArticle(article, existing)) return { status: "topics_exhausted", day };
@@ -94,16 +94,4 @@ export async function publishJournalArticle(date = new Date(), runtimeToken) {
     throw error;
   }
   return { status: "published", day, slug: article.slug };
-}
-
-export async function probeJournalGateway(runtimeToken) {
-  const existing = [...blogArticles, ...await publishedJournalArticles()];
-  const tokenPresent = Boolean(process.env.AI_GATEWAY_API_KEY || runtimeToken || process.env.VERCEL_OIDC_TOKEN);
-  if (!tokenPresent) return { tokenPresent, generated: false, reason: "no_token" };
-  try {
-    const article = await generateEditorialArticle(existing, nairobiDay(), runtimeToken);
-    return { tokenPresent, generated: Boolean(article), reason: article ? "validated" : "invalid_draft" };
-  } catch (error) {
-    return { tokenPresent, generated: false, reason: "gateway_or_response_error", status: error.gatewayStatus || null };
-  }
 }
