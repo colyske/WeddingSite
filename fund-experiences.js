@@ -60,7 +60,9 @@
     catch { const d=new Date(); parts={year:d.getUTCFullYear(),month:d.getUTCMonth()+1,day:d.getUTCDate()}; }
     const day=Math.floor(Date.UTC(+parts.year,+parts.month-1,+parts.day)/86400000);
     const campaign=entries[((day % entries.length)+entries.length)%entries.length], kind=experiences[campaign.id].kind;
-    content.innerHTML=`<div class="fx-daily-badge">✦ Daily wedding spotlight</div><h2>${esc(titles[kind])}</h2><p>${esc(prompts[kind])}</p><button type="button" class="fx-give">Explore this experience →</button><small>New spotlight each day · All experiences remain available in Give &amp; Support.</small>`;
+    const art={honeymoon:"🌍",challenge:"🏆",mosaic:"🧩",bouquet:"💐",letters:"💌",unlocks:"⭐"};
+    section.dataset.theme=kind;
+    content.innerHTML=`<div class="fx-daily-copy"><div class="fx-daily-badge">✦ Daily wedding spotlight</div><h2>${esc(titles[kind])}</h2><p>${esc(prompts[kind])}</p><button type="button" class="fx-daily-action">Explore this experience <span aria-hidden="true">→</span></button><small>A new spotlight every day · Find them all in Give &amp; Support.</small></div><div class="fx-daily-art" aria-hidden="true"><span class="fx-art-spark">✦</span><span class="fx-art-icon">${art[kind]}</span><span class="fx-art-dot">✧</span></div>`;
     content.querySelector("button").addEventListener("click",()=>open(campaign.id));
     section.hidden=false;
   }

@@ -11,3 +11,25 @@
 .fx-daily{border:1px solid #c9ad6c!important;background:radial-gradient(ellipse at top right,#ead7a8,transparent 48%),linear-gradient(120deg,#fdf8ec,#e9f1e6)!important;border-radius:24px!important;color:#263e32;box-shadow:0 10px 28px #50381117}.fx-daily-badge{color:#76571d;text-transform:uppercase;font-weight:750;font-size:.75rem;letter-spacing:.13em}.fx-daily h2{margin:.35rem 0;font:clamp(1.6rem,4vw,2.4rem) Georgia,serif}.fx-daily small{display:block;margin-top:.7rem;color:#586457}.fx-daily[hidden]{display:none!important}
 
 .fx-mosaic .fx-demo-tile{background-size:600% 600%;background-repeat:no-repeat}
+
+/* A bright, tactile daily game card. */
+#daily-experience.fx-daily{--fx-a:#6936a8;--fx-b:#c43d81;--fx-c:#f4a548;--fx-ink:#34204d;position:relative;isolation:isolate;overflow:hidden;padding:clamp(1.2rem,3.5vw,2.5rem);border:2px solid #fff0b2!important;background:linear-gradient(120deg,#f5d7f5 0%,#e3d9ff 33%,#bdece5 66%,#ffe5a6 100%)!important;box-shadow:0 5px 0 #c58d65,0 12px 26px #59417630;color:var(--fx-ink);border-radius:25px!important}
+#daily-experience[data-theme="honeymoon"]{--fx-a:#086c98;--fx-b:#087f73;--fx-c:#fac75d;--fx-ink:#16455a;background:linear-gradient(120deg,#d2efff,#a8e7df 58%,#ffe1a1)!important}
+#daily-experience[data-theme="challenge"]{--fx-a:#a13968;--fx-b:#c75b36;--fx-c:#ffcf68;--fx-ink:#592740;background:linear-gradient(120deg,#f8c7df,#ffd0ad 60%,#ffe696)!important}
+#daily-experience[data-theme="mosaic"]{--fx-a:#6241a9;--fx-b:#a542a0;--fx-c:#ffb560;--fx-ink:#43235d;background:linear-gradient(120deg,#ddd3ff,#f2c1ed 58%,#ffdc9d)!important}
+#daily-experience[data-theme="bouquet"]{--fx-a:#287751;--fx-b:#ab4779;--fx-c:#f4bd69;--fx-ink:#244d38;background:linear-gradient(120deg,#c7efd5,#f8cfdf 58%,#ffe2a1)!important}
+#daily-experience[data-theme="letters"]{--fx-a:#a23c75;--fx-b:#70429c;--fx-c:#ffba81;--fx-ink:#572748;background:linear-gradient(120deg,#ffd1e5,#e5d1ff 58%,#ffdfb8)!important}
+#daily-experience[data-theme="unlocks"]{--fx-a:#7550aa;--fx-b:#a34478;--fx-c:#f9bd45;--fx-ink:#49305e;background:linear-gradient(120deg,#e1d3ff,#ffd1dc 55%,#ffe59e)!important}
+#daily-experience::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.35;background-image:radial-gradient(#fff 1.6px,transparent 1.6px);background-size:19px 19px;pointer-events:none}
+#daily-experience-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,28%);gap:1rem;align-items:center}
+.fx-daily-badge{display:inline-flex;align-items:center;gap:.3rem;padding:.35rem .7rem;border-radius:999px;background:#fff9df;color:#60421c;border:1px solid #d9ad61;box-shadow:0 2px 0 #c49b5d70;font-size:.72rem;letter-spacing:.11em}
+#daily-experience h2{color:var(--fx-ink);font-size:clamp(1.7rem,4vw,2.7rem);margin:.55rem 0 .25rem}
+#daily-experience p{color:var(--fx-ink);font-weight:550;margin:.3rem 0 .85rem}
+.fx-daily-action{background:linear-gradient(110deg,var(--fx-a),var(--fx-b));color:white;border:1px solid #ffffffa0;border-radius:999px;padding:.7rem 1.1rem;font-weight:750;box-shadow:0 3px 0 #40234c55;cursor:pointer}
+.fx-daily-action:hover{filter:brightness(1.08)}.fx-daily-action:focus-visible{outline:3px solid var(--fx-ink);outline-offset:3px}
+#daily-experience small{color:var(--fx-ink);font-size:.8rem}
+.fx-daily-art{position:relative;display:grid;place-items:center;aspect-ratio:1;max-width:180px;width:100%;justify-self:center;border-radius:30%;background:conic-gradient(from 20deg,var(--fx-c),#fff3b6,var(--fx-b),var(--fx-a),#86d8cf,var(--fx-c));border:3px solid #fff6d4;box-shadow:0 5px 0 #84614d55,0 8px 16px #49315430;transform:rotate(6deg)}
+.fx-art-icon{display:grid;place-items:center;width:72%;height:72%;border-radius:28%;background:#fff7e5df;font-size:clamp(2.5rem,7vw,5rem);transform:rotate(-6deg)}
+.fx-art-spark,.fx-art-dot{position:absolute;color:#fff9c8;text-shadow:0 1px 3px #725427;font-size:1.7rem}.fx-art-spark{top:3%;left:7%}.fx-art-dot{right:5%;bottom:4%}
+@media(max-width:520px){#daily-experience-content{grid-template-columns:minmax(0,1fr) 76px;gap:.6rem}.fx-daily-art{align-self:start;margin-top:1.5rem}.fx-art-icon{font-size:2.3rem}.fx-art-spark,.fx-art-dot{font-size:1rem}.fx-daily-action{font-size:.85rem;padding:.6rem .75rem}}
+@media(prefers-reduced-motion:no-preference){.fx-daily-art{animation:fx-float 4s ease-in-out infinite}@keyframes fx-float{50%{transform:rotate(2deg) translateY(-4px)}}}
