@@ -40,7 +40,7 @@
       "welcome", "countdown-band", "past-banner", "story", "campaigns", "registry", "bids",
       "details", "venues", "prewedding", "sponsors", "sponsor-tiers", "ledger",
       "rsvp", "vip-section", "ecard", "seating", "guestbook", "info-section", "share-section",
-      "updates", "keepsake"
+      "updates", "keepsake", "daily-experience"
     ];
     const sections = order.map(id => document.getElementById(id))
       .filter(section => section?.parentElement === main);
