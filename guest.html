@@ -689,6 +689,29 @@ window.WSCurrentWeddingSlug = slug;
   let sponsorAuctionOpen = false;
   let ledgerOffsets = [0], ledgerRequest = 0;
 
+  function renderRegistry() {
+      // Registry & Crowdfunding
+      if (wedding.registry && wedding.registry.length > 0) {
+        $("registry").hidden = false;
+        $("no-registry").hidden = true;
+        renderPaginated("registry-list", wedding.is_showcase ? WSShowcaseSimulation.registry(wedding.registry) : wedding.registry, item => {
+          const raised = item.amount_raised_minor || 0;
+          const target = item.target_amount_minor || 0;
+          return `
+            <article class="registry-gift">
+              <h3 style="margin: 0 0 0.5rem; color: var(--green);">${esc(item.name)}</h3>
+              ${item.category ? `<p style="margin: 0 0 0.5rem; color: var(--gold); font-size: 0.9rem; font-weight: 600;">${esc(item.category)}</p>` : ""}
+              ${item.description ? `<p style="margin: 0 0 0.75rem; color: #5a5f5a; font-size: 0.95rem;">${esc(item.description)}</p>` : ""}
+              ${givingProgress(item.name, raised, target)}
+              ${item.notes ? `<p style="margin: 0.5rem 0 0; font-size: 0.9rem; color: #5a5f5a;">${esc(item.notes)}</p>` : ""}
+              ${wedding.is_past ? "" : `<button type="button" class="buy-btn" data-buy="registry" data-ref="${esc(item.id)}" data-label="${esc(item.name)}">Choose an amount to contribute</button>`}
+            </article>
+          `;
+        }, 4, "Registry gifts");
+      }
+
+  }
+
   // Load wedding data
   async function loadWedding() {
     try {
@@ -855,29 +878,7 @@ window.WSCurrentWeddingSlug = slug;
       }
       if (stopSchedule) stopSchedule();
       stopSchedule = WSSchedule.mount(wedding);
-  function renderRegistry() {
-      // Registry & Crowdfunding
-      if (wedding.registry && wedding.registry.length > 0) {
-        $("registry").hidden = false;
-        $("no-registry").hidden = true;
-        renderPaginated("registry-list", wedding.is_showcase ? WSShowcaseSimulation.registry(wedding.registry) : wedding.registry, item => {
-          const raised = item.amount_raised_minor || 0;
-          const target = item.target_amount_minor || 0;
-          return `
-            <article class="registry-gift">
-              <h3 style="margin: 0 0 0.5rem; color: var(--green);">${esc(item.name)}</h3>
-              ${item.category ? `<p style="margin: 0 0 0.5rem; color: var(--gold); font-size: 0.9rem; font-weight: 600;">${esc(item.category)}</p>` : ""}
-              ${item.description ? `<p style="margin: 0 0 0.75rem; color: #5a5f5a; font-size: 0.95rem;">${esc(item.description)}</p>` : ""}
-              ${givingProgress(item.name, raised, target)}
-              ${item.notes ? `<p style="margin: 0.5rem 0 0; font-size: 0.9rem; color: #5a5f5a;">${esc(item.notes)}</p>` : ""}
-              ${wedding.is_past ? "" : `<button type="button" class="buy-btn" data-buy="registry" data-ref="${esc(item.id)}" data-label="${esc(item.name)}">Choose an amount to contribute</button>`}
-            </article>
-          `;
-        }, 4, "Registry gifts");
-      }
-
-  }
-  renderRegistry();
+      renderRegistry();
       // RSVP & Bids
       if (wedding.interactive_creation && !(wedding.registry || []).length) {
         $("registry").hidden = false;
