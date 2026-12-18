@@ -2,9 +2,10 @@
 (function () {
   "use strict";
   const groups = [
-    { id: "wedding-overview", label: "Overview", sections: ["welcome", "countdown-band", "past-banner", "story", "daily-experience"] },
+    { id: "wedding-overview", label: "Overview", sections: ["welcome", "countdown-band", "past-banner", "story"] },
     { id: "wedding-day", label: "Wedding Day", sections: ["details", "venues", "prewedding"] },
     { id: "give-support", label: "Give & Support", sections: ["campaigns", "registry", "sponsors", "sponsor-tiers", "vip-section", "ledger"] },
+    { id: "wedding-games", label: "Games", sections: ["daily-experience"] },
     { id: "wedding-music", label: "Music", sections: ["bids"] },
     { id: "wedding-rsvp", label: "RSVP", sections: ["rsvp", "ecard", "seating"] },
     { id: "wedding-guestbook", label: "Guestbook", sections: ["guestbook", "updates", "keepsake", "share-section"] },

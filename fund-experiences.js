@@ -50,30 +50,27 @@
   document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("svg [data-buy]")) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click",{bubbles:true})); } });
   const titles={honeymoon:"Honeymoon Map",challenge:"Bride vs Groom Challenge",mosaic:"Wedding Mosaic",bouquet:"Sponsor a Flower",letters:"Letters to the Couple",unlocks:"Wedding Milestone Unlocks"};
   const prompts={honeymoon:"Choose an adventure to help bring the honeymoon to life.",challenge:"Pick a side and cheer them on with a gift.",mosaic:"Help reveal a beautiful picture, one tile at a time.",bouquet:"Add a flower to the couple’s growing bouquet.",letters:"Send a heartfelt letter for the couple to open on their wedding day.",unlocks:"Help reach the target and reveal a surprise."};
-  function spotlight(experiences,campaigns,wedding,open) {
+  function games(experiences,campaigns,wedding,money) {
     const section=document.getElementById("daily-experience"), content=document.getElementById("daily-experience-content");
     if(!section || !content) return;
     const entries=campaigns.filter(c=>experiences[c.id] && titles[experiences[c.id].kind]);
-    if(!entries.length || wedding.is_past) { section.hidden=true; return; }
-    let parts;
-    try { parts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:wedding.time_zone || "Africa/Nairobi",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(p=>[p.type,p.value])); }
-    catch { const d=new Date(); parts={year:d.getUTCFullYear(),month:d.getUTCMonth()+1,day:d.getUTCDate()}; }
-    const day=Math.floor(Date.UTC(+parts.year,+parts.month-1,+parts.day)/86400000);
-    const campaign=entries[((day % entries.length)+entries.length)%entries.length], experience=experiences[campaign.id], kind=experience.kind;
-    const cfg=experience.config || {}, art={honeymoon:"🌍",challenge:"🏆",mosaic:"🧩",bouquet:"💐",letters:"💌",unlocks:"⭐"};
-    const choices=kind==="honeymoon"?(cfg.items||[]).map(p=>[p.id,"📍",p.label]):
-      kind==="challenge"?(cfg.sides||[]).map((s,i)=>[String(i),i?"🎊":"👑",s]):
-      kind==="bouquet"?(cfg.flowers||[]).map(f=>[f.id,"🌸",f.label]):[];
-    const label={mosaic:"Reveal a tile",letters:"Write a letter & give",unlocks:"Help unlock a surprise"}[kind] || "Contribute";
-    const realButton=(id,icon,name)=>`<button type="button" class="fx-live-choice" data-buy="fund" data-ref="${esc(campaign.id)}" data-label="${esc(campaign.name)}" data-fx-choice="${esc(id)}" data-fx-kind="${esc(kind)}"><span aria-hidden="true">${icon}</span>${esc(name)} <b aria-hidden="true">→</b></button>`;
-    section.dataset.theme=kind;
-    content.innerHTML=`<div class="fx-daily-copy"><div class="fx-daily-badge">✦ Daily wedding spotlight</div><h2>${esc(titles[kind])}</h2><p>${esc(prompts[kind])}</p><button type="button" class="fx-daily-action">See fundraiser progress <span aria-hidden="true">→</span></button><small>New spotlight daily · All experiences in Give &amp; Support.</small></div>
-      <div class="fx-play-panel"><div class="fx-play-heading"><span aria-hidden="true">${art[kind]}</span> ${wedding.is_showcase?"Explore the sample":"Choose how to contribute"}</div>
-      ${wedding.is_showcase?'<p>Sample wedding · Payments are disabled.</p>':choices.length?`<div class="fx-live-choices">${choices.map(c=>realButton(...c)).join("")}</div>`:
-      realButton("",art[kind],label)}
-      ${wedding.is_showcase?"":"<small>Continue to secure checkout. Progress updates after payment is confirmed.</small>"}</div>`;
-    content.querySelector(".fx-daily-action").addEventListener("click",()=>open(campaign.id));
-    section.hidden=false;
+    section.hidden=!entries.length || wedding.revenue_features?.giving === false;
+    if(section.hidden){content.replaceChildren();return;}
+    const icons={honeymoon:"🌍",challenge:"🏆",mosaic:"🧩",bouquet:"💐",letters:"💌",unlocks:"⭐"};
+    const focused=document.activeElement?.closest("[data-game-id]")?.dataset.gameId;
+    const opened=content.querySelector("details[open]")?.dataset.gameId;
+    content.innerHTML=entries.map((c,i)=>{
+      const e=experiences[c.id], kind=e.kind;
+      return `<details class="fx-game-card" data-game-id="${esc(c.id)}" data-game-kind="${esc(kind)}" ${opened===c.id?"open":""}>
+        <summary><span class="fx-game-icon" aria-hidden="true">${icons[kind]}</span><span class="fx-game-title"><strong>${esc(titles[kind])}</strong><small>${esc(prompts[kind])}</small></span><span class="fx-game-chevron" aria-hidden="true">⌄</span></summary>
+        <div class="fx-game-body"><div class="fx-game-progress"><span>Confirmed gifts</span><strong>${Number(e.gifts)||0}</strong> <span>·</span> <strong>${money(e.amount || 0)}</strong></div>
+        ${render(e,c,money,wedding.is_past || wedding.is_showcase)}
+        ${wedding.is_showcase?'<p class="fx-game-note">Showcase preview · Payments are disabled.</p>':wedding.is_past?"":'<p class="fx-game-note">Contribute securely. Your gift updates the game after payment is confirmed.</p>'}</div></details>`;
+    }).join("");
+    content.querySelectorAll("details").forEach(card=>card.addEventListener("toggle",()=>{
+      if(card.open) content.querySelectorAll("details[open]").forEach(other=>{if(other!==card)other.open=false;});
+    }));
+    if(focused) [...content.querySelectorAll("details")].find(d=>d.dataset.gameId===focused)?.querySelector("summary")?.focus({preventScroll:true});
   }
-  window.WSFundExperiences={render,spotlight};
+  window.WSFundExperiences={render,games};
 })();

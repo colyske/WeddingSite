@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="app-shell.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="editorial.css"><script src="ornaments.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <link rel="stylesheet" href="sponsor-cards.css">
-  <link rel="stylesheet" href="wedding-updates.css"><link rel="stylesheet" href="fund-experiences.css?v=20261218-3"><script src="fund-experiences.js?v=20261218-3"></script>
+  <link rel="stylesheet" href="wedding-updates.css"><link rel="stylesheet" href="fund-experiences.css?v=20261218-games"><script src="fund-experiences.js?v=20261218-games"></script>
   <style>
     .past-badge { display:inline-block; padding:.25rem .75rem; border-radius:999px; background:var(--green); color:#fff; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; }
     #toast { position:fixed; left:50%; bottom:1.5rem; transform:translateX(-50%); background:#203a31; color:#fff; padding:.75rem 1.25rem; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.25); z-index:1000; max-width:90vw; }
@@ -270,7 +270,7 @@
       <div class="story-section" id="welcome-story"></div>
     </section>
 
-    <section id="daily-experience" class="card fx-daily" hidden aria-label="Daily fundraising spotlight"><div id="daily-experience-content"></div></section>
+    <section id="daily-experience" class="card fx-games" hidden aria-label="Wedding fundraising games"><header class="fx-games-header"><p class="fx-games-eyebrow">✦ Wedding arcade</p><h2>Wedding games</h2><p>Pick a game to explore and contribute to the celebration.</p></header><div id="daily-experience-content" class="fx-games-list"></div></section>
 
     <!-- Wedding details -->
     <section id="details" class="card" hidden>
@@ -939,15 +939,12 @@ window.WSCurrentWeddingSlug = slug;
 
       // Fundraising campaigns with milestones
       const camps = data.campaigns || [];
-      WSFundExperiences.spotlight(data.experiences || {}, camps, wedding, id => {
-        const state = paginatedLists.get("campaigns-display");
-        if (state) { state.page = Math.floor(state.items.findIndex(c => c.id === id) / state.pageSize) + 1; state.paint(); }
-        location.hash = "campaign-" + id;
-      });
-      $("campaigns").hidden = features.giving !== true || !camps.length;
-      if (camps.length) {
+      WSFundExperiences.games(features.giving === true ? data.experiences || {} : {}, camps, wedding, n => WS.money(n, wedding.currency || "USD"));
+      const standardCamps = camps.filter(c => !data.experiences?.[c.id]);
+      $("campaigns").hidden = features.giving !== true || !standardCamps.length;
+      if (standardCamps.length) {
         const cur = wedding.currency || "USD";
-        renderPaginated("campaigns-display", camps, c => {
+        renderPaginated("campaigns-display", standardCamps, c => {
           const campaignCurrency = c.currency || cur;
           const progress = data.celebration?.campaign_id === c.id ? data.celebration : null;
           const sourceProgress = progress ? WSCelebrationFund.render(progress, cur, WS.money, wedding.is_showcase) : "";
@@ -2006,8 +2003,8 @@ const payIntent = WSPaymentIntent.create({ name: slug });
 </script>  <script src="i18n.js"></script>
   <script src="wedding-updates-public.js"></script>
   <script src="guest-extras.js"></script>
-  <script src="guest-celebration.js?v=section-order-20261218-spotlight-bottom"></script>
-  <script src="wedding-tabs.js?v=20261218-2"></script>
+  <script src="guest-celebration.js?v=20261218-games"></script>
+  <script src="wedding-tabs.js?v=20261218-games"></script>
   <script src="wedding-keepsake.js"></script>
   <script src="footer.js"></script>
 <script src="/feedback.js"></script>

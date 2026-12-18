@@ -69,3 +69,30 @@
 .fx-experience .fx-bouquet{background:radial-gradient(ellipse at bottom,#a7d99d,transparent 72%)}
 .fx-experience .fx-flower{filter:drop-shadow(0 2px 2px #65447740)}
 @media(prefers-reduced-motion:no-preference){.fx-experience .fx-give:hover,.fx-daily-action:hover{transform:translateY(-2px)}.fx-play-tiles button:not(:disabled):hover{transform:scale(1.06)}}
+
+/* Wedding arcade: bright candy colors, with accessible dark lettering. */
+#daily-experience.fx-games{background:linear-gradient(125deg,#fff0cc,#ffe0f0 45%,#e0dcff 85%,#d5f5ef)!important;border:2px solid #fff!important;border-radius:26px!important;padding:clamp(1rem,3vw,2rem);box-shadow:0 5px 0 #c28cb055,0 12px 28px #633c761c;color:#33204b}
+.fx-games-header{margin-bottom:1rem}.fx-games-header .fx-games-eyebrow{margin:0;color:#843c82;font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;font-weight:850}
+.fx-games-header h2{margin:.25rem 0;color:#482773;font:clamp(1.8rem,4vw,2.8rem) Georgia,serif}.fx-games-header p{margin:.25rem 0;color:#514266}
+.fx-games-list{display:grid;gap:.8rem}
+.fx-game-card{--c1:#a42e79;--c2:#ec5d9b;--p1:#ffe1ef;--p2:#ffd0e1;--ink:#642044;border:2px solid #fff9;border-radius:20px;background:linear-gradient(120deg,var(--p1),var(--p2));box-shadow:0 4px 0 color-mix(in srgb,var(--c1),transparent 65%),0 7px 15px #4a2b5817;overflow:hidden;color:var(--ink)}
+.fx-game-card[data-game-kind="honeymoon"]{--c1:#087d96;--c2:#23ae98;--p1:#c9f2ff;--p2:#baf3de;--ink:#164759}
+.fx-game-card[data-game-kind="challenge"]{--c1:#ac3c64;--c2:#e67831;--p1:#ffd0e1;--p2:#ffdf9a;--ink:#62273b}
+.fx-game-card[data-game-kind="mosaic"]{--c1:#653ab1;--c2:#b052bd;--p1:#dcd0ff;--p2:#f9c9ed;--ink:#442668}
+.fx-game-card[data-game-kind="bouquet"]{--c1:#287947;--c2:#a64680;--p1:#c9f1ce;--p2:#ffd1e7;--ink:#254e35}
+.fx-game-card[data-game-kind="letters"]{--c1:#a23374;--c2:#7750b5;--p1:#ffd0e7;--p2:#e6d4ff;--ink:#62264d}
+.fx-game-card[data-game-kind="unlocks"]{--c1:#7144b3;--c2:#be4a8a;--p1:#e0d1ff;--p2:#ffe49b;--ink:#48246b}
+.fx-game-card>summary{display:flex;align-items:center;gap:clamp(.65rem,2vw,1.1rem);padding:clamp(.75rem,2vw,1.25rem);cursor:pointer;list-style:none;color:var(--ink)}
+.fx-game-card>summary::-webkit-details-marker{display:none}
+.fx-game-icon{display:grid;place-items:center;flex:none;width:clamp(44px,8vw,64px);aspect-ratio:1;border-radius:24%;font-size:clamp(1.5rem,4vw,2.3rem);background:linear-gradient(145deg,#fff4a9,var(--c2) 55%,var(--c1));border:2px solid #fff9;box-shadow:0 3px 0 #45245635,inset 0 2px 3px #fff9;transform:rotate(-4deg)}
+.fx-game-title{flex:1;min-width:0}.fx-game-title strong{display:block;font:700 clamp(1.1rem,2.5vw,1.5rem) Georgia,serif}.fx-game-title small{display:block;color:var(--ink);font-size:.88rem;line-height:1.35;margin-top:.2rem}
+.fx-game-chevron{display:grid;place-items:center;border-radius:50%;width:32px;height:32px;background:#fff9;color:var(--ink);font-size:1.3rem;font-weight:bold;transition:transform .2s}
+.fx-game-card[open] .fx-game-chevron{transform:rotate(180deg)}.fx-game-card[open]>summary{border-bottom:1px solid #fff9}
+.fx-game-card>summary:focus-visible{outline:3px solid var(--c1);outline-offset:-4px;border-radius:17px}
+.fx-game-body{padding:clamp(.8rem,2.5vw,1.5rem)}.fx-game-progress{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;color:var(--ink);font-size:.9rem}
+.fx-game-note{color:var(--ink);font-size:.82rem;margin:.7rem 0 0}
+.fx-game-body .fx-experience{margin:.65rem 0;background:#fff8!important;border-color:#fff9!important;box-shadow:none}
+.fx-game-body .fx-give{background:linear-gradient(110deg,var(--c1),var(--c2))!important;color:white!important;border:1px solid #fff9!important;box-shadow:0 3px 0 #48234d55}
+.fx-game-body .fx-give:focus-visible{outline:3px solid var(--c1);outline-offset:3px}
+.fx-game-body .fx-race i{background:linear-gradient(90deg,var(--c1),var(--c2),#ffc957)}
+@media(prefers-reduced-motion:reduce){.fx-game-chevron{transition:none}}
