@@ -164,14 +164,24 @@
   }
   window.addEventListener("popstate", followHash);
   window.addEventListener("hashchange", followHash);
-  // Dynamic guestbook, sharing and travel sections are added after the guest data loads.
+  // Refresh only when a section's availability actually changes. Ignore our own
+  // navigation and spotlight mutations to keep the page responsive.
+  let refreshQueued = false;
+  function queueRefresh() {
+    if (refreshQueued) return;
+    refreshQueued = true;
+    requestAnimationFrame(() => {
+      refreshQueued = false;
+      apply(active || "wedding-overview");
+      refreshAvailability();
+    });
+  }
   new MutationObserver(records => {
-    if (!records.some(record => (record.type === "childList" && record.target === main) ||
-      (record.type === "attributes" && record.target.parentElement === main && record.target !== onward && record.target !== hub))) return;
-    if (onward.parentElement === main && main.lastElementChild !== onward) main.append(onward);
-    apply(active || "wedding-overview");
-    refreshAvailability();
-  }).observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+    if (records.some(record => record.type === "attributes" &&
+      record.target.parentElement === main && sectionGroup.has(record.target.id))) queueRefresh();
+  }).observe(main, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
+  document.addEventListener("ws:extras-ready", queueRefresh);
+  document.addEventListener("ws:preview-ready", queueRefresh);
   // Keep giving tools in their own sections without a second navigation card grid.
   const hub = null;
   const sponsor = document.getElementById("sponsors");
@@ -218,7 +228,9 @@
     const card = [...document.querySelectorAll(".fx-game-card")].find(c => c.dataset.gameKind === kind);
     if (card) card.open = true;
   });
-  new MutationObserver(refreshSpotlight).observe(document.getElementById("daily-experience") || main, {childList:true, subtree:true, attributes:true, attributeFilter:["hidden"]});
+  document.addEventListener("ws:wedding", queueRefresh);
+  document.addEventListener("ws:extras-ready", refreshSpotlight);
+  new MutationObserver(() => queueRefresh()).observe(document.getElementById("daily-experience"), {childList:true, subtree:false, attributes:true, attributeFilter:["hidden"]});
   refreshSpotlight();
   const onward = document.createElement("nav");
   onward.className = "wedding-onward";

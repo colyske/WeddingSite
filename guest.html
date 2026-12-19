@@ -2110,15 +2110,20 @@ const payIntent = WSPaymentIntent.create({ name: slug });
       if (p && p.innerHTML !== html) p.innerHTML = html;
     });
   }
-  document.addEventListener("wslang", run);  new MutationObserver(run).observe(document.body, { attributes: true, attributeFilter: ["hidden"], subtree: true });
+  document.addEventListener("wslang", run);  let scheduled = false;
+  new MutationObserver(records => {
+    if (scheduled || !records.some(r => r.target.tagName === "SECTION" && r.target.parentElement?.id === "wedding-content")) return;
+    scheduled = true;
+    requestAnimationFrame(() => { scheduled = false; run(); });
+  }).observe(document.body, { attributes: true, attributeFilter: ["hidden"], subtree: true });
   document.addEventListener("ws:sections-ordered", run);
   document.addEventListener("DOMContentLoaded", run);
 })();
 </script>  <script src="i18n.js"></script>
   <script src="wedding-updates-public.js"></script>
   <script src="guest-extras.js?v=20261219-layout"></script>
-  <script src="guest-celebration.js?v=20261219-layout2"></script>
-  <script src="wedding-tabs.js?v=20261219-loading-fix"></script>
+  <script src="guest-celebration.js?v=20261219-loading-stable"></script>
+  <script src="wedding-tabs.js?v=20261219-loading-stable"></script>
   <script src="wedding-keepsake.js"></script>
   <script src="footer.js?v=20261218-daily"></script>
 <script src="/feedback.js"></script>

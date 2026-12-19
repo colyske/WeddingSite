@@ -54,8 +54,7 @@
   document.addEventListener("ws:extras-ready", orderSections);
   orderSections();
   decorate();
-  new MutationObserver(() => { orderSections(); decorate(); })
-    .observe(document.getElementById("wedding-content"), { childList: true });
+  document.addEventListener("ws:wedding", () => { orderSections(); decorate(); });
 
   const nav = document.querySelector(".sticky-nav");
   const toggle = document.getElementById("wedding-nav-toggle");
