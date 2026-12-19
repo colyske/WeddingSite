@@ -2,13 +2,13 @@
 (function () {
   "use strict";
   const groups = [
-    { id: "wedding-overview", label: "Overview", sections: ["welcome", "countdown-band", "past-banner", "story"] },
+    { id: "wedding-overview", label: "Overview", sections: ["welcome", "countdown-band", "past-banner", "story", "campaigns", "updates", "wedding-spotlight"] },
     { id: "wedding-day", label: "Wedding Day", sections: ["details", "venues", "prewedding"] },
-    { id: "give-support", label: "Give & Support", sections: ["campaigns", "registry", "sponsors", "sponsor-tiers", "vip-section", "ledger"] },
+    { id: "give-support", label: "Give & Support", sections: ["registry", "sponsors", "sponsor-tiers", "ledger"] },
     { id: "wedding-games", label: "Games", sections: ["daily-experience"] },
     { id: "wedding-music", label: "Music", sections: ["bids"] },
-    { id: "wedding-rsvp", label: "RSVP", sections: ["rsvp", "ecard", "seating"] },
-    { id: "wedding-guestbook", label: "Guestbook", sections: ["guestbook", "updates", "keepsake", "share-section"] },
+    { id: "wedding-rsvp", label: "RSVP", sections: ["rsvp", "vip-section", "ecard", "seating"] },
+    { id: "wedding-guestbook", label: "Guestbook", sections: ["guestbook", "keepsake", "share-section"] },
     { id: "travel-faq", label: "Travel & FAQ", sections: ["info-section"] }
   ];
   const sectionGroup = new Map(groups.flatMap(group => group.sections.map(id => [id, group.id])));
@@ -172,32 +172,54 @@
     apply(active || "wedding-overview");
     refreshAvailability();
   }).observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
-  // The hub links to the original contribution tools, preserving their forms and permissions.
-  const hub = document.createElement("section");
-  hub.className = "wedding-give-hub";
-  hub.setAttribute("aria-label", "Ways to give and support");
-  hub.setAttribute("data-ws-tab-hidden", "");
-  hub.innerHTML = '<p class="ws-hub-kicker">Wedding giving</p><h2>Give &amp; support</h2><p>Explore the ways to celebrate and support the couple.</p><div class="ws-hub-cards"></div>';
-  const ways = [
-    ["campaigns", "Wedding Fund", "Contribute to a wedding goal."],
-    ["registry", "Gift registry", "Explore gifts and shared wishes."],
-    ["bids", "Song requests", "Request a song for the celebration."],
-    ["sponsors", "Sponsors", "Explore sponsorship opportunities."],
-    ["sponsor-tiers", "Sponsor packages", "See available sponsorship packages."],
-    ["vip-section", "VIP seating", "Explore available seating offers."],
-    ["ledger", "Guest contributions", "See the celebration's thank-you list."]
-  ];
-  const cards = hub.querySelector(".ws-hub-cards");
-  ways.forEach(([id, title, description]) => {
-    const link = document.createElement("a");
-    link.href = "#" + id;
-    link.dataset.hubTarget = id;
-    const strong = document.createElement("strong"), small = document.createElement("span");
-    strong.textContent = title; small.textContent = description;
-    link.append(strong, small);
-    cards.append(link);
+  // Keep giving tools in their own sections without a second navigation card grid.
+  const hub = null;
+  const sponsor = document.getElementById("sponsors");
+  const tiers = document.getElementById("sponsor-tiers");
+  if (sponsor && tiers && tiers.parentElement !== sponsor) {
+    const heading = tiers.querySelector(":scope > h2, :scope > .section-heading h2");
+    if (heading) {
+      const sub = document.createElement("h3");
+      sub.textContent = "Sponsorship packages";
+      const wrapper = heading.closest(".section-heading");
+      if (wrapper) wrapper.replaceWith(sub); else heading.replaceWith(sub);
+      delete tiers.dataset.ed;
+    }
+    tiers.classList.add("ws-sponsor-packages");
+    sponsor.append(tiers);
+  }
+  const spotlight = document.createElement("section");
+  spotlight.id = "wedding-spotlight";
+  spotlight.className = "card ws-overview-spotlight";
+  spotlight.hidden = true;
+  spotlight.innerHTML = '<p class="ws-spot-kicker">✦ Wedding spotlight</p><h2>Today’s featured experience</h2><p class="ws-spot-description"></p><a class="btn" href="#daily-experience">Explore wedding games →</a>';
+  const story = document.getElementById("story");
+  if (story) story.after(spotlight); else main.prepend(spotlight);
+  function refreshSpotlight() {
+    const games = document.getElementById("daily-experience");
+    const cards = [...(games?.querySelectorAll(".fx-game-card") || [])];
+    const visible = !!games && !games.hidden && cards.length > 0;
+    spotlight.hidden = !visible;
+    if (!visible) return;
+    const day = Math.floor((Date.now() + 3 * 3600000) / 86400000);
+    const chosen = cards[day % cards.length];
+    const title = chosen.querySelector("strong")?.textContent || "Wedding games";
+    const description = chosen.querySelector("small")?.textContent || "Explore a playful way to celebrate.";
+    const label = spotlight.querySelector("h2");
+    if (label.textContent !== title) label.textContent = title;
+    const detail = spotlight.querySelector(".ws-spot-description");
+    if (detail.textContent !== description) detail.textContent = description;
+    spotlight.querySelector("a").dataset.gameKind = chosen.dataset.gameKind || "";
+  }
+  spotlight.querySelector("a").addEventListener("click", event => {
+    event.preventDefault();
+    navigate("daily-experience", true, true);
+    const kind = spotlight.querySelector("a").dataset.gameKind;
+    const card = [...document.querySelectorAll(".fx-game-card")].find(c => c.dataset.gameKind === kind);
+    if (card) card.open = true;
   });
-  main.prepend(hub);
+  new MutationObserver(refreshSpotlight).observe(document.getElementById("daily-experience") || main, {childList:true, subtree:true, attributes:true, attributeFilter:["hidden"]});
+  refreshSpotlight();
   const onward = document.createElement("nav");
   onward.className = "wedding-onward";
   onward.setAttribute("aria-label", "Continue to the next wedding section");
@@ -219,11 +241,7 @@
     }
   }
   function updateHub() {
-    hub.toggleAttribute("data-ws-tab-hidden", active !== "give-support");
-    for (const link of cards.children) {
-      const section = document.getElementById(link.dataset.hubTarget);
-      link.hidden = !section || section.hidden;
-    }
+    refreshSpotlight();
   }
   let initialTarget = hashId();
   function refreshAvailability() {

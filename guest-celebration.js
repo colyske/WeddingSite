@@ -37,10 +37,9 @@
     const main = document.getElementById("wedding-content");
     if (!main) return;
     const order = [
-      "welcome", "countdown-band", "past-banner", "story", "campaigns", "registry", "bids",
-      "details", "venues", "prewedding", "sponsors", "sponsor-tiers", "ledger",
-      "rsvp", "vip-section", "ecard", "seating", "guestbook", "info-section", "share-section",
-      "updates", "keepsake", "daily-experience"
+      "welcome", "countdown-band", "past-banner", "story", "campaigns", "updates", "wedding-spotlight",
+      "details", "venues", "prewedding", "registry", "sponsors", "sponsor-tiers", "ledger",
+      "daily-experience", "bids", "rsvp", "vip-section", "ecard", "seating", "guestbook", "keepsake", "share-section", "info-section"
     ];
     const sections = order.map(id => document.getElementById(id))
       .filter(section => section?.parentElement === main);

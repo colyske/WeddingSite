@@ -193,3 +193,15 @@ body.guest-page .footer-style-cta:focus-visible { outline: 2px solid #a57d2e; ou
   body.printing-keepsake #keepsake-card, body.printing-keepsake #keepsake-card * { visibility:visible !important; }
   body.printing-keepsake #keepsake-card { position:absolute; top:0; left:0; width:90%; }
 }
+
+/* Colour accents for the shared wedding sections. */
+.guest-page .ws-overview-spotlight{background:linear-gradient(125deg,#efe2fb,#fff4db);border:1px solid #b79bc7;border-radius:20px;padding:clamp(1.3rem,4vw,2.5rem);color:#39254c}
+.ws-spot-kicker{font:700 .75rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.14em;color:#6b4386}
+.guest-page .ws-overview-spotlight h2{color:#492960}
+.guest-page .ws-overview-spotlight .btn{background:#613b82;color:#fff!important;border-color:#613b82}
+.guest-page #campaigns{--ws-accent:#a46b35;background:linear-gradient(125deg,#fff5df,#f9eee6)}
+.guest-page #updates{--ws-accent:#a54f65;background:linear-gradient(125deg,#fbe6e9,#fff8ed)}
+.guest-page #vip-section{--ws-accent:#936a25;background:linear-gradient(125deg,#f5e5bb,#fff8e8)}
+.guest-page #sponsors{--ws-accent:#48755c;background:linear-gradient(125deg,#e4f1e7,#fffaf0)}
+.guest-page #campaigns .sec-label,.guest-page #updates .sec-label,.guest-page #vip-section .sec-label,.guest-page #sponsors .sec-label{color:var(--ws-accent)}
+.ws-sponsor-packages{margin-top:1.5rem;padding-top:1rem;border-top:1px solid #c8b48a}

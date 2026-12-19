@@ -74,7 +74,7 @@
     section.hidden = false;
     var ec = $("ecard-share");
     if (!ec && $("ecard")) { ec = document.createElement("div"); ec.id = "ecard-share"; $("ecard").appendChild(ec); }
-    if (ec) ec.innerHTML = '<h3 style="margin-top:1.2rem">Invite others</h3>' + shareBlock("share-pass");
+    if (ec) ec.innerHTML = '<p><a href="#share-section">Invite others and share the celebration →</a></p>';
     var rs = $("rsvp-share");
     if (rs) rs.innerHTML = "";
     // Hero + footer quick links

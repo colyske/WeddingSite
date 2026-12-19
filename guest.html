@@ -203,7 +203,7 @@
     }
   </style>
   <link rel="stylesheet" href="guest-celebration.css?v=compact-20261216-1">
-  <link rel="stylesheet" href="wedding-tabs.css?v=20261216-3">
+  <link rel="stylesheet" href="wedding-tabs.css?v=20261219-layout">
 <style>
     #demo-payment-dialog{width:min(420px,calc(100vw - 32px));box-sizing:border-box;border:1px solid #c6a855;border-radius:24px;padding:clamp(1.2rem,5vw,2rem);background:linear-gradient(145deg,#fff9ef,#e4f4e8);color:#244337;text-align:center;box-shadow:0 20px 65px #173e3555}
     #demo-payment-dialog::backdrop{background:#14251dcc;backdrop-filter:blur(4px)}
@@ -470,13 +470,14 @@
       <h2>Our Sponsors</h2>
       <p class="fine">Thoughtful brands, beautiful celebrations. Thank you to our paid sponsors.</p>
       <div id="sponsor-auction" class="card" hidden></div>
+      <button type="button" class="buy-btn" id="sponsor-cta">Become a sponsor</button>
       <div id="sponsors-display" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;"></div>
       <div id="sponsors-display-pagination"></div>
       <div id="sponsors-placeholder" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
         <article style="border: 2px dashed var(--gold); border-radius: 8px; padding: 1.5rem; background: #fafbf9; text-align: center;">
           <h3>Your advert could be here</h3>
           <p>Support this couple&rsquo;s celebration.</p>
-          <button type="button" class="buy-btn" id="sponsor-cta">Become a sponsor</button>
+          
         </article>
       </div>
     </section>
@@ -1002,7 +1003,7 @@ window.WSCurrentWeddingSlug = slug;
             <h3 style="margin: 0 0 0.5rem; color: var(--gold);">${esc(tier.name)}</h3>
             <p style="margin: 0 0 1rem; font-size: 1.3rem; font-weight: 700; color: var(--green);">${tier.min_amount_minor == null && window.WSGuestPreview ? "Preview offering - set your price" : WS.money(tier.min_amount_minor, wedding.currency || "USD", false)}</p>
             <p style="margin: 0; font-size: 0.9rem; color: #5a5f5a;">${esc(tier.perks)}</p>
-            ${wedding.is_past ? "" : `<button type="button" class="buy-btn" data-buy="sponsor" data-ref="${esc(tier.id)}" data-min="${tier.min_amount_minor}" data-label="${esc(tier.name)} sponsorship">Become a sponsor</button>`}
+            ${wedding.is_past ? "" : `<button type="button" class="buy-btn" data-buy="sponsor" data-ref="${esc(tier.id)}" data-min="${tier.min_amount_minor}" data-label="${esc(tier.name)} sponsorship">Choose this package</button>`}
           </div>
         `, 4, "Sponsorship packages");
       }
@@ -1059,8 +1060,9 @@ window.WSCurrentWeddingSlug = slug;
         <h3>Bloom &amp; Celebrate</h3>
         <p>Beautiful details.<br>Unforgettable celebrations.</p>
         <p class="fine">Imagine your flowers, styling or services here, supporting ${esc(wedding.couple_names || "the couple")}.</p>
-        <button type="button" class="buy-btn" id="sponsor-cta" ${wedding.is_past ? "disabled" : ""}>Become a sponsor</button>
+        
       </article>`;
+      $("sponsor-cta").disabled = !!wedding.is_past;
       $("sponsors-display").hidden = !features.sponsors;
       $("sponsors-placeholder").hidden = !features.sponsors;
       $("sponsors-placeholder").innerHTML = features.sponsors ? placeholder : "";
@@ -2060,7 +2062,8 @@ const payIntent = WSPaymentIntent.create({ name: slug });
     "vip-section": ["VIP seating", "Sit a little <em>closer.</em>"],
     sponsors: ["With gratitude", "Our <em>sponsors.</em>"],
     ledger: ["With thanks", "Our generous <em>guests.</em>"],
-    updates: ["A note from us", "Wedding <em>updates.</em>"]
+    updates: ["A note from us", "Wedding <em>updates.</em>"],
+    "wedding-spotlight": ["Wedding spotlight", "Today’s <em>spotlight.</em>"]
   };
   function run() {
     let n = 0;
@@ -2097,7 +2100,9 @@ const payIntent = WSPaymentIntent.create({ name: slug });
       s.dataset.ed = "1";
       s.dataset.label = m[0];
     });
-    document.querySelectorAll("section[data-ed]").forEach(s => {
+    const ordered = ["story","campaigns","updates","wedding-spotlight","details","venues","prewedding","registry","sponsors","sponsor-tiers","ledger","daily-experience","bids","rsvp","vip-section","ecard","seating","guestbook","keepsake","share-section","info-section"];
+    const sections = [...document.querySelectorAll("section[data-ed]")].sort((a,b) => ordered.indexOf(a.id) - ordered.indexOf(b.id));
+    sections.forEach(s => {
       if (s.hidden) return;
       n += 1;
       const p = s.querySelector(":scope > .section-heading > .sec-label");
@@ -2111,9 +2116,9 @@ const payIntent = WSPaymentIntent.create({ name: slug });
 })();
 </script>  <script src="i18n.js"></script>
   <script src="wedding-updates-public.js"></script>
-  <script src="guest-extras.js?v=20261218-daily"></script>
-  <script src="guest-celebration.js?v=20261218-demo"></script>
-  <script src="wedding-tabs.js?v=20261218-games"></script>
+  <script src="guest-extras.js?v=20261219-layout"></script>
+  <script src="guest-celebration.js?v=20261219-layout2"></script>
+  <script src="wedding-tabs.js?v=20261219-layout"></script>
   <script src="wedding-keepsake.js"></script>
   <script src="footer.js?v=20261218-daily"></script>
 <script src="/feedback.js"></script>
