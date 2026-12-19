@@ -199,7 +199,7 @@
     const games = document.getElementById("daily-experience");
     const cards = [...(games?.querySelectorAll(".fx-game-card") || [])];
     const visible = !!games && !games.hidden && cards.length > 0;
-    spotlight.hidden = !visible;
+    if (spotlight.hidden !== !visible) spotlight.hidden = !visible;
     if (!visible) return;
     const day = Math.floor((Date.now() + 3 * 3600000) / 86400000);
     const chosen = cards[day % cards.length];
