@@ -136,3 +136,9 @@
 .fx-game-body .fx-note{margin:.8rem 0}
 
 #fx-demo-reset{border:1px solid #9f6cb1;border-radius:999px;padding:.4rem .8rem;color:#553173;background:#fff5fc;font-weight:650;cursor:pointer}#fx-demo-reset[hidden]{display:none!important}
+
+.fx-experience .fx-mosaic{grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr))}
+.fx-mosaic .fx-demo-tile{background-size:800% 800%}
+.fx-game-body .fx-kind-bouquet .fx-option{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:.45rem;flex-wrap:nowrap}
+.fx-game-body .fx-kind-bouquet .fx-option .fx-give{width:auto;max-width:100%;margin:0;font-size:clamp(.72rem,2.6vw,.9rem);padding:.5rem .65rem}
+@media(max-width:360px){.fx-game-body .fx-kind-bouquet .fx-option{grid-template-columns:28px minmax(0,1fr) auto}.fx-game-body .fx-kind-bouquet .fx-option .fx-flower{width:28px}}

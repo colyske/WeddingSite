@@ -205,3 +205,13 @@ body.guest-page .footer-style-cta:focus-visible { outline: 2px solid #a57d2e; ou
 .guest-page #sponsors{--ws-accent:#48755c;background:linear-gradient(125deg,#e4f1e7,#fffaf0)}
 .guest-page #campaigns .sec-label,.guest-page #updates .sec-label,.guest-page #vip-section .sec-label,.guest-page #sponsors .sec-label{color:var(--ws-accent)}
 .ws-sponsor-packages{margin-top:1.5rem;padding-top:1rem;border-top:1px solid #c8b48a}
+
+/* The spotlight and wedding palette */
+.guest-page .ws-overview-spotlight:not([hidden]){display:grid;grid-template-columns:minmax(100px, .65fr) minmax(0,1.35fr);align-items:center;gap:clamp(.8rem,3vw,2.5rem);position:relative;overflow:hidden;background:radial-gradient(ellipse at 10% 10%,#fff4a9,transparent 43%),linear-gradient(120deg,#b895e9,#f2afd2 54%,#ffd590);border:2px solid #a76d9d;box-shadow:0 9px 25px #82468635;padding:clamp(1.3rem,4vw,3rem);border-radius:26px;color:#40234e}
+.ws-spot-art{font-size:clamp(1rem,4vw,2rem);text-align:center;color:#743d86;white-space:nowrap;filter:drop-shadow(0 5px 9px #8b568c55)}.ws-spot-art span{display:inline-grid;place-items:center;width:clamp(70px,13vw,170px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff4cf,#f7b5d5 65%,#b28ae3);border:2px solid #fff0c0;font-size:clamp(2.7rem,8vw,7rem);margin:.2rem}
+.ws-spot-content{min-width:0}.guest-page .ws-overview-spotlight h2{color:#40234e;font-size:clamp(1.8rem,5vw,3.6rem);margin:.2rem 0}.ws-spot-description{font-size:clamp(1rem,2vw,1.2rem)}
+.guest-page #sponsors-display{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:1rem!important;padding:.4rem .2rem .9rem;scrollbar-color:#a08b57 #eee4d2;scrollbar-width:thin}
+.guest-page #sponsors-display[hidden]{display:none!important}.guest-page #sponsors-display>*{flex:0 0 clamp(215px,32vw,340px);min-width:0;scroll-snap-align:start}
+.ws-sponsor-carousel-controls{display:flex;justify-content:flex-end;gap:.5rem;margin:.3rem 0}.ws-sponsor-carousel-controls button{border:1px solid #a48c53;background:#fff4d9;color:#513e1d;border-radius:50%;width:2.3rem;height:2.3rem;font-size:1.5rem;cursor:pointer}
+.guest-page #details{background:linear-gradient(120deg,#e5d9fc,#fff1e3)}.guest-page #venues{background:linear-gradient(120deg,#d6efe5,#fdf1cf)}.guest-page #prewedding{background:linear-gradient(120deg,#f5d5e5,#fff0d5)}.guest-page #registry{background:linear-gradient(120deg,#fbe0bd,#fff4dd)}.guest-page #rsvp{background:linear-gradient(120deg,#d9e9fa,#f6e1f3)}.guest-page #guestbook{background:linear-gradient(120deg,#f9d9df,#fff1db)}
+@media(max-width:520px){.guest-page .ws-overview-spotlight:not([hidden]){grid-template-columns:1fr}.ws-spot-art span{width:75px;font-size:3rem}.ws-spot-art{text-align:left}}

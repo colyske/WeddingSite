@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const groups = [
-    { id: "wedding-overview", label: "Overview", sections: ["welcome", "countdown-band", "past-banner", "story", "campaigns", "updates", "wedding-spotlight"] },
+    { id: "wedding-overview", label: "Overview", sections: ["welcome", "countdown-band", "past-banner", "story", "campaigns", "wedding-spotlight", "updates"] },
     { id: "wedding-day", label: "Wedding Day", sections: ["details", "venues", "prewedding"] },
     { id: "give-support", label: "Give & Support", sections: ["registry", "sponsors", "sponsor-tiers", "ledger"] },
     { id: "wedding-games", label: "Games", sections: ["daily-experience"] },
@@ -202,9 +202,9 @@
   spotlight.id = "wedding-spotlight";
   spotlight.className = "card ws-overview-spotlight";
   spotlight.hidden = true;
-  spotlight.innerHTML = '<p class="ws-spot-kicker">✦ Wedding spotlight</p><h2>Today’s featured experience</h2><p class="ws-spot-description"></p><a class="btn" href="#daily-experience">Explore wedding games →</a>';
-  const story = document.getElementById("story");
-  if (story) story.after(spotlight); else main.prepend(spotlight);
+  spotlight.innerHTML = '<div class="ws-spot-art" aria-hidden="true">✦<span>💐</span>✧</div><div class="ws-spot-content"><p class="ws-spot-kicker">✦ Wedding spotlight</p><h2>Today’s featured experience</h2><p class="ws-spot-description"></p><a class="btn" href="#daily-experience">Explore wedding games →</a></div>';
+  const anchor = document.getElementById("campaigns") || document.getElementById("story");
+  if (anchor) anchor.after(spotlight); else main.prepend(spotlight);
   function refreshSpotlight() {
     const games = document.getElementById("daily-experience");
     const cards = [...(games?.querySelectorAll(".fx-game-card") || [])];
@@ -232,12 +232,34 @@
   document.addEventListener("ws:extras-ready", refreshSpotlight);
   new MutationObserver(() => queueRefresh()).observe(document.getElementById("daily-experience"), {childList:true, subtree:false, attributes:true, attributeFilter:["hidden"]});
   refreshSpotlight();
+  // Horizontal sponsor gallery with native touch scrolling.
+  const gallery = document.getElementById("sponsors-display");
+  if (gallery && !gallery.parentElement.querySelector(".ws-sponsor-carousel-controls")) {
+    const controls = document.createElement("div");
+    controls.className = "ws-sponsor-carousel-controls";
+    controls.setAttribute("aria-label", "Sponsor carousel");
+    for (const [direction, label] of [[-1,"Previous sponsors"],[1,"Next sponsors"]]) {
+      const button = document.createElement("button");
+      button.type = "button"; button.textContent = direction < 0 ? "‹" : "›";
+      button.setAttribute("aria-label", label);
+      button.addEventListener("click", () => gallery.scrollBy({left:direction * Math.max(220, gallery.clientWidth * .75), behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));
+      controls.append(button);
+    }
+    gallery.before(controls);
+    gallery.setAttribute("tabindex", "0");
+    gallery.setAttribute("aria-label", "Sponsors, scroll horizontally");
+  }
   const onward = document.createElement("nav");
   onward.className = "wedding-onward";
   onward.setAttribute("aria-label", "Continue to the next wedding section");
   const onwardLink = document.createElement("a");
   onward.append(onwardLink);
   main.append(onward);
+  function placeOnward() {
+    const visible = [...main.children].filter(el => el !== onward && !el.hidden && !el.hasAttribute("data-ws-tab-hidden") && sectionGroup.get(el.id) === active);
+    const last = visible.at(-1);
+    if (last && last.nextElementSibling !== onward) last.after(onward);
+  }
   function updateNext() {
     const available = groups.filter(group => group.id === "wedding-overview" || group.sections.some(id => {
       const section = document.getElementById(id);
@@ -245,6 +267,7 @@
     }));
     const index = available.findIndex(group => group.id === active);
     const following = available[(index + 1) % available.length];
+    placeOnward();
     onward.hidden = !following || following.id === active;
     if (following) {
       onwardLink.href = "#" + following.id;
